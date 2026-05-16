@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { notFound } from "next/navigation";
 import { AddFriendButton } from "@/components/AddFriendButton";
 import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
+import { FollowButton } from "@/components/FollowButton";
 import Link from "next/link";
 
 export default async function UserProfilePage({
@@ -13,34 +14,47 @@ export default async function UserProfilePage({
   const session = await auth();
   const { username } = await params;
 
-  const user = await prisma.user.findUnique({
-    where: { username },
-    include: {
-      _count: {
-        select: {
-          ownedGames: true,
-          friendshipsA: true,
-          friendshipsB: true,
-          badges: true,
-        },
-      },
-      badges: {
-        include: { badge: true },
-        take: 8,
-      },
-ownedGames: {
-  where: {
-    game: { status: "LIVE" },
-  },
-  take: 4,
+const user = await prisma.user.findUnique({
+  where: { username },
   include: {
-    game: true,
-  },
-},
+    _count: {
+      select: {
+        ownedGames: true,
+        friendshipsA: true,
+        friendshipsB: true,
+        badges: true,
+        followers: true,
+        following: true,
+      },
     },
-  });
+    badges: {
+      include: { badge: true },
+      take: 8,
+    },
+    ownedGames: {
+      where: {
+        game: { status: "LIVE" },
+      },
+      take: 4,
+      include: {
+        game: true,
+      },
+    },
+  },
+});
 
   if (!user) notFound();
+
+  const isFollowing = session?.user?.id
+  ? !!(await prisma.follow.findUnique({
+      where: {
+        followerId_followingId: {
+          followerId: session.user.id,
+          followingId: user.id,
+        },
+      },
+    }))
+  : false;
 
   const isMe = session?.user?.id === user.id;
   const initials = user.username.slice(0, 2).toUpperCase();
@@ -89,6 +103,7 @@ ownedGames: {
               ) : (
 <>
   <AddFriendButton receiverId={user.id} />
+  <FollowButton followingId={user.id} initialFollowing={isFollowing} />
   <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
     Message
   </button>
@@ -101,12 +116,12 @@ ownedGames: {
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2 mb-3">
-        {[
-          { value: user._count.ownedGames.toString(), label: "Games" },
-          { value: friendCount.toString(), label: "Friends" },
-          { value: user._count.badges.toString(), label: "Badges" },
-          { value: user.plexstarBalance.toString(), label: "Plexstars" },
-        ].map((stat) => (
+{[
+  { value: user._count.ownedGames.toString(), label: "Games" },
+  { value: user._count.followers.toString(), label: "Followers" },
+  { value: user._count.following.toString(), label: "Following" },
+  { value: user._count.badges.toString(), label: "Badges" },
+].map((stat) => (
           <div key={stat.label} className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center">
             <div className="text-[18px] font-medium text-[#f97316]">{stat.value}</div>
             <div className="text-[10px] text-[#9490b0] mt-0.5">{stat.label}</div>
