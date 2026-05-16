@@ -1,0 +1,163 @@
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
+import { notFound } from "next/navigation";
+import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
+import Link from "next/link";
+
+export default async function UserProfilePage({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
+  const session = await auth();
+  const { username } = await params;
+
+  const user = await prisma.user.findUnique({
+    where: { username },
+    include: {
+      _count: {
+        select: {
+          ownedGames: true,
+          friendshipsA: true,
+          friendshipsB: true,
+          badges: true,
+        },
+      },
+      badges: {
+        include: { badge: true },
+        take: 8,
+      },
+ownedGames: {
+  where: {
+    game: { status: "LIVE" },
+  },
+  take: 4,
+  include: {
+    game: true,
+  },
+},
+    },
+  });
+
+  if (!user) notFound();
+
+  const isMe = session?.user?.id === user.id;
+  const initials = user.username.slice(0, 2).toUpperCase();
+  const colors = ["#f97316", "#378add", "#1d9e75", "#534ab7", "#e24b4a", "#ba7517"];
+  const color = colors[user.username.charCodeAt(0) % colors.length];
+  const friendCount = user._count.friendshipsA + user._count.friendshipsB;
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-6 w-full">
+      {/* Profile card */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="flex gap-3 items-start">
+          <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl p-2 flex-shrink-0">
+            <AvatarSvg
+              data={{ ...defaultAvatar, ...(user.avatarData as object ?? {}) }}
+              width={80}
+              height={105}
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
+              <span className="text-[16px] font-medium text-[#e8e6f0]">
+                {user.username}
+              </span>
+              {isMe && (
+                <span className="text-[10px] text-[#9490b0]">(you)</span>
+              )}
+            </div>
+            <div className="text-[10px] text-[#9490b0] mb-3">
+              Joined {new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+              {user.location ? ` · ${user.location}` : ""}
+            </div>
+            {user.bio && (
+              <div className="text-[12px] text-[#b0adc8] mb-3 leading-relaxed">
+                {user.bio}
+              </div>
+            )}
+            <div className="flex gap-2 flex-wrap">
+              {isMe ? (
+                <Link
+                  href="/profile"
+                  className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg"
+                >
+                  Edit profile
+                </Link>
+              ) : (
+                <>
+                  <button className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
+                    Add friend
+                  </button>
+                  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
+                    Message
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-4 gap-2 mb-3">
+        {[
+          { value: user._count.ownedGames.toString(), label: "Games" },
+          { value: friendCount.toString(), label: "Friends" },
+          { value: user._count.badges.toString(), label: "Badges" },
+          { value: user.plexstarBalance.toString(), label: "Plexstars" },
+        ].map((stat) => (
+          <div key={stat.label} className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center">
+            <div className="text-[18px] font-medium text-[#f97316]">{stat.value}</div>
+            <div className="text-[10px] text-[#9490b0] mt-0.5">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Badges */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Badges
+        </div>
+        {user.badges.length === 0 ? (
+          <div className="text-[12px] text-[#6a6780]">No badges yet.</div>
+        ) : (
+          <div className="grid grid-cols-4 gap-3">
+            {user.badges.map(({ badge }) => (
+              <div key={badge.id} className="text-center">
+                <div
+                  className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border"
+                  style={{ background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }}
+                >
+                  {badge.icon}
+                </div>
+                <div className="text-[10px] text-[#9490b0] mt-1.5 leading-tight">{badge.name}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Games */}
+      {user.ownedGames.length > 0 && (
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+            Created games
+          </div>
+{user.ownedGames.map(({ game }) => (
+  <div key={game.id} className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0">
+    <div className="flex-1">
+      <div className="text-[12px] font-medium text-[#e8e6f0]">{game.title}</div>
+      <div className="text-[10px] text-[#9490b0]">{game.totalPlays} plays</div>
+    </div>
+    <span className="text-[9px] bg-[#2d1a0a] text-[#f97316] border border-[#f9731628] px-2 py-0.5 rounded">
+      Live
+    </span>
+  </div>
+))}
+        </div>
+      )}
+    </div>
+  );
+}
