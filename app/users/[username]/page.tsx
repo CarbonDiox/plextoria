@@ -124,15 +124,20 @@ ownedGames: {
         ) : (
           <div className="grid grid-cols-4 gap-3">
             {user.badges.map(({ badge }) => (
-              <div key={badge.id} className="text-center">
-                <div
-                  className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border"
-                  style={{ background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }}
-                >
-                  {badge.icon}
-                </div>
-                <div className="text-[10px] text-[#9490b0] mt-1.5 leading-tight">{badge.name}</div>
-              </div>
+<div key={badge.id} className="text-center">
+  <div
+    className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border"
+    style={{ background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }}
+  >
+    {badge.icon}
+  </div>
+  <div
+    className="text-[11px] font-bold uppercase mt-2 leading-tight tracking-wide"
+    style={{ color: badge.color }}
+  >
+    {badge.name}
+  </div>
+</div>
             ))}
           </div>
         )}
