@@ -31,27 +31,31 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return true;
     },
-    async jwt({ token, account }) {
-      if (account?.provider === "discord") {
-        const dbUser = await prisma.user.findUnique({
-          where: { discordId: account.providerAccountId },
-        });
-        if (dbUser) {
-          token.userId = dbUser.id;
-          token.username = dbUser.username;
-          token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
-        }
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      if (token.userId) {
-        session.user.id = token.userId as string;
-      }
-      if (token.needsSetup) {
-        session.user.needsSetup = true;
-      }
-      return session;
-    },
+async jwt({ token, account }) {
+  if (account?.provider === "discord") {
+    const dbUser = await prisma.user.findUnique({
+      where: { discordId: account.providerAccountId },
+    });
+    if (dbUser) {
+      token.userId = dbUser.id;
+      token.username = dbUser.username;
+      token.plexstarBalance = dbUser.plexstarBalance;
+      token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
+    }
+  }
+  return token;
+},
+async session({ session, token }) {
+  if (token.userId) {
+    session.user.id = token.userId as string;
+  }
+  if (token.needsSetup) {
+    session.user.needsSetup = true;
+  }
+  if (token.plexstarBalance !== undefined) {
+    session.user.plexstarBalance = token.plexstarBalance as number;
+  }
+  return session;
+},
   },
 });
