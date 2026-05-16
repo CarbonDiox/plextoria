@@ -10,9 +10,19 @@ export default async function ProfilePage() {
     redirect("/api/auth/signin");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-  });
+const user = await prisma.user.findUnique({
+  where: { id: session.user.id },
+  include: {
+    _count: {
+      select: {
+        ownedGames: true,
+        friendshipsA: true,
+        friendshipsB: true,
+        badges: true,
+      },
+    },
+  },
+});
 
   if (!user) {
     redirect("/api/auth/signin");
@@ -74,12 +84,12 @@ export default async function ProfilePage() {
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2 mb-3">
-        {[
-          { value: "0", label: "Games" },
-          { value: "0", label: "Friends" },
-          { value: "0", label: "Badges" },
-          { value: user.plexstarBalance.toString(), label: "Plexstars" },
-        ].map((stat) => (
+{[
+  { value: user._count.ownedGames.toString(), label: "Games" },
+  { value: (user._count.friendshipsA + user._count.friendshipsB).toString(), label: "Friends" },
+  { value: user._count.badges.toString(), label: "Badges" },
+  { value: user.plexstarBalance.toString(), label: "Plexstars" },
+].map((stat) => (
           <div
             key={stat.label}
             className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center"
