@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { notFound } from "next/navigation";
+import { AddFriendButton } from "@/components/AddFriendButton";
 import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
 import Link from "next/link";
 
@@ -86,14 +87,12 @@ ownedGames: {
                   Edit profile
                 </Link>
               ) : (
-                <>
-                  <button className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
-                    Add friend
-                  </button>
-                  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
-                    Message
-                  </button>
-                </>
+<>
+  <AddFriendButton receiverId={user.id} />
+  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
+    Message
+  </button>
+</>
               )}
             </div>
           </div>
