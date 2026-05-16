@@ -53,7 +53,7 @@ export default async function GamePage({
     },
   });
 
-  if (!game || game.status !== "LIVE") notFound();
+  if (!game || game.status !== "LIVE") return notFound();
 
   const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
   const emoji = categoryEmoji[game.category] ?? "🎮";
@@ -102,9 +102,14 @@ export default async function GamePage({
             <span>🎮 {game.totalPlays.toLocaleString()} plays</span>
           </div>
         </div>
-        <button className="bg-[#f97316] text-white text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0">
+        <a
+          href="https://mt.gameclusters.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-[#f97316] text-white text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0"
+        >
           ▶ Play
-        </button>
+        </a>
       </div>
 
       {/* Description */}
