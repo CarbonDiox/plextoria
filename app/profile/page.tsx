@@ -67,9 +67,12 @@ export default async function ProfilePage() {
               </div>
             )}
             <div className="flex gap-2 flex-wrap">
-              <button className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
-                Edit profile
-              </button>
+<Link
+  href="/profile/edit"
+  className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg"
+>
+  Edit profile
+</Link>
               <Link
                 href="/profile/avatar"
                 className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
