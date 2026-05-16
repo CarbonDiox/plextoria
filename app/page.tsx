@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
 export default async function Home() {
   const session = await auth();
+
+  const [userCount, gameCount, activeSessions] = await Promise.all([
+  prisma.user.count(),
+  prisma.game.count({ where: { status: "LIVE" } }),
+  prisma.gameSession.count({ where: { endedAt: null } }),
+]);
 
   if (session?.user?.needsSetup) {
   redirect("/setup");
@@ -43,11 +50,11 @@ export default async function Home() {
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 w-full max-w-2xl px-4 mb-12">
-        {[
-          { value: "12.4k", label: "Registered users" },
-          { value: "847", label: "Community games" },
-          { value: "3.2k", label: "Playing now" },
-        ].map((stat) => (
+{[
+  { value: userCount.toLocaleString(), label: "Registered users" },
+  { value: gameCount.toLocaleString(), label: "Community games" },
+  { value: activeSessions.toLocaleString(), label: "Playing now" },
+].map((stat) => (
           <div
             key={stat.label}
             className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-3 text-center"
