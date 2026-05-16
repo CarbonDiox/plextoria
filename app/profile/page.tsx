@@ -1,0 +1,129 @@
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import Link from "next/link";
+
+export default async function ProfilePage() {
+  const session = await auth();
+
+  if (!session?.user?.id) {
+    redirect("/api/auth/signin");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+  });
+
+  if (!user) {
+    redirect("/api/auth/signin");
+  }
+
+  const initials = user.username.slice(0, 2).toUpperCase();
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-6 w-full">
+      {/* Profile card */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="flex gap-3 items-start">
+          <div className="w-16 h-16 rounded-xl bg-[#f97316] flex items-center justify-center text-xl font-medium text-white flex-shrink-0">
+            {initials}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
+              <span className="text-[16px] font-medium text-[#e8e6f0]">
+                {user.username}
+              </span>
+              <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
+              <span className="text-[10px] text-[#22c55e]">Online</span>
+            </div>
+            <div className="text-[10px] text-[#9490b0] mb-2">
+              Joined {new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+              {user.location ? ` · ${user.location}` : ""}
+            </div>
+            {user.bio && (
+              <div className="text-[12px] text-[#b0adc8] mb-3 leading-relaxed">
+                {user.bio}
+              </div>
+            )}
+            <div className="flex gap-2 flex-wrap">
+              <button className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
+                Edit profile
+              </button>
+              <Link
+                href="/profile/avatar"
+                className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
+              >
+                Edit avatar
+              </Link>
+              <Link
+                href="/creator"
+                className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
+              >
+                Creator
+              </Link>
+              <Link
+                href="/wallet"
+                className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
+              >
+                Wallet
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="grid grid-cols-4 gap-2 mb-3">
+        {[
+          { value: "0", label: "Games" },
+          { value: "0", label: "Friends" },
+          { value: "0", label: "Badges" },
+          { value: user.plexstarBalance.toString(), label: "Plexstars" },
+        ].map((stat) => (
+          <div
+            key={stat.label}
+            className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center"
+          >
+            <div className="text-[18px] font-medium text-[#f97316]">
+              {stat.value}
+            </div>
+            <div className="text-[10px] text-[#9490b0] mt-0.5">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Badges */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Badges
+        </div>
+        <div className="text-[12px] text-[#6a6780]">
+          No badges yet — keep playing to earn some.
+        </div>
+      </div>
+
+      {/* Games */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Created games
+        </div>
+        <div className="text-[12px] text-[#6a6780]">
+          No games yet.{" "}
+          <Link href="/publish" className="text-[#f97316]">
+            Publish your first game
+          </Link>
+        </div>
+      </div>
+
+      {/* Sign out */}
+      <div className="text-center mt-2">
+        <Link
+          href="/api/auth/signout"
+          className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#9490b0] text-[11px] px-4 py-2 rounded-lg inline-block"
+        >
+          Sign out
+        </Link>
+      </div>
+    </div>
+  );
+}
