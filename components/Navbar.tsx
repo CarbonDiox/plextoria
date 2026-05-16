@@ -1,8 +1,15 @@
 import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 
 export async function Navbar() {
   const session = await auth();
+
+  const unreadCount = session?.user?.id
+  ? await prisma.notification.count({
+      where: { userId: session.user.id, isRead: false },
+    })
+  : 0;
 
   return (
     <nav className="bg-[#16151f] border-b border-[#2d2b3e] h-[50px] flex items-center px-4 gap-1">
@@ -29,7 +36,14 @@ export async function Navbar() {
           >
             ✦ {session.user?.plexstarBalance ?? 0}
           </Link>
-          <button className="nav-link text-[15px]">🔔</button>
+          <Link href="/notifications" className="nav-link text-[15px] relative">
+  🔔
+  {unreadCount > 0 && (
+    <span className="absolute -top-1 -right-1 bg-[#e24b4a] text-white text-[8px] font-medium w-4 h-4 rounded-full flex items-center justify-center">
+      {unreadCount > 9 ? "9+" : unreadCount}
+    </span>
+  )}
+</Link>
           <div className="w-px h-[18px] bg-[#2d2b3e] mx-1" />
           <Link
             href="/publish"
