@@ -100,10 +100,11 @@ export default async function GamesPage() {
             const playingNow = game._count.sessions;
 
             return (
-              <div
-                key={game.id}
-                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden cursor-pointer hover:border-[#4a4860] transition-colors"
-              >
+<Link
+  key={game.id}
+  href={`/games/${game.id}`}
+  className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden cursor-pointer hover:border-[#4a4860] transition-colors block"
+>
                 <div
                   className="h-[76px] flex items-center justify-center text-3xl"
                   style={{ background: theme.bg, color: theme.color }}
@@ -127,7 +128,7 @@ export default async function GamesPage() {
                     🟢 {playingNow} playing
                   </div>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>

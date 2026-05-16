@@ -1,0 +1,156 @@
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+
+const categoryEmoji: Record<string, string> = {
+  SANDBOX: "🟫", BUILDING: "🏗️", ADVENTURE: "🗺️", SURVIVAL: "🌲",
+  ROLEPLAY: "🎭", RPG: "⚔️", ACTION: "💥", RACING: "🏎️",
+  HORROR: "👁️", TYCOON: "💰", PARKOUR: "🏃", PUZZLE: "🧩",
+};
+
+const categoryColors: Record<string, { bg: string; color: string }> = {
+  SANDBOX: { bg: "#1c1200", color: "#ba7517" },
+  BUILDING: { bg: "#1a1200", color: "#d4a017" },
+  ADVENTURE: { bg: "#0a1a0a", color: "#3b6d11" },
+  SURVIVAL: { bg: "#0a1a0a", color: "#1d9e75" },
+  ROLEPLAY: { bg: "#1c1200", color: "#ba7517" },
+  RPG: { bg: "#110e22", color: "#7f77dd" },
+  ACTION: { bg: "#0e1d34", color: "#378add" },
+  RACING: { bg: "#1a0e0e", color: "#e24b4a" },
+  HORROR: { bg: "#100e20", color: "#534ab7" },
+  TYCOON: { bg: "#1a1a0a", color: "#d4a017" },
+  PARKOUR: { bg: "#0a1a1a", color: "#1d9e75" },
+  PUZZLE: { bg: "#1a0a1a", color: "#7f77dd" },
+};
+
+export default async function GamePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const session = await auth();
+
+  const game = await prisma.game.findUnique({
+    where: { id },
+    include: {
+      developers: {
+        where: { role: "OWNER" },
+        include: { user: { select: { username: true } } },
+      },
+      reviews: {
+        include: { user: { select: { username: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      },
+      _count: {
+        select: {
+          sessions: { where: { endedAt: null } },
+          reviews: true,
+        },
+      },
+    },
+  });
+
+  if (!game || game.status !== "LIVE") notFound();
+
+  const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
+  const emoji = categoryEmoji[game.category] ?? "🎮";
+  const owner = game.developers[0]?.user.username ?? "unknown";
+  const playingNow = game._count.sessions;
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-6 w-full">
+      <Link
+        href="/games"
+        className="text-[11px] text-[#9490b0] hover:text-[#e8e6f0] transition-colors mb-4 inline-block"
+      >
+        ← Back to games
+      </Link>
+
+      {/* Banner */}
+      <div
+        className="h-36 rounded-xl flex items-center justify-center text-5xl mb-4"
+        style={{ background: theme.bg, color: theme.color }}
+      >
+        {game.thumbnailUrl ? (
+          <img src={game.thumbnailUrl} alt={game.title} className="w-full h-full object-cover rounded-xl" />
+        ) : (
+          emoji
+        )}
+      </div>
+
+      {/* Header */}
+      <div className="flex items-start gap-3 mb-4">
+        <div className="flex-1">
+          <h1 className="text-[20px] font-medium text-[#e8e6f0] mb-1">{game.title}</h1>
+          <div className="flex items-center gap-2 text-[11px] text-[#9490b0] flex-wrap">
+            <span>
+              by{" "}
+              <Link href={`/users/${owner}`} className="text-[#f97316] hover:underline">
+                {owner}
+              </Link>
+            </span>
+            <span className="bg-[#7c3f0f33] text-[#f97316] text-[10px] px-1.5 py-0.5 rounded">
+              {game.category.charAt(0) + game.category.slice(1).toLowerCase()}
+            </span>
+          </div>
+          <div className="flex gap-4 mt-2 text-[11px] text-[#9490b0]">
+            <span>🟢 {playingNow} playing</span>
+            <span>⭐ {game.ratingCount > 0 ? game.ratingAvg.toString() : "No ratings yet"}</span>
+            <span>🎮 {game.totalPlays.toLocaleString()} plays</span>
+          </div>
+        </div>
+        <button className="bg-[#f97316] text-white text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0">
+          ▶ Play
+        </button>
+      </div>
+
+      {/* Description */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          About
+        </div>
+        <p className="text-[12px] text-[#b0adc8] leading-relaxed">{game.description}</p>
+        {game.hasPlexstarShop && (
+          <div className="mt-3 bg-[#2d1a0a] border border-[#f9731630] rounded-lg px-3 py-2 text-[11px] text-[#f97316]">
+            ✦ This game contains optional in-game Plexstar purchases
+          </div>
+        )}
+      </div>
+
+      {/* Reviews */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Reviews ({game._count.reviews})
+        </div>
+        {game.reviews.length === 0 ? (
+          <div className="text-[12px] text-[#6a6780]">No reviews yet.</div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {game.reviews.map((review) => (
+              <div key={review.id} className="border-b border-[#2d2b3e] last:border-b-0 pb-3 last:pb-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <Link
+                    href={`/users/${review.user.username}`}
+                    className="text-[12px] font-medium text-[#e8e6f0] hover:text-[#f97316] transition-colors"
+                  >
+                    {review.user.username}
+                  </Link>
+                  <span className="text-[11px] text-[#f97316]">
+                    {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+                  </span>
+                  <span className="text-[10px] text-[#6a6780] ml-auto">
+                    {new Date(review.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+                <p className="text-[12px] text-[#b0adc8] leading-relaxed">{review.body}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

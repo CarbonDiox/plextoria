@@ -26,6 +26,10 @@ export default async function ProfilePage() {
         include: { badge: true },
         take: 8,
       },
+      ownedGames: {
+        include: { game: true },
+        orderBy: { addedAt: "desc" },
+      },
     },
   });
 
@@ -145,12 +149,34 @@ export default async function ProfilePage() {
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
           Created games
         </div>
-        <div className="text-[12px] text-[#6a6780]">
-          No games yet.{" "}
-          <Link href="/publish" className="text-[#f97316]">
-            Publish your first game
-          </Link>
-        </div>
+        {user.ownedGames.length === 0 ? (
+          <div className="text-[12px] text-[#6a6780]">
+            No games yet.{" "}
+            <Link href="/publish" className="text-[#f97316]">
+              Publish your first game
+            </Link>
+          </div>
+        ) : (
+          user.ownedGames.map(({ game }) => (
+            <div key={game.id} className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0">
+              <div className="flex-1">
+                <div className="text-[12px] font-medium text-[#e8e6f0]">{game.title}</div>
+                <div className="text-[10px] text-[#9490b0]">
+                  {game.status === "LIVE" ? `${game.totalPlays} plays` : game.status.replace("_", " ")}
+                </div>
+              </div>
+              <span className={`text-[9px] px-2 py-0.5 rounded border ${
+                game.status === "LIVE"
+                  ? "bg-[#2d1a0a] text-[#f97316] border-[#f9731628]"
+                  : game.status === "PENDING_REVIEW"
+                  ? "bg-[#1a1c0a] text-[#639922] border-[#3b6d1128]"
+                  : "bg-[#1e1c2a] text-[#9490b0] border-[#2d2b3e]"
+              }`}>
+                {game.status === "PENDING_REVIEW" ? "Pending" : game.status.charAt(0) + game.status.slice(1).toLowerCase()}
+              </span>
+            </div>
+          ))
+        )}
       </div>
 
       {/* Sign out */}

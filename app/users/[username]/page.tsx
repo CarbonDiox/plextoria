@@ -150,7 +150,11 @@ ownedGames: {
             Created games
           </div>
 {user.ownedGames.map(({ game }) => (
-  <div key={game.id} className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0">
+  <Link
+    key={game.id}
+    href={`/games/${game.id}`}
+    className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0 hover:opacity-80 transition-opacity"
+  >
     <div className="flex-1">
       <div className="text-[12px] font-medium text-[#e8e6f0]">{game.title}</div>
       <div className="text-[10px] text-[#9490b0]">{game.totalPlays} plays</div>
@@ -158,7 +162,7 @@ ownedGames: {
     <span className="text-[9px] bg-[#2d1a0a] text-[#f97316] border border-[#f9731628] px-2 py-0.5 rounded">
       Live
     </span>
-  </div>
+  </Link>
 ))}
         </div>
       )}
