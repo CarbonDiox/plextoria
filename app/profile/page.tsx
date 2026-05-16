@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
+import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
 import Link from "next/link";
 
 export default async function ProfilePage() {
@@ -35,9 +36,13 @@ const user = await prisma.user.findUnique({
       {/* Profile card */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="flex gap-3 items-start">
-          <div className="w-16 h-16 rounded-xl bg-[#f97316] flex items-center justify-center text-xl font-medium text-white flex-shrink-0">
-            {initials}
-          </div>
+<div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl p-2 flex-shrink-0">
+  <AvatarSvg
+    data={{ ...defaultAvatar, ...(user.avatarData as object ?? {}) }}
+    width={80}
+    height={105}
+  />
+</div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <span className="text-[16px] font-medium text-[#e8e6f0]">
