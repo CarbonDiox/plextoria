@@ -12,6 +12,8 @@ const categories = [
 export default function PublishPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -22,7 +24,32 @@ export default function PublishPage() {
     policyConfirmed: false,
   });
 
-  const stepLabels = ["Game details", "Developers", "Compliance"];
+  const handleSubmit = async () => {
+    setLoading(true);
+    setError("");
+
+    const res = await fetch("/api/games", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: form.title,
+        description: form.description,
+        category: form.category,
+        hasPlexstarShop: form.hasPlexstarShop,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      setError(data.error ?? "Something went wrong.");
+      setLoading(false);
+      return;
+    }
+
+    router.push("/creator");
+    router.refresh();
+  };
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -257,6 +284,12 @@ export default function PublishPage() {
             )}
           </div>
 
+          {error && (
+            <div className="bg-[#200e0e] border border-[#e24b4a33] rounded-lg px-3 py-2 text-[11px] text-[#e24b4a] mb-3">
+              {error}
+            </div>
+          )}
+
           <div className="flex justify-between items-center">
             <button
               onClick={() => setStep(2)}
@@ -265,10 +298,11 @@ export default function PublishPage() {
               ← Back
             </button>
             <button
-              disabled={!form.guidelinesConfirmed || !form.policyConfirmed || (form.hasPlexstarShop && !form.fairnessConfirmed)}
+              onClick={handleSubmit}
+              disabled={!form.guidelinesConfirmed || !form.policyConfirmed || (form.hasPlexstarShop && !form.fairnessConfirmed) || loading}
               className="bg-[#f97316] text-white text-[12px] font-medium px-5 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              🚀 Submit for review
+              {loading ? "Submitting..." : "🚀 Submit for review"}
             </button>
           </div>
         </div>
