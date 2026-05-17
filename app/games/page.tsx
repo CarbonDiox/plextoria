@@ -124,35 +124,38 @@ export default async function GamesPage() {
             const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
 
             return (
-              <Link
+              <div
                 key={game.id}
-                href={`/games/${game.id}`}
-                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden cursor-pointer hover:border-[#4a4860] transition-colors block"
+                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden hover:border-[#4a4860] transition-colors block"
               >
-                <div
-                  className="h-[76px] flex items-center justify-center text-3xl"
-                  style={{ background: theme.bg, color: theme.color }}
-                >
-                  {game.thumbnailUrl ? (
-                    <img src={game.thumbnailUrl} alt={game.title} className="w-full h-full object-cover" />
-                  ) : (
-                    emoji
-                  )}
-                </div>
-                <div className="p-2">
-                  <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
-                    {game.title}
+                <Link href={`/games/${game.id}`} className="block">
+                  <div
+                    className="h-[76px] flex items-center justify-center text-3xl"
+                    style={{ background: theme.bg, color: theme.color }}
+                  >
+                    {game.thumbnailUrl ? (
+                      <img src={game.thumbnailUrl} alt={game.title} className="w-full h-full object-cover" />
+                    ) : (
+                      emoji
+                    )}
                   </div>
-{ownerUsername && (
+                  <div className="p-2 pb-0">
+                    <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
+                      {game.title}
+                    </div>
+                  </div>
+                </Link>
+                <div className="px-2 pb-2">
+                  {ownerUsername && (
                     <div className="text-[10px] mb-0.5 truncate text-[#6a6780]">
                       by{" "}
-                      <span
+                      <Link
+                        href={`/users/${ownerUsername}`}
                         className="hover:underline"
                         style={{ color: ownerBadgeColor ?? "#9490b0" }}
-                        onClick={(e) => { e.preventDefault(); window.location.href = `/users/${ownerUsername}`; }}
                       >
                         {ownerUsername}
-                      </span>
+                      </Link>
                     </div>
                   )}
                   <div className="text-[10px] text-[#6a6780] mb-1 leading-relaxed">
@@ -167,7 +170,7 @@ export default async function GamesPage() {
                     🟢 {playingNow} playing
                   </div>
                 </div>
-              </Link>
+              </div>
             );
           })}
         </div>
