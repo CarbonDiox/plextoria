@@ -24,6 +24,12 @@ const categoryColors: Record<string, { bg: string; color: string }> = {
   PUZZLE: { bg: "#1a0a1a", color: "#7f77dd" },
 };
 
+function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
+  if (badges.length === 0) return null;
+  const sorted = [...badges].sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  return sorted[0].badge.color;
+}
+
 export default async function GamePage({
   params,
 }: {
@@ -37,14 +43,28 @@ export default async function GamePage({
     include: {
       developers: {
         where: { role: "OWNER" },
-        include: { user: { select: { username: true } } },
+        include: {
+          user: {
+            select: {
+              username: true,
+              badges: { include: { badge: true } },
+            },
+          },
+        },
       },
       servers: {
         where: { isOnline: true },
         take: 1,
       },
       reviews: {
-        include: { user: { select: { username: true } } },
+        include: {
+          user: {
+            select: {
+              username: true,
+              badges: { include: { badge: true } },
+            },
+          },
+        },
         orderBy: { createdAt: "desc" },
         take: 10,
       },
@@ -61,10 +81,12 @@ export default async function GamePage({
 
   const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
   const emoji = categoryEmoji[game.category] ?? "🎮";
-  const owner = game.developers[0]?.user.username ?? "unknown";
+  const ownerUser = game.developers[0]?.user;
+  const owner = ownerUser?.username ?? "unknown";
+  const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
   const playingNow = game._count.sessions;
   const server = game.servers[0] ?? null;
-  const username = session?.user?.name ?? null;
+  const username = session?.user?.username ?? null;
   const minetestPassword = session?.user?.minetestPassword ?? null;
   const playUrl = server && username && minetestPassword
     ? `https://game.plextoria.com?address=${server.serverHost}&port=${server.port}&name=${encodeURIComponent(username)}&password=${encodeURIComponent(minetestPassword)}`
@@ -98,7 +120,11 @@ export default async function GamePage({
           <div className="flex items-center gap-2 text-[11px] text-[#9490b0] flex-wrap">
             <span>
               by{" "}
-              <Link href={`/users/${owner}`} className="text-[#f97316] hover:underline">
+              <Link
+                href={`/users/${owner}`}
+                className="hover:underline"
+                style={{ color: ownerBadgeColor ?? "#f97316" }}
+              >
                 {owner}
               </Link>
             </span>
@@ -153,25 +179,29 @@ export default async function GamePage({
           <div className="text-[12px] text-[#6a6780]">No reviews yet.</div>
         ) : (
           <div className="flex flex-col gap-3">
-            {game.reviews.map((review) => (
-              <div key={review.id} className="border-b border-[#2d2b3e] last:border-b-0 pb-3 last:pb-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <Link
-                    href={`/users/${review.user.username}`}
-                    className="text-[12px] font-medium text-[#e8e6f0] hover:text-[#f97316] transition-colors"
-                  >
-                    {review.user.username}
-                  </Link>
-                  <span className="text-[11px] text-[#f97316]">
-                    {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
-                  </span>
-                  <span className="text-[10px] text-[#6a6780] ml-auto">
-                    {new Date(review.createdAt).toLocaleDateString()}
-                  </span>
+            {game.reviews.map((review) => {
+              const reviewerBadgeColor = getHighestBadgeColor(review.user.badges);
+              return (
+                <div key={review.id} className="border-b border-[#2d2b3e] last:border-b-0 pb-3 last:pb-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Link
+                      href={`/users/${review.user.username}`}
+                      className="text-[12px] font-medium hover:opacity-80 transition-opacity"
+                      style={{ color: reviewerBadgeColor ?? "#e8e6f0" }}
+                    >
+                      {review.user.username}
+                    </Link>
+                    <span className="text-[11px] text-[#f97316]">
+                      {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+                    </span>
+                    <span className="text-[10px] text-[#6a6780] ml-auto">
+                      {new Date(review.createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-[#b0adc8] leading-relaxed">{review.body}</p>
                 </div>
-                <p className="text-[12px] text-[#b0adc8] leading-relaxed">{review.body}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

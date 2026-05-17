@@ -2,6 +2,12 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import Link from "next/link";
 
+function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
+  if (badges.length === 0) return null;
+  const sorted = [...badges].sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  return sorted[0].badge.color;
+}
+
 export default async function UsersPage() {
   const session = await auth();
 
@@ -32,6 +38,9 @@ export default async function UsersPage() {
     },
     orderBy: { createdAt: "desc" },
     take: 20,
+    include: {
+      badges: { include: { badge: true } },
+    },
   });
 
   const totalUsers = await prisma.user.count();
@@ -70,6 +79,7 @@ export default async function UsersPage() {
               user={user}
               isStaff
               isMe={session?.user?.id === user.id}
+              badgeColor={getHighestBadgeColor(user.badges)}
             />
           ))}
         </>
@@ -89,6 +99,7 @@ export default async function UsersPage() {
             user={user}
             isStaff={false}
             isMe={session?.user?.id === user.id}
+            badgeColor={getHighestBadgeColor(user.badges)}
           />
         ))
       )}
@@ -105,10 +116,12 @@ function UserCard({
   user,
   isStaff,
   isMe,
+  badgeColor,
 }: {
   user: { id: string; username: string; createdAt: Date };
   isStaff: boolean;
   isMe: boolean;
+  badgeColor: string | null;
 }) {
   const initials = user.username.slice(0, 2).toUpperCase();
   const colors = ["#f97316", "#378add", "#1d9e75", "#534ab7", "#e24b4a", "#ba7517"];
@@ -129,7 +142,8 @@ function UserCard({
         <div className="flex items-center gap-2 mb-0.5 flex-wrap">
           <Link
             href={`/users/${user.username}`}
-            className="text-[13px] font-medium text-[#e8e6f0] hover:text-[#f97316] transition-colors"
+            className="text-[13px] font-medium hover:opacity-80 transition-opacity"
+            style={{ color: badgeColor ?? "#e8e6f0" }}
           >
             {user.username}
           </Link>

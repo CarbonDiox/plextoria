@@ -6,6 +6,12 @@ import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
 import Link from "next/link";
 
+function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
+  if (badges.length === 0) return null;
+  const sorted = [...badges].sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  return sorted[0].badge.color;
+}
+
 export default async function UserProfilePage({
   params,
 }: {
@@ -44,7 +50,8 @@ const user = await prisma.user.findUnique({
 
   if (!user) notFound();
 
- const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  const badgeColor = getHighestBadgeColor(user.badges);
 
   const isFollowing = session?.user?.id
   ? !!(await prisma.follow.findUnique({
@@ -77,7 +84,10 @@ const user = await prisma.user.findUnique({
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="text-[16px] font-medium text-[#e8e6f0]">
+              <span
+                className="text-[16px] font-medium"
+                style={{ color: badgeColor ?? "#e8e6f0" }}
+              >
                 {user.username}
               </span>
               {isMe && (

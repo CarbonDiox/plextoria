@@ -4,6 +4,12 @@ import { redirect } from "next/navigation";
 import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
 import Link from "next/link";
 
+function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
+  if (badges.length === 0) return null;
+  const sorted = [...badges].sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  return sorted[0].badge.color;
+}
+
 export default async function ProfilePage() {
   const session = await auth();
 
@@ -22,9 +28,9 @@ export default async function ProfilePage() {
           badges: true,
         },
       },
-badges: {
-  include: { badge: true },
-},
+      badges: {
+        include: { badge: true },
+      },
       ownedGames: {
         include: { game: true },
         orderBy: { addedAt: "desc" },
@@ -32,11 +38,12 @@ badges: {
     },
   });
 
-if (!user) {
-  redirect("/api/auth/signin");
-}
+  if (!user) {
+    redirect("/api/auth/signin");
+  }
 
-const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder).slice(0, 8);
+  const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  const badgeColor = getHighestBadgeColor(user.badges);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -52,7 +59,10 @@ const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sort
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className="text-[16px] font-medium text-[#e8e6f0]">
+              <span
+                className="text-[16px] font-medium"
+                style={{ color: badgeColor ?? "#e8e6f0" }}
+              >
                 {user.username}
               </span>
               <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
@@ -68,12 +78,12 @@ const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sort
               </div>
             )}
             <div className="flex gap-2 flex-wrap">
-<Link
-  href="/profile/edit"
-  className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg"
->
-  Edit profile
-</Link>
+              <Link
+                href="/profile/edit"
+                className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg"
+              >
+                Edit profile
+              </Link>
               <Link
                 href="/profile/avatar"
                 className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
@@ -122,13 +132,13 @@ const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sort
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
           Badges
         </div>
-        {user.badges.length === 0 ? (
+        {sortedBadges.length === 0 ? (
           <div className="text-[12px] text-[#6a6780]">
             No badges yet — keep playing to earn some.
           </div>
         ) : (
           <div className="grid grid-cols-4 gap-3">
-            {user.badges.map(({ badge }) => (
+            {sortedBadges.map(({ badge }) => (
               <div key={badge.id} className="text-center">
                 <div
                   className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border"
