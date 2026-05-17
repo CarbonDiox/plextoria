@@ -67,7 +67,7 @@ export default async function GamePage({
   const username = session?.user?.name ?? null;
   const minetestPassword = session?.user?.minetestPassword ?? null;
   const playUrl = server && username && minetestPassword
-    ? `https://mt.gameclusters.io?address=${server.serverHost}&port=${server.port}&name=${encodeURIComponent(username)}&password=${encodeURIComponent(minetestPassword)}`
+    ? `https://game.plextoria.com?address=${server.serverHost}&port=${server.port}&name=${encodeURIComponent(username)}&password=${encodeURIComponent(minetestPassword)}`
     : null;
 
   return (
