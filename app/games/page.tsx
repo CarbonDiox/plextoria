@@ -98,13 +98,16 @@ export default async function GamesPage() {
             const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
             const emoji = categoryEmoji[game.category] ?? "🎮";
             const playingNow = game._count.sessions;
+            const shortDesc = game.description.length > 50
+              ? game.description.slice(0, 50) + "..."
+              : game.description;
 
             return (
-<Link
-  key={game.id}
-  href={`/games/${game.id}`}
-  className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden cursor-pointer hover:border-[#4a4860] transition-colors block"
->
+              <Link
+                key={game.id}
+                href={`/games/${game.id}`}
+                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden cursor-pointer hover:border-[#4a4860] transition-colors block"
+              >
                 <div
                   className="h-[76px] flex items-center justify-center text-3xl"
                   style={{ background: theme.bg, color: theme.color }}
@@ -118,6 +121,9 @@ export default async function GamesPage() {
                 <div className="p-2">
                   <div className="text-[12px] font-medium text-[#e8e6f0] mb-1 truncate">
                     {game.title}
+                  </div>
+                  <div className="text-[10px] text-[#9490b0] mb-1 leading-relaxed">
+                    {shortDesc}
                   </div>
                   <div className="flex items-center gap-2 text-[11px] text-[#9490b0]">
                     <span className="bg-[#7c3f0f33] text-[#f97316] text-[10px] px-1.5 py-0.5 rounded">
