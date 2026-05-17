@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/isAdmin";
 import { NextResponse } from "next/server";
 
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
+const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
+
 export async function POST(req: Request) {
   const session = await auth();
 
@@ -14,7 +17,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   }
 
-  const { gameId, action } = await req.json();
+  const { gameId, action, reason } = await req.json();
 
   const validActions = ["approve", "reject", "suspend", "restore"];
   if (!gameId || !validActions.includes(action)) {
@@ -48,13 +51,41 @@ export async function POST(req: Request) {
     },
   });
 
+  // Stop the server on suspend
+  if (action === "suspend") {
+    try {
+      await fetch(`${ORCHESTRATOR_URL}/stop?gameId=${gameId}`, {
+        method: "POST",
+        headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+      });
+    } catch (err) {
+      console.error("Orchestrator stop failed:", err);
+    }
+  }
+
+  // Restart the server on restore
+  if (action === "restore") {
+    try {
+      await fetch(`${ORCHESTRATOR_URL}/start?gameId=${gameId}`, {
+        method: "POST",
+        headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+      });
+    } catch (err) {
+      console.error("Orchestrator start failed:", err);
+    }
+  }
+
   const notificationType = notificationTypeMap[action];
   if (notificationType && game.developers[0]?.userId) {
     await prisma.notification.create({
       data: {
         userId: game.developers[0].userId,
         type: notificationType as any,
-        payload: { gameId, gameTitle: game.title },
+        payload: {
+          gameId,
+          gameTitle: game.title,
+          ...(reason ? { reason } : {}),
+        },
       },
     });
   }

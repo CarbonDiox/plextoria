@@ -93,6 +93,9 @@ export function NotificationItem({ notification: n }: { notification: Notificati
             <div className="text-[12px] text-[#e8e6f0] mb-1">
               Your game <span className="font-medium text-[#e24b4a]">{payload.gameTitle}</span> was not approved.
             </div>
+            {payload.reason && (
+              <div className="text-[10px] text-[#9490b0] mb-1 italic">Reason: {payload.reason}</div>
+            )}
             <div className="text-[10px] text-[#9490b0]">
               {new Date(n.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
             </div>
@@ -111,6 +114,9 @@ export function NotificationItem({ notification: n }: { notification: Notificati
             <div className="text-[12px] text-[#e8e6f0] mb-1">
               Your game <span className="font-medium text-[#f97316]">{payload.gameTitle}</span> has been suspended.
             </div>
+            {payload.reason && (
+              <div className="text-[10px] text-[#9490b0] mb-1 italic">Reason: {payload.reason}</div>
+            )}
             <div className="text-[10px] text-[#9490b0]">
               {new Date(n.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
             </div>
