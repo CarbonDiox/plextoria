@@ -43,6 +43,32 @@ export default async function ProfilePage() {
       badges: {
         include: { badge: true },
       },
+      friendshipsA: {
+        include: {
+          userB: {
+            select: {
+              id: true,
+              username: true,
+              lastSeenAt: true,
+              badges: { include: { badge: true } },
+            },
+          },
+        },
+        take: 8,
+      },
+      friendshipsB: {
+        include: {
+          userA: {
+            select: {
+              id: true,
+              username: true,
+              lastSeenAt: true,
+              badges: { include: { badge: true } },
+            },
+          },
+        },
+        take: 8,
+      },
       ownedGames: {
         include: { game: true },
         orderBy: { addedAt: "desc" },
@@ -57,6 +83,12 @@ export default async function ProfilePage() {
   const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
   const badgeColor = getHighestBadgeColor(user.badges);
   const onlineStatus = getOnlineStatus(user.lastSeenAt);
+  const friends = [
+    ...user.friendshipsA.map(f => f.userB),
+    ...user.friendshipsB.map(f => f.userA),
+  ].slice(0, 8);
+  const friendCount = user._count.friendshipsA + user._count.friendshipsB;
+  const colors = ["#f97316", "#378add", "#1d9e75", "#534ab7", "#e24b4a", "#ba7517"];
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -124,7 +156,7 @@ export default async function ProfilePage() {
       <div className="grid grid-cols-4 gap-2 mb-3">
         {[
           { value: user._count.ownedGames.toString(), label: "Games" },
-          { value: (user._count.friendshipsA + user._count.friendshipsB).toString(), label: "Friends" },
+          { value: friendCount.toString(), label: "Friends" },
           { value: user._count.badges.toString(), label: "Badges" },
           { value: user.plexstarBalance.toString(), label: "Plexstars" },
         ].map((stat) => (
@@ -167,6 +199,49 @@ export default async function ProfilePage() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+      </div>
+
+      {/* Friends */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Friends ({friendCount})
+        </div>
+        {friends.length === 0 ? (
+          <div className="text-[12px] text-[#6a6780]">No friends yet.</div>
+        ) : (
+          <div className="grid grid-cols-4 gap-3">
+            {friends.map((friend) => {
+              const friendBadgeColor = getHighestBadgeColor(friend.badges);
+              const friendStatus = getOnlineStatus(friend.lastSeenAt);
+              const initials = friend.username.slice(0, 2).toUpperCase();
+              const avatarColor = colors[friend.username.charCodeAt(0) % colors.length];
+              return (
+                <Link
+                  key={friend.id}
+                  href={`/users/${friend.username}`}
+                  className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
+                >
+                  <div
+                    className="w-12 h-12 rounded-xl flex items-center justify-center text-[13px] font-medium text-white mb-1 relative"
+                    style={{ background: avatarColor }}
+                  >
+                    {initials}
+                    <span
+                      className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
+                      style={{ background: friendStatus.color }}
+                    />
+                  </div>
+                  <div
+                    className="text-[10px] font-medium truncate w-full"
+                    style={{ color: friendBadgeColor ?? "#e8e6f0" }}
+                  >
+                    {friend.username}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>
