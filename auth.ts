@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Discord from "next-auth/providers/discord";
 import { prisma } from "@/lib/prisma";
+import { randomBytes } from "crypto";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [Discord],
@@ -25,6 +26,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               email: user.email ?? "",
               discordId: account.providerAccountId,
               plexstarBalance: 0,
+              minetestPassword: randomBytes(12).toString("hex"),
             },
           });
         }
@@ -40,22 +42,39 @@ async jwt({ token, account }) {
       token.userId = dbUser.id;
       token.username = dbUser.username;
       token.plexstarBalance = dbUser.plexstarBalance;
+      token.minetestPassword = dbUser.minetestPassword;
+      token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
+    }
+  } else if (token.userId) {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: token.userId as string },
+    });
+    if (dbUser) {
+      token.username = dbUser.username;
+      token.plexstarBalance = dbUser.plexstarBalance;
+      token.minetestPassword = dbUser.minetestPassword;
       token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
     }
   }
   return token;
 },
-async session({ session, token }) {
-  if (token.userId) {
-    session.user.id = token.userId as string;
-  }
-  if (token.needsSetup) {
-    session.user.needsSetup = true;
-  }
-  if (token.plexstarBalance !== undefined) {
-    session.user.plexstarBalance = token.plexstarBalance as number;
-  }
-  return session;
-},
+    async session({ session, token }) {
+      if (token.userId) {
+        session.user.id = token.userId as string;
+      }
+      if (token.username) {
+        session.user.username = token.username as string;
+      }
+      if (token.needsSetup) {
+        session.user.needsSetup = true;
+      }
+      if (token.plexstarBalance !== undefined) {
+        session.user.plexstarBalance = token.plexstarBalance as number;
+      }
+      if (token.minetestPassword !== undefined && token.minetestPassword !== null) {
+        session.user.minetestPassword = token.minetestPassword as string;
+      }
+      return session;
+    },
   },
 });

@@ -64,8 +64,10 @@ export default async function GamePage({
   const owner = game.developers[0]?.user.username ?? "unknown";
   const playingNow = game._count.sessions;
   const server = game.servers[0] ?? null;
-  const playUrl = server
-    ? `https://mt.gameclusters.io?address=${server.serverHost}&port=${server.port}`
+  const username = session?.user?.name ?? null;
+  const minetestPassword = session?.user?.minetestPassword ?? null;
+  const playUrl = server && username && minetestPassword
+    ? `https://mt.gameclusters.io?address=${server.serverHost}&port=${server.port}&name=${encodeURIComponent(username)}&password=${encodeURIComponent(minetestPassword)}`
     : null;
 
   return (
@@ -124,7 +126,7 @@ export default async function GamePage({
             disabled
             className="bg-[#2d2b3e] text-[#6a6780] text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0 cursor-not-allowed"
           >
-            Unavailable
+            {!session ? "Sign in to play" : "Unavailable"}
           </button>
         )}
       </div>
