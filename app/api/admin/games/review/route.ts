@@ -16,15 +16,23 @@ export async function POST(req: Request) {
 
   const { gameId, action } = await req.json();
 
-  if (!gameId || !["approve", "reject"].includes(action)) {
+  const validActions = ["approve", "reject", "suspend", "restore"];
+  if (!gameId || !validActions.includes(action)) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
+
+  const statusMap: Record<string, string> = {
+    approve: "LIVE",
+    reject: "REJECTED",
+    suspend: "SUSPENDED",
+    restore: "LIVE",
+  };
 
   await prisma.game.update({
     where: { id: gameId },
     data: {
-      status: action === "approve" ? "LIVE" : "REJECTED",
-      publishedAt: action === "approve" ? new Date() : null,
+      status: statusMap[action] as any,
+      publishedAt: action === "approve" || action === "restore" ? new Date() : undefined,
     },
   });
 
