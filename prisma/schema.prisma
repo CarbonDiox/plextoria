@@ -23,6 +23,7 @@ model User {
   plexstarBalance  Int                   @default(0) @map("plexstar_balance")
   createdAt        DateTime              @default(now()) @map("created_at")
   minetestPassword String?               @map("minetest_password")
+  lastSeenAt       DateTime?             @map("last_seen_at")
   auctionsWon      Auction[]
   blockedBy        Block[]               @relation("Blocked")
   blocking         Block[]               @relation("Blocker")

@@ -33,31 +33,35 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return true;
     },
-async jwt({ token, account }) {
-  if (account?.provider === "discord") {
-    const dbUser = await prisma.user.findUnique({
-      where: { discordId: account.providerAccountId },
-    });
-    if (dbUser) {
-      token.userId = dbUser.id;
-      token.username = dbUser.username;
-      token.plexstarBalance = dbUser.plexstarBalance;
-      token.minetestPassword = dbUser.minetestPassword;
-      token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
-    }
-  } else if (token.userId) {
-    const dbUser = await prisma.user.findUnique({
-      where: { id: token.userId as string },
-    });
-    if (dbUser) {
-      token.username = dbUser.username;
-      token.plexstarBalance = dbUser.plexstarBalance;
-      token.minetestPassword = dbUser.minetestPassword;
-      token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
-    }
-  }
-  return token;
-},
+    async jwt({ token, account }) {
+      if (account?.provider === "discord") {
+        const dbUser = await prisma.user.findUnique({
+          where: { discordId: account.providerAccountId },
+        });
+        if (dbUser) {
+          token.userId = dbUser.id;
+          token.username = dbUser.username;
+          token.plexstarBalance = dbUser.plexstarBalance;
+          token.minetestPassword = dbUser.minetestPassword;
+          token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
+        }
+      } else if (token.userId) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.userId as string },
+        });
+        if (dbUser) {
+          token.username = dbUser.username;
+          token.plexstarBalance = dbUser.plexstarBalance;
+          token.minetestPassword = dbUser.minetestPassword;
+          token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
+          await prisma.user.update({
+            where: { id: dbUser.id },
+            data: { lastSeenAt: new Date() },
+          });
+        }
+      }
+      return token;
+    },
     async session({ session, token }) {
       if (token.userId) {
         session.user.id = token.userId as string;

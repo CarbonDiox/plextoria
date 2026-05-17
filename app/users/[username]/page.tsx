@@ -12,6 +12,18 @@ function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: strin
   return sorted[0].badge.color;
 }
 
+function getOnlineStatus(lastSeenAt: Date | null): { label: string; color: string } {
+  if (!lastSeenAt) return { label: "Offline", color: "#6a6780" };
+  const diffMs = Date.now() - new Date(lastSeenAt).getTime();
+  const diffMins = diffMs / 1000 / 60;
+  if (diffMins < 5) return { label: "Online", color: "#22c55e" };
+  if (diffMins < 60) return { label: "Recently active", color: "#f97316" };
+  return {
+    label: `Last seen ${new Date(lastSeenAt).toLocaleDateString("en-US", { month: "long", day: "numeric" })}`,
+    color: "#6a6780",
+  };
+}
+
 export default async function UserProfilePage({
   params,
 }: {
@@ -52,6 +64,7 @@ export default async function UserProfilePage({
 
   const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
   const badgeColor = getHighestBadgeColor(user.badges);
+  const onlineStatus = getOnlineStatus(user.lastSeenAt);
 
   const isFollowing = session?.user?.id
     ? !!(await prisma.follow.findUnique({
@@ -114,6 +127,8 @@ export default async function UserProfilePage({
               {isMe && (
                 <span className="text-[10px] text-[#9490b0]">(you)</span>
               )}
+              <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: onlineStatus.color }} />
+              <span className="text-[10px]" style={{ color: onlineStatus.color }}>{onlineStatus.label}</span>
             </div>
             <div className="text-[10px] text-[#9490b0] mb-3">
               Joined {new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
