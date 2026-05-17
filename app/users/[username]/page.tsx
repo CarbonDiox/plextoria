@@ -20,33 +20,33 @@ export default async function UserProfilePage({
   const session = await auth();
   const { username } = await params;
 
-const user = await prisma.user.findUnique({
-  where: { username },
-  include: {
-    _count: {
-      select: {
-        ownedGames: true,
-        friendshipsA: true,
-        friendshipsB: true,
-        badges: true,
-        followers: true,
-        following: true,
+  const user = await prisma.user.findUnique({
+    where: { username },
+    include: {
+      _count: {
+        select: {
+          ownedGames: true,
+          friendshipsA: true,
+          friendshipsB: true,
+          badges: true,
+          followers: true,
+          following: true,
+        },
+      },
+      badges: {
+        include: { badge: true },
+      },
+      ownedGames: {
+        where: {
+          game: { status: "LIVE" },
+        },
+        take: 4,
+        include: {
+          game: true,
+        },
       },
     },
-    badges: {
-      include: { badge: true },
-    },
-    ownedGames: {
-      where: {
-        game: { status: "LIVE" },
-      },
-      take: 4,
-      include: {
-        game: true,
-      },
-    },
-  },
-});
+  });
 
   if (!user) notFound();
 
@@ -54,15 +54,36 @@ const user = await prisma.user.findUnique({
   const badgeColor = getHighestBadgeColor(user.badges);
 
   const isFollowing = session?.user?.id
-  ? !!(await prisma.follow.findUnique({
-      where: {
-        followerId_followingId: {
-          followerId: session.user.id,
-          followingId: user.id,
+    ? !!(await prisma.follow.findUnique({
+        where: {
+          followerId_followingId: {
+            followerId: session.user.id,
+            followingId: user.id,
+          },
         },
-      },
-    }))
-  : false;
+      }))
+    : false;
+
+  const friendState: "none" | "pending" | "friends" = session?.user?.id
+    ? (await prisma.friendship.findFirst({
+        where: {
+          OR: [
+            { userAId: session.user.id, userBId: user.id },
+            { userAId: user.id, userBId: session.user.id },
+          ],
+        },
+      }))
+      ? "friends"
+      : (await prisma.friendRequest.findFirst({
+          where: {
+            senderId: session.user.id,
+            receiverId: user.id,
+            status: "PENDING",
+          },
+        }))
+      ? "pending"
+      : "none"
+    : "none";
 
   const isMe = session?.user?.id === user.id;
   const initials = user.username.slice(0, 2).toUpperCase();
@@ -112,13 +133,13 @@ const user = await prisma.user.findUnique({
                   Edit profile
                 </Link>
               ) : (
-<>
-  <AddFriendButton receiverId={user.id} />
-  <FollowButton followingId={user.id} initialFollowing={isFollowing} />
-  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
-    Message
-  </button>
-</>
+                <>
+                  <AddFriendButton receiverId={user.id} initialState={friendState} />
+                  <FollowButton followingId={user.id} initialFollowing={isFollowing} />
+                  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
+                    Message
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -127,12 +148,12 @@ const user = await prisma.user.findUnique({
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2 mb-3">
-{[
-  { value: user._count.ownedGames.toString(), label: "Games" },
-  { value: user._count.followers.toString(), label: "Followers" },
-  { value: user._count.following.toString(), label: "Following" },
-  { value: user._count.badges.toString(), label: "Badges" },
-].map((stat) => (
+        {[
+          { value: user._count.ownedGames.toString(), label: "Games" },
+          { value: user._count.followers.toString(), label: "Followers" },
+          { value: user._count.following.toString(), label: "Following" },
+          { value: user._count.badges.toString(), label: "Badges" },
+        ].map((stat) => (
           <div key={stat.label} className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center">
             <div className="text-[18px] font-medium text-[#f97316]">{stat.value}</div>
             <div className="text-[10px] text-[#9490b0] mt-0.5">{stat.label}</div>
@@ -150,20 +171,20 @@ const user = await prisma.user.findUnique({
         ) : (
           <div className="grid grid-cols-4 gap-3">
             {sortedBadges.map(({ badge }) => (
-<div key={badge.id} className="text-center">
-  <div
-    className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border"
-    style={{ background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }}
-  >
-    {badge.icon}
-  </div>
-  <div
-    className="text-[11px] font-bold uppercase mt-2 leading-tight tracking-wide"
-    style={{ color: badge.color }}
-  >
-    {badge.name}
-  </div>
-</div>
+              <div key={badge.id} className="text-center">
+                <div
+                  className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border"
+                  style={{ background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }}
+                >
+                  {badge.icon}
+                </div>
+                <div
+                  className="text-[11px] font-bold uppercase mt-2 leading-tight tracking-wide"
+                  style={{ color: badge.color }}
+                >
+                  {badge.name}
+                </div>
+              </div>
             ))}
           </div>
         )}
@@ -175,21 +196,21 @@ const user = await prisma.user.findUnique({
           <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
             Created games
           </div>
-{user.ownedGames.map(({ game }) => (
-  <Link
-    key={game.id}
-    href={`/games/${game.id}`}
-    className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0 hover:opacity-80 transition-opacity"
-  >
-    <div className="flex-1">
-      <div className="text-[12px] font-medium text-[#e8e6f0]">{game.title}</div>
-      <div className="text-[10px] text-[#9490b0]">{game.totalPlays} plays</div>
-    </div>
-    <span className="text-[9px] bg-[#2d1a0a] text-[#f97316] border border-[#f9731628] px-2 py-0.5 rounded">
-      Live
-    </span>
-  </Link>
-))}
+          {user.ownedGames.map(({ game }) => (
+            <Link
+              key={game.id}
+              href={`/games/${game.id}`}
+              className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0 hover:opacity-80 transition-opacity"
+            >
+              <div className="flex-1">
+                <div className="text-[12px] font-medium text-[#e8e6f0]">{game.title}</div>
+                <div className="text-[10px] text-[#9490b0]">{game.totalPlays} plays</div>
+              </div>
+              <span className="text-[9px] bg-[#2d1a0a] text-[#f97316] border border-[#f9731628] px-2 py-0.5 rounded">
+                Live
+              </span>
+            </Link>
+          ))}
         </div>
       )}
     </div>

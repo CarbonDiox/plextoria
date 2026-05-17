@@ -2,8 +2,29 @@
 
 import { useState } from "react";
 
-export function AddFriendButton({ receiverId }: { receiverId: string }) {
-  const [status, setStatus] = useState<"idle" | "pending" | "sent" | "error">("idle");
+type FriendState = "none" | "pending" | "friends";
+
+export function AddFriendButton({
+  receiverId,
+  initialState = "none",
+}: {
+  receiverId: string;
+  initialState?: FriendState;
+}) {
+  const [status, setStatus] = useState<"idle" | "pending" | "sent" | "error">(
+    initialState === "pending" ? "sent" : "idle"
+  );
+
+  if (initialState === "friends") {
+    return (
+      <button
+        disabled
+        className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#9490b0] text-[11px] px-3 py-1.5 rounded-lg cursor-not-allowed"
+      >
+        Friends ✓
+      </button>
+    );
+  }
 
   const handleClick = async () => {
     setStatus("pending");
@@ -13,8 +34,6 @@ export function AddFriendButton({ receiverId }: { receiverId: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ receiverId }),
     });
-
-    const data = await res.json();
 
     if (!res.ok) {
       setStatus("error");
