@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
+import { AvatarHead } from "@/components/AvatarHead";
 import Link from "next/link";
 
 function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
@@ -50,6 +51,7 @@ export default async function ProfilePage() {
               id: true,
               username: true,
               lastSeenAt: true,
+              avatarData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -63,6 +65,7 @@ export default async function ProfilePage() {
               id: true,
               username: true,
               lastSeenAt: true,
+              avatarData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -88,7 +91,6 @@ export default async function ProfilePage() {
     ...user.friendshipsB.map(f => f.userA),
   ].slice(0, 8);
   const friendCount = user._count.friendshipsA + user._count.friendshipsB;
-  const colors = ["#f97316", "#378add", "#1d9e75", "#534ab7", "#e24b4a", "#ba7517"];
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -123,28 +125,16 @@ export default async function ProfilePage() {
               </div>
             )}
             <div className="flex gap-2 flex-wrap">
-              <Link
-                href="/profile/edit"
-                className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg"
-              >
+              <Link href="/profile/edit" className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
                 Edit profile
               </Link>
-              <Link
-                href="/profile/avatar"
-                className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
-              >
+              <Link href="/profile/avatar" className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
                 Edit avatar
               </Link>
-              <Link
-                href="/creator"
-                className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
-              >
+              <Link href="/creator" className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
                 Creator
               </Link>
-              <Link
-                href="/wallet"
-                className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
-              >
+              <Link href="/wallet" className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
                 Wallet
               </Link>
             </div>
@@ -160,13 +150,8 @@ export default async function ProfilePage() {
           { value: user._count.badges.toString(), label: "Badges" },
           { value: user.plexstarBalance.toString(), label: "Plexstars" },
         ].map((stat) => (
-          <div
-            key={stat.label}
-            className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center"
-          >
-            <div className="text-[18px] font-medium text-[#f97316]">
-              {stat.value}
-            </div>
+          <div key={stat.label} className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center">
+            <div className="text-[18px] font-medium text-[#f97316]">{stat.value}</div>
             <div className="text-[10px] text-[#9490b0] mt-0.5">{stat.label}</div>
           </div>
         ))}
@@ -178,9 +163,7 @@ export default async function ProfilePage() {
           Badges
         </div>
         {sortedBadges.length === 0 ? (
-          <div className="text-[12px] text-[#6a6780]">
-            No badges yet — keep playing to earn some.
-          </div>
+          <div className="text-[12px] text-[#6a6780]">No badges yet — keep playing to earn some.</div>
         ) : (
           <div className="grid grid-cols-4 gap-3">
             {sortedBadges.map(({ badge }) => (
@@ -191,10 +174,7 @@ export default async function ProfilePage() {
                 >
                   {badge.icon}
                 </div>
-                <div
-                  className="text-[11px] font-bold uppercase mt-2 leading-tight tracking-wide"
-                  style={{ color: badge.color }}
-                >
+                <div className="text-[11px] font-bold uppercase mt-2 leading-tight tracking-wide" style={{ color: badge.color }}>
                   {badge.name}
                 </div>
               </div>
@@ -215,28 +195,23 @@ export default async function ProfilePage() {
             {friends.map((friend) => {
               const friendBadgeColor = getHighestBadgeColor(friend.badges);
               const friendStatus = getOnlineStatus(friend.lastSeenAt);
-              const initials = friend.username.slice(0, 2).toUpperCase();
-              const avatarColor = colors[friend.username.charCodeAt(0) % colors.length];
               return (
                 <Link
                   key={friend.id}
                   href={`/users/${friend.username}`}
                   className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
                 >
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-[13px] font-medium text-white mb-1 relative"
-                    style={{ background: avatarColor }}
-                  >
-                    {initials}
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-end justify-center">
+                    <AvatarHead
+                      data={{ ...defaultAvatar, ...(friend.avatarData as object ?? {}) }}
+                      size={44}
+                    />
                     <span
                       className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
                       style={{ background: friendStatus.color }}
                     />
                   </div>
-                  <div
-                    className="text-[10px] font-medium truncate w-full"
-                    style={{ color: friendBadgeColor ?? "#e8e6f0" }}
-                  >
+                  <div className="text-[10px] font-medium truncate w-full" style={{ color: friendBadgeColor ?? "#e8e6f0" }}>
                     {friend.username}
                   </div>
                 </Link>
@@ -254,9 +229,7 @@ export default async function ProfilePage() {
         {user.ownedGames.length === 0 ? (
           <div className="text-[12px] text-[#6a6780]">
             No games yet.{" "}
-            <Link href="/publish" className="text-[#f97316]">
-              Publish your first game
-            </Link>
+            <Link href="/publish" className="text-[#f97316]">Publish your first game</Link>
           </div>
         ) : (
           user.ownedGames.map(({ game }) => (

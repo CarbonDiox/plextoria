@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AvatarHead } from "./AvatarHead";
+import { defaultAvatar } from "./Avatar";
 
 type User = {
   id: string;
@@ -10,6 +12,7 @@ type User = {
   lastSeenAt: Date | null;
   isStaff: boolean;
   badgeColor: string | null;
+  avatarData: object | null;
 };
 
 function isOnline(lastSeenAt: Date | null): boolean {
@@ -57,7 +60,18 @@ export function UserList({
   const staff = filtered.filter(u => u.isStaff);
   const community = filtered.filter(u => !u.isStaff);
 
-  const colors = ["#f97316", "#378add", "#1d9e75", "#534ab7", "#e24b4a", "#ba7517"];
+  const renderAvatar = (user: User, onlineColor: string) => (
+    <div className="relative flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center">
+      <AvatarHead
+        data={{ ...defaultAvatar, ...(user.avatarData ?? {}) }}
+        size={36}
+      />
+      <span
+        className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
+        style={{ background: onlineColor }}
+      />
+    </div>
+  );
 
   return (
     <>
@@ -91,7 +105,6 @@ export function UserList({
             Plextoria Staff
           </div>
           {staff.map((user) => {
-            const color = colors[user.username.charCodeAt(0) % colors.length];
             const onlineColor = getOnlineColor(user.lastSeenAt);
             return (
               <div
@@ -99,18 +112,7 @@ export function UserList({
                 className="bg-[#16151f] rounded-xl p-3 flex items-center gap-3 mb-2 border transition-colors"
                 style={{ borderColor: "#e24b4a33" }}
               >
-                <div className="relative flex-shrink-0">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-[14px] font-medium text-white"
-                    style={{ background: color }}
-                  >
-                    {user.username.slice(0, 2).toUpperCase()}
-                  </div>
-                  <span
-                    className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
-                    style={{ background: onlineColor }}
-                  />
-                </div>
+                {renderAvatar(user, onlineColor)}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                     <Link
@@ -148,25 +150,13 @@ export function UserList({
             Community
           </div>
           {community.map((user) => {
-            const color = colors[user.username.charCodeAt(0) % colors.length];
             const onlineColor = getOnlineColor(user.lastSeenAt);
             return (
               <div
                 key={user.id}
                 className="bg-[#16151f] rounded-xl p-3 flex items-center gap-3 mb-2 border border-[#2d2b3e] transition-colors"
               >
-                <div className="relative flex-shrink-0">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-[14px] font-medium text-white"
-                    style={{ background: color }}
-                  >
-                    {user.username.slice(0, 2).toUpperCase()}
-                  </div>
-                  <span
-                    className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
-                    style={{ background: onlineColor }}
-                  />
-                </div>
+                {renderAvatar(user, onlineColor)}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                     <Link

@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AvatarHead } from "./AvatarHead";
+import { defaultAvatar } from "./Avatar";
 
 type Notification = {
   id: string;
   type: string;
   isRead: boolean;
   createdAt: Date;
-  sender: { id: string; username: string } | null;
+  sender: { id: string; username: string; avatarData: unknown } | null;
   requestStatus: string | null;
   payload: unknown;
 };
@@ -35,8 +37,11 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     return (
       <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#f9731655]"}`}>
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#f97316] flex items-center justify-center text-white text-[12px] font-medium flex-shrink-0">
-            {n.sender?.username.slice(0, 2).toUpperCase() ?? "??"}
+          <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center flex-shrink-0">
+            <AvatarHead
+              data={{ ...defaultAvatar, ...(n.sender?.avatarData as object ?? {}) }}
+              size={34}
+            />
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">

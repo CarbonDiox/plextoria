@@ -41,7 +41,6 @@ export default async function UsersPage() {
 
   const totalUsers = await prisma.user.count();
 
-  // Get current user's friend IDs for Friends filter
   let friendIds: string[] = [];
   if (session?.user?.id) {
     const friendships = await prisma.friendship.findMany({
@@ -65,6 +64,7 @@ export default async function UsersPage() {
       lastSeenAt: u.lastSeenAt,
       isStaff: true,
       badgeColor: getHighestBadgeColor(u.badges),
+      avatarData: u.avatarData as object | null,
     })),
     ...community.map(u => ({
       id: u.id,
@@ -73,6 +73,7 @@ export default async function UsersPage() {
       lastSeenAt: u.lastSeenAt,
       isStaff: false,
       badgeColor: getHighestBadgeColor(u.badges),
+      avatarData: u.avatarData as object | null,
     })),
   ];
 

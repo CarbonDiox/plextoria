@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { notFound } from "next/navigation";
 import { AddFriendButton } from "@/components/AddFriendButton";
 import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
+import { AvatarHead } from "@/components/AvatarHead";
 import { FollowButton } from "@/components/FollowButton";
 import Link from "next/link";
 
@@ -55,6 +56,7 @@ export default async function UserProfilePage({
               id: true,
               username: true,
               lastSeenAt: true,
+              avatarData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -68,6 +70,7 @@ export default async function UserProfilePage({
               id: true,
               username: true,
               lastSeenAt: true,
+              avatarData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -130,7 +133,6 @@ export default async function UserProfilePage({
     : "none";
 
   const isMe = session?.user?.id === user.id;
-  const colors = ["#f97316", "#378add", "#1d9e75", "#534ab7", "#e24b4a", "#ba7517"];
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -245,19 +247,17 @@ export default async function UserProfilePage({
             {friends.map((friend) => {
               const friendBadgeColor = getHighestBadgeColor(friend.badges);
               const friendStatus = getOnlineStatus(friend.lastSeenAt);
-              const initials = friend.username.slice(0, 2).toUpperCase();
-              const avatarColor = colors[friend.username.charCodeAt(0) % colors.length];
               return (
                 <Link
                   key={friend.id}
                   href={`/users/${friend.username}`}
                   className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
                 >
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-[13px] font-medium text-white mb-1 relative"
-                    style={{ background: avatarColor }}
-                  >
-                    {initials}
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-end justify-center">
+                    <AvatarHead
+                      data={{ ...defaultAvatar, ...(friend.avatarData as object ?? {}) }}
+                      size={44}
+                    />
                     <span
                       className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
                       style={{ background: friendStatus.color }}

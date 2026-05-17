@@ -23,7 +23,7 @@ export default async function NotificationsPage() {
         const payload = n.payload as { requestId: string; fromUserId: string };
         const sender = await prisma.user.findUnique({
           where: { id: payload.fromUserId },
-          select: { id: true, username: true },
+          select: { id: true, username: true, avatarData: true },
         });
         const request = await prisma.friendRequest.findUnique({
           where: { id: payload.requestId },
