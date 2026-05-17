@@ -33,6 +33,12 @@ const categoryColors: Record<string, { bg: string; color: string }> = {
 
 const categories = ["All", "Action", "Adventure", "Roleplay", "Survival", "Racing", "Horror", "Tycoon"];
 
+function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
+  if (badges.length === 0) return null;
+  const sorted = [...badges].sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  return sorted[0].badge.color;
+}
+
 export default async function GamesPage() {
   const games = await prisma.game.findMany({
     where: { status: "LIVE" },
@@ -40,6 +46,18 @@ export default async function GamesPage() {
     include: {
       _count: {
         select: { sessions: { where: { endedAt: null } } },
+      },
+      developers: {
+        where: { role: "OWNER" },
+        include: {
+          user: {
+            select: {
+              username: true,
+              badges: { include: { badge: true } },
+            },
+          },
+        },
+        take: 1,
       },
     },
   });
@@ -101,6 +119,9 @@ export default async function GamesPage() {
             const shortDesc = game.description.length > 50
               ? game.description.slice(0, 50) + "..."
               : game.description;
+            const ownerUser = game.developers[0]?.user;
+            const ownerUsername = ownerUser?.username ?? null;
+            const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
 
             return (
               <Link
@@ -119,10 +140,15 @@ export default async function GamesPage() {
                   )}
                 </div>
                 <div className="p-2">
-                  <div className="text-[12px] font-medium text-[#e8e6f0] mb-1 truncate">
+                  <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
                     {game.title}
                   </div>
-                  <div className="text-[10px] text-[#9490b0] mb-1 leading-relaxed">
+                  {ownerUsername && (
+                    <div className="text-[10px] mb-0.5 truncate" style={{ color: ownerBadgeColor ?? "#9490b0" }}>
+                      by {ownerUsername}
+                    </div>
+                  )}
+                  <div className="text-[10px] text-[#6a6780] mb-1 leading-relaxed">
                     {shortDesc}
                   </div>
                   <div className="flex items-center gap-2 text-[11px] text-[#9490b0]">
