@@ -39,6 +39,10 @@ export default async function GamePage({
         where: { role: "OWNER" },
         include: { user: { select: { username: true } } },
       },
+      servers: {
+        where: { isOnline: true },
+        take: 1,
+      },
       reviews: {
         include: { user: { select: { username: true } } },
         orderBy: { createdAt: "desc" },
@@ -59,6 +63,10 @@ export default async function GamePage({
   const emoji = categoryEmoji[game.category] ?? "🎮";
   const owner = game.developers[0]?.user.username ?? "unknown";
   const playingNow = game._count.sessions;
+  const server = game.servers[0] ?? null;
+  const playUrl = server
+    ? `https://mt.gameclusters.io?address=${server.serverHost}&port=${server.port}`
+    : null;
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -102,14 +110,23 @@ export default async function GamePage({
             <span>🎮 {game.totalPlays.toLocaleString()} plays</span>
           </div>
         </div>
-        <a
-          href="https://mt.gameclusters.io"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="bg-[#f97316] text-white text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0"
-        >
-          ▶ Play
-        </a>
+        {playUrl ? (
+          <a
+            href={playUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#f97316] text-white text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0"
+          >
+            ▶ Play
+          </a>
+        ) : (
+          <button
+            disabled
+            className="bg-[#2d2b3e] text-[#6a6780] text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0 cursor-not-allowed"
+          >
+            Unavailable
+          </button>
+        )}
       </div>
 
       {/* Description */}

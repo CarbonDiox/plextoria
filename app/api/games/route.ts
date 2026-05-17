@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { GameCategory } from "@/app/generated/prisma";
 
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
+const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
+
 export async function POST(req: Request) {
   const session = await auth();
 
@@ -20,22 +23,43 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid category." }, { status: 400 });
   }
 
-const game = await prisma.game.create({
-  data: {
-    title,
-    description,
-    category: category as GameCategory,
-    hasPlexstarShop: hasPlexstarShop ?? false,
-    status: "PENDING_REVIEW",
-    ownerId: session.user.id,
-    developers: {
-      create: {
-        userId: session.user.id,
-        role: "OWNER",
+  const game = await prisma.game.create({
+    data: {
+      title,
+      description,
+      category: category as GameCategory,
+      hasPlexstarShop: hasPlexstarShop ?? false,
+      status: "PENDING_REVIEW",
+      ownerId: session.user.id,
+      developers: {
+        create: {
+          userId: session.user.id,
+          role: "OWNER",
+        },
       },
     },
-  },
-});
+  });
+
+  try {
+    const orchRes = await fetch(`${ORCHESTRATOR_URL}/start?gameId=${game.id}`, {
+      method: "POST",
+      headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+    });
+    const orchData = await orchRes.json();
+    if (orchRes.ok) {
+      await prisma.gameServer.create({
+        data: {
+          gameId: game.id,
+          serverHost: orchData.vip,
+          port: 30000,
+          isOnline: true,
+        },
+      });
+    }
+  } catch (err) {
+    console.error("Orchestrator error:", err);
+    // Don't fail the game creation if orchestrator is unreachable
+  }
 
   return NextResponse.json({ ok: true, gameId: game.id });
 }
