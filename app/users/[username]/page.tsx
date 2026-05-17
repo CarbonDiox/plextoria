@@ -44,7 +44,7 @@ const user = await prisma.user.findUnique({
 
   if (!user) notFound();
 
-  const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder).slice(0, 8);
+ const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
 
   const isFollowing = session?.user?.id
   ? !!(await prisma.follow.findUnique({
