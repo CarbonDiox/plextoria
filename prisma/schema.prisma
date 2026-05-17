@@ -196,6 +196,7 @@ model Badge {
   awardType   AwardType   @map("award_type")
   metric      String?     @db.VarChar(50)
   threshold   Int?
+  sortOrder    Int         @default(999) @map("sort_order")
   userBadges  UserBadge[]
 
   @@map("badges")

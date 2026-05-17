@@ -27,10 +27,11 @@ const user = await prisma.user.findUnique({
         following: true,
       },
     },
-    badges: {
-      include: { badge: true },
-      take: 8,
-    },
+badges: {
+  include: { badge: true },
+  orderBy: { badge: { sortOrder: "asc" } },
+  take: 8,
+},
     ownedGames: {
       where: {
         game: { status: "LIVE" },
