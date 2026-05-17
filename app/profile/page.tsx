@@ -22,10 +22,9 @@ export default async function ProfilePage() {
           badges: true,
         },
       },
-      badges: {
-        include: { badge: true },
-        take: 8,
-      },
+badges: {
+  include: { badge: true },
+},
       ownedGames: {
         include: { game: true },
         orderBy: { addedAt: "desc" },
@@ -33,9 +32,11 @@ export default async function ProfilePage() {
     },
   });
 
-  if (!user) {
-    redirect("/api/auth/signin");
-  }
+if (!user) {
+  redirect("/api/auth/signin");
+}
+
+const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder).slice(0, 8);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
