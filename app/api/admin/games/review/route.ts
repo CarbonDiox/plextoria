@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     approve: "GAME_APPROVED",
     reject: "GAME_REJECTED",
     suspend: "GAME_SUSPENDED",
-    restore: null,
+    restore: "GAME_RESTORED",
   };
 
   const game = await prisma.game.update({
@@ -47,9 +47,6 @@ export async function POST(req: Request) {
       },
     },
   });
-
-  console.log("game developers:", JSON.stringify(game.developers));
-  console.log("notification type:", notificationTypeMap[action]);
 
   const notificationType = notificationTypeMap[action];
   if (notificationType && game.developers[0]?.userId) {

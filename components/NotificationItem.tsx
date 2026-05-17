@@ -120,6 +120,28 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     );
   }
 
+  if (n.type === "GAME_RESTORED") {
+    return (
+      <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#22c55e55]"}`}>
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-[#22c55e22] border border-[#22c55e44] flex items-center justify-center text-[18px] flex-shrink-0">🎮</div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[12px] text-[#e8e6f0] mb-1">
+              Your game{" "}
+              <Link href={`/games/${payload.gameId}`} className="font-medium text-[#22c55e] hover:underline">
+                {payload.gameTitle}
+              </Link>{" "}
+              has been restored and is live again.
+            </div>
+            <div className="text-[10px] text-[#9490b0]">
+              {new Date(n.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
       <div className="text-[12px] text-[#e8e6f0]">{n.type}</div>
