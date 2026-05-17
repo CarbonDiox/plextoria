@@ -44,10 +44,12 @@ export async function POST(req: Request) {
     include: {
       developers: {
         where: { role: "OWNER" },
-        select: { userId: true },
       },
     },
   });
+
+  console.log("game developers:", JSON.stringify(game.developers));
+  console.log("notification type:", notificationTypeMap[action]);
 
   const notificationType = notificationTypeMap[action];
   if (notificationType && game.developers[0]?.userId) {
