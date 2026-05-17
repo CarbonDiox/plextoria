@@ -143,9 +143,16 @@ export default async function GamesPage() {
                   <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
                     {game.title}
                   </div>
-                  {ownerUsername && (
-                    <div className="text-[10px] mb-0.5 truncate" style={{ color: ownerBadgeColor ?? "#9490b0" }}>
-                      by {ownerUsername}
+{ownerUsername && (
+                    <div className="text-[10px] mb-0.5 truncate text-[#6a6780]">
+                      by{" "}
+                      <span
+                        className="hover:underline"
+                        style={{ color: ownerBadgeColor ?? "#9490b0" }}
+                        onClick={(e) => { e.preventDefault(); window.location.href = `/users/${ownerUsername}`; }}
+                      >
+                        {ownerUsername}
+                      </span>
                     </div>
                   )}
                   <div className="text-[10px] text-[#6a6780] mb-1 leading-relaxed">
