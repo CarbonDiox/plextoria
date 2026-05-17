@@ -28,13 +28,37 @@ export async function POST(req: Request) {
     restore: "LIVE",
   };
 
-  await prisma.game.update({
+  const notificationTypeMap: Record<string, string | null> = {
+    approve: "GAME_APPROVED",
+    reject: "GAME_REJECTED",
+    suspend: "GAME_SUSPENDED",
+    restore: null,
+  };
+
+  const game = await prisma.game.update({
     where: { id: gameId },
     data: {
       status: statusMap[action] as any,
       publishedAt: action === "approve" || action === "restore" ? new Date() : undefined,
     },
+    include: {
+      developers: {
+        where: { role: "OWNER" },
+        select: { userId: true },
+      },
+    },
   });
+
+  const notificationType = notificationTypeMap[action];
+  if (notificationType && game.developers[0]?.userId) {
+    await prisma.notification.create({
+      data: {
+        userId: game.developers[0].userId,
+        type: notificationType as any,
+        payload: { gameId, gameTitle: game.title },
+      },
+    });
+  }
 
   return NextResponse.json({ ok: true });
 }
