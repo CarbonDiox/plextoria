@@ -16,15 +16,16 @@ export function BadgeGrantForm({
 }) {
   const [userId, setUserId] = useState("");
   const [badgeId, setBadgeId] = useState("");
+  const [mode, setMode] = useState<"grant" | "revoke">("grant");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
 
-  const handleGrant = async () => {
+  const handleSubmit = async () => {
     if (!userId || !badgeId) return;
     setStatus("loading");
     setError("");
 
-    const res = await fetch("/api/admin/badges/grant", {
+    const res = await fetch(`/api/admin/badges/${mode}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId, badgeId, granterId }),
@@ -46,10 +47,28 @@ export function BadgeGrantForm({
     <div className="flex flex-col gap-3">
       {badges.length === 0 ? (
         <div className="text-[12px] text-[#6a6780]">
-          No badges in the database yet. Add some via Prisma Studio first.
+          No badges in the database yet.
         </div>
       ) : (
         <>
+          <div className="flex gap-2">
+            {(["grant", "revoke"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => { setMode(m); setStatus("idle"); setError(""); }}
+                className={`text-[11px] px-3 py-1.5 rounded-lg border ${
+                  mode === m
+                    ? m === "grant"
+                      ? "border-[#f9731655] text-[#f97316] bg-[#7c3f0f22]"
+                      : "border-[#e24b4a55] text-[#e24b4a] bg-[#200e0e]"
+                    : "border-[#2d2b3e] text-[#9490b0] bg-[#1e1c2a]"
+                }`}
+              >
+                {m.charAt(0).toUpperCase() + m.slice(1)}
+              </button>
+            ))}
+          </div>
+
           <div>
             <label className="text-[11px] text-[#9490b0] block mb-1.5">User</label>
             <select
@@ -59,12 +78,11 @@ export function BadgeGrantForm({
             >
               <option value="">Select a user...</option>
               {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.username}
-                </option>
+                <option key={u.id} value={u.id}>{u.username}</option>
               ))}
             </select>
           </div>
+
           <div>
             <label className="text-[11px] text-[#9490b0] block mb-1.5">Badge</label>
             <select
@@ -74,9 +92,7 @@ export function BadgeGrantForm({
             >
               <option value="">Select a badge...</option>
               {badges.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
+                <option key={b.id} value={b.id}>{b.name}</option>
               ))}
             </select>
           </div>
@@ -88,14 +104,16 @@ export function BadgeGrantForm({
           )}
 
           <button
-            onClick={handleGrant}
+            onClick={handleSubmit}
             disabled={!userId || !badgeId || status === "loading"}
-            className="bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-lg disabled:opacity-40 w-full"
+            className={`text-white text-[12px] font-medium px-4 py-2 rounded-lg disabled:opacity-40 w-full ${
+              mode === "revoke" ? "bg-[#e24b4a]" : "bg-[#f97316]"
+            }`}
           >
-            {status === "loading" && "Granting..."}
-            {status === "success" && "✓ Badge granted"}
+            {status === "loading" && (mode === "grant" ? "Granting..." : "Revoking...")}
+            {status === "success" && (mode === "grant" ? "✓ Badge granted" : "✓ Badge revoked")}
             {status === "error" && "Try again"}
-            {status === "idle" && "Grant badge"}
+            {status === "idle" && (mode === "grant" ? "Grant badge" : "Revoke badge")}
           </button>
         </>
       )}
