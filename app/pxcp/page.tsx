@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/isAdmin";
 import { redirect } from "next/navigation";
 import { GameReviewActions } from "@/components/admin/GameReviewActions";
-import { GameStatusForm } from "@/components/admin/GameStatusForm";
+import { AdminGameList } from "@/components/admin/AdminGameList";
 import { BadgeGrantForm } from "@/components/admin/BadgeGrantForm";
 
 export default async function AdminPage() {
@@ -149,42 +149,7 @@ export default async function AdminPage() {
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
           Manage games
         </div>
-        {allGames.length === 0 ? (
-          <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-6 text-center text-[12px] text-[#6a6780]">
-            No games yet.
-          </div>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {allGames.map((game) => (
-              <div
-                key={game.id}
-                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4"
-              >
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div>
-                    <div className="text-[14px] font-medium text-[#e8e6f0] mb-1">
-                      {game.title}
-                    </div>
-                    <div className="text-[11px] text-[#9490b0]">
-                      by {game.developers[0]?.user.username ?? "unknown"} ·{" "}
-                      {game.category.charAt(0) + game.category.slice(1).toLowerCase()}
-                    </div>
-                  </div>
-                  <div className={`text-[9px] px-2 py-1 rounded flex-shrink-0 border ${
-                    game.status === "LIVE"
-                      ? "bg-[#2d1a0a] text-[#f97316] border-[#f9731628]"
-                      : game.status === "SUSPENDED"
-                      ? "bg-[#1a0e0e] text-[#e24b4a] border-[#e24b4a28]"
-                      : "bg-[#1e1c2a] text-[#9490b0] border-[#2d2b3e]"
-                  }`}>
-                    {game.status.replace("_", " ")}
-                  </div>
-                </div>
-                <GameStatusForm gameId={game.id} currentStatus={game.status as any} />
-              </div>
-            ))}
-          </div>
-        )}
+        <AdminGameList games={allGames} />
       </div>
 
       {/* Grant badge */}
