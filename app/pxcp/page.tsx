@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { GameReviewActions } from "@/components/admin/GameReviewActions";
 import { AdminGameList } from "@/components/admin/AdminGameList";
 import { BadgeGrantForm } from "@/components/admin/BadgeGrantForm";
+import { BadgeManagerForm } from "@/components/admin/BadgeManagerForm";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -37,7 +38,7 @@ export default async function AdminPage() {
   });
 
   const badges = await prisma.badge.findMany({
-    orderBy: { name: "asc" },
+    orderBy: { sortOrder: "asc" },
   });
 
   const recentUsers = await prisma.user.findMany({
@@ -150,6 +151,16 @@ export default async function AdminPage() {
           Manage games
         </div>
         <AdminGameList games={allGames} />
+      </div>
+
+      {/* Manage badges */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Manage badges
+        </div>
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <BadgeManagerForm badges={badges} />
+        </div>
       </div>
 
       {/* Grant badge */}
