@@ -20,7 +20,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           const sanitized = rawName.replace(/[^a-zA-Z0-9_]/g, "_").slice(0, 32);
           const username = sanitized.length >= 3 ? sanitized : "user_" + Date.now();
 
-          await prisma.user.create({
+          const newUser = await prisma.user.create({
             data: {
               username,
               email: user.email ?? "",
@@ -29,6 +29,15 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               minetestPassword: randomBytes(12).toString("hex"),
             },
           });
+
+          // Auto-follow Nuano on registration
+          const nuano = await prisma.user.findUnique({ where: { username: "Nuano" } });
+          if (nuano) {
+            await prisma.follow.createMany({
+              data: [{ followerId: newUser.id, followingId: nuano.id }],
+              skipDuplicates: true,
+            });
+          }
         }
       }
       return true;
