@@ -39,6 +39,7 @@ export default async function ProfilePage() {
           friendshipsA: true,
           friendshipsB: true,
           badges: true,
+          followers: true,
         },
       },
       badges: {
@@ -72,6 +73,21 @@ export default async function ProfilePage() {
         },
         take: 8,
       },
+      followers: {
+        include: {
+          follower: {
+            select: {
+              id: true,
+              username: true,
+              lastSeenAt: true,
+              avatarData: true,
+              badges: { include: { badge: true } },
+            },
+          },
+        },
+        take: 8,
+        orderBy: { createdAt: "desc" },
+      },
       ownedGames: {
         include: { game: true },
         orderBy: { addedAt: "desc" },
@@ -91,6 +107,8 @@ export default async function ProfilePage() {
     ...user.friendshipsB.map(f => f.userA),
   ].slice(0, 8);
   const friendCount = user._count.friendshipsA + user._count.friendshipsB;
+  const followerCount = user._count.followers;
+  const followers = user.followers.map(f => f.follower);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -147,7 +165,7 @@ export default async function ProfilePage() {
         {[
           { value: user._count.ownedGames.toString(), label: "Games" },
           { value: friendCount.toString(), label: "Friends" },
-          { value: user._count.badges.toString(), label: "Badges" },
+          { value: followerCount.toString(), label: "Followers" },
           { value: user.plexstarBalance.toString(), label: "Plexstars" },
         ].map((stat) => (
           <div key={stat.label} className="bg-[#16151f] border border-[#2d2b3e] rounded-lg p-2 text-center">
@@ -213,6 +231,44 @@ export default async function ProfilePage() {
                   </div>
                   <div className="text-[10px] font-medium truncate w-full" style={{ color: friendBadgeColor ?? "#e8e6f0" }}>
                     {friend.username}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Followers */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Followers ({followerCount})
+        </div>
+        {followers.length === 0 ? (
+          <div className="text-[12px] text-[#6a6780]">No followers yet.</div>
+        ) : (
+          <div className="grid grid-cols-4 gap-3">
+            {followers.map((follower) => {
+              const followerBadgeColor = getHighestBadgeColor(follower.badges);
+              const followerStatus = getOnlineStatus(follower.lastSeenAt);
+              return (
+                <Link
+                  key={follower.id}
+                  href={`/users/${follower.username}`}
+                  className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
+                >
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-end justify-center">
+                    <AvatarHead
+                      data={{ ...defaultAvatar, ...(follower.avatarData as object ?? {}) }}
+                      size={44}
+                    />
+                    <span
+                      className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
+                      style={{ background: followerStatus.color }}
+                    />
+                  </div>
+                  <div className="text-[10px] font-medium truncate w-full" style={{ color: followerBadgeColor ?? "#e8e6f0" }}>
+                    {follower.username}
                   </div>
                 </Link>
               );
