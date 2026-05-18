@@ -15,6 +15,10 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [editingSortOrder, setEditingSortOrder] = useState<Record<string, number>>(
+    Object.fromEntries(badges.map(b => [b.id, b.sortOrder]))
+  );
+  const [saving, setSaving] = useState<string | null>(null);
 
   const handleCreate = async () => {
     setStatus("loading");
@@ -47,6 +51,17 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
     router.refresh();
   };
 
+  const handleSortOrderSave = async (badgeId: string) => {
+    setSaving(badgeId);
+    await fetch("/api/admin/badges/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ badgeId, sortOrder: editingSortOrder[badgeId] }),
+    });
+    setSaving(null);
+    router.refresh();
+  };
+
   return (
     <div className="flex flex-col gap-4">
       {/* Existing badges */}
@@ -55,7 +70,19 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
           <div key={badge.id} className="flex items-center gap-3 bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2">
             <span className="text-[18px]">{badge.icon}</span>
             <span className="text-[12px] font-medium flex-1" style={{ color: badge.color }}>{badge.name}</span>
-            <span className="text-[10px] text-[#6a6780]">#{badge.sortOrder}</span>
+            <input
+              type="number"
+              value={editingSortOrder[badge.id] ?? badge.sortOrder}
+              onChange={e => setEditingSortOrder(prev => ({ ...prev, [badge.id]: parseInt(e.target.value) }))}
+              className="w-16 bg-[#16151f] border border-[#2d2b3e] rounded px-2 py-1 text-[11px] text-[#e8e6f0] outline-none text-center"
+            />
+            <button
+              onClick={() => handleSortOrderSave(badge.id)}
+              disabled={saving === badge.id || editingSortOrder[badge.id] === badge.sortOrder}
+              className="text-[#f97316] text-[10px] hover:opacity-70 disabled:opacity-40"
+            >
+              {saving === badge.id ? "Saving..." : "Save"}
+            </button>
             <button
               onClick={() => handleDelete(badge.id)}
               disabled={deleting === badge.id}
