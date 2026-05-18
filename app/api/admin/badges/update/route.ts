@@ -8,12 +8,12 @@ export async function POST(req: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { badgeId, sortOrder } = await req.json();
-  if (!badgeId || sortOrder === undefined) return NextResponse.json({ error: "Missing fields." }, { status: 400 });
+  const { badgeId, name, icon, color, sortOrder } = await req.json();
+  if (!badgeId) return NextResponse.json({ error: "Missing badgeId." }, { status: 400 });
 
   await prisma.badge.update({
     where: { id: badgeId },
-    data: { sortOrder },
+    data: { name, icon, color, sortOrder },
   });
 
   return NextResponse.json({ ok: true });
