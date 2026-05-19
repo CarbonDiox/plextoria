@@ -55,7 +55,6 @@ export default async function MessagesPage({
     },
   });
 
-  // Build serialized conversation list with unread counts
   const serializedConversations = await Promise.all(
     conversations.map(async (c) => {
       const unread = await prisma.message.count({
@@ -79,7 +78,6 @@ export default async function MessagesPage({
     })
   );
 
-  // Fetch active conversation data
   let activeConversation: {
     id: string;
     other: { id: string; username: string; avatarData: unknown };
@@ -116,7 +114,6 @@ export default async function MessagesPage({
     ) {
       const other = conv.participantAId === userId ? conv.participantB : conv.participantA;
 
-      // Mark messages as read
       await prisma.message.updateMany({
         where: {
           conversationId: activeConversationId,
@@ -146,7 +143,7 @@ export default async function MessagesPage({
 
   return (
     <div className="flex flex-1 overflow-hidden max-w-5xl mx-auto w-full">
-      {/* Conversation list — hidden on mobile when a conversation is open */}
+      {/* Conversation list */}
       <div
         className={`w-72 flex-shrink-0 border-r border-[#2d2b3e] flex flex-col bg-[#16151f] ${
           activeConversationId ? "hidden md:flex" : "flex"
@@ -168,9 +165,7 @@ export default async function MessagesPage({
       >
         {activeConversation ? (
           <>
-            {/* Thread header */}
             <div className="px-4 py-3 border-b border-[#2d2b3e] flex items-center gap-3 flex-shrink-0 bg-[#16151f]">
-              {/* Back button on mobile */}
               <a
                 href="/messages"
                 className="md:hidden text-[#9490b0] text-[11px] hover:text-[#e8e6f0] transition-colors flex-shrink-0"
@@ -182,6 +177,7 @@ export default async function MessagesPage({
               </div>
             </div>
             <MessageThread
+              key={activeConversation.id}
               conversationId={activeConversation.id}
               currentUserId={userId}
               other={activeConversation.other}
