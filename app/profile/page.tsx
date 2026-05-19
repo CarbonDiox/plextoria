@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
 import { AvatarHead } from "@/components/AvatarHead";
+import { BadgeGrid } from "@/components/BadgeGrid";
 import Link from "next/link";
 
 function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
@@ -99,7 +100,9 @@ export default async function ProfilePage() {
     redirect("/api/auth/signin");
   }
 
-  const sortedBadges = user.badges.sort((a, b) => a.badge.sortOrder - b.badge.sortOrder);
+  const sortedBadges = user.badges
+    .sort((a, b) => a.badge.sortOrder - b.badge.sortOrder)
+    .map(({ badge }) => badge);
   const badgeColor = getHighestBadgeColor(user.badges);
   const onlineStatus = getOnlineStatus(user.lastSeenAt);
   const friends = [
@@ -183,30 +186,7 @@ export default async function ProfilePage() {
         {sortedBadges.length === 0 ? (
           <div className="text-[12px] text-[#6a6780]">No badges yet — keep playing to earn some.</div>
         ) : (
-          <div className="grid grid-cols-4 gap-3">
-            {sortedBadges.map(({ badge }) => (
-              <div key={badge.id} className="text-center">
-                <div
-                  className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border overflow-hidden"
-                  style={
-                    badge.iconType === "IMAGE"
-                      ? { borderColor: "#2d2b3e" }
-                      : { background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }
-                  }
-                >
-                  {badge.iconType === "IMAGE" && badge.iconImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={badge.iconImage} alt={badge.name} className="w-full h-full object-cover" />
-                  ) : (
-                    badge.icon
-                  )}
-                </div>
-                <div className="text-[11px] font-bold uppercase mt-2 leading-tight tracking-wide" style={{ color: badge.color }}>
-                  {badge.name}
-                </div>
-              </div>
-            ))}
-          </div>
+          <BadgeGrid badges={sortedBadges} />
         )}
       </div>
 
