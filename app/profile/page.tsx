@@ -184,7 +184,7 @@ export default async function ProfilePage() {
           Badges
         </div>
         {sortedBadges.length === 0 ? (
-          <div className="text-[12px] text-[#6a6780]">No badges yet — keep playing to earn some.</div>
+          <div className="text-[12px] text-[#6a6780]">No badges yet - keep playing to earn some.</div>
         ) : (
           <BadgeGrid badges={sortedBadges} />
         )}

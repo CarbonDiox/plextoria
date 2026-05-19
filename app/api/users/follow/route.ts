@@ -2,7 +2,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
-// POST — toggle follow/unfollow
+// POST - toggle follow/unfollow
 export async function POST(req: Request) {
   const session = await auth();
 

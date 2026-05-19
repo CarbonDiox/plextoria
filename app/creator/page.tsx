@@ -79,7 +79,7 @@ export default async function CreatorPage() {
               <div className="grid grid-cols-3 gap-2 mb-4">
                 {[
                   { value: game.totalPlays.toString(), label: "Total plays" },
-                  { value: game.ratingCount > 0 ? game.ratingAvg.toString() : "—", label: "Rating" },
+                  { value: game.ratingCount > 0 ? game.ratingAvg.toString() : "-", label: "Rating" },
                   { value: "0", label: "Playing now" },
                 ].map((stat) => (
                   <div

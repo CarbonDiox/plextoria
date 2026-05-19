@@ -211,7 +211,7 @@ export default async function GamePage({
         )}
       </div>
 
-      {/* Report link — only for logged-in non-owners */}
+      {/* Report link - only for logged-in non-owners */}
       {session?.user?.id && !isOwner && (
         <div className="text-center mt-2">
           <ReportGameButton gameId={game.id} />

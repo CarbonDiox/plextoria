@@ -93,7 +93,7 @@ export default function PublishPage() {
         ))}
       </div>
 
-      {/* Step 1 — Game details */}
+      {/* Step 1 - Game details */}
       {step === 1 && (
         <div>
           <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-4">
@@ -166,7 +166,7 @@ export default function PublishPage() {
         </div>
       )}
 
-      {/* Step 2 — Developers */}
+      {/* Step 2 - Developers */}
       {step === 2 && (
         <div>
           <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-4">
@@ -208,7 +208,7 @@ export default function PublishPage() {
         </div>
       )}
 
-      {/* Step 3 — Compliance */}
+      {/* Step 3 - Compliance */}
       {step === 3 && (
         <div>
           <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-4">
@@ -248,7 +248,7 @@ export default function PublishPage() {
               <div className="flex gap-2">
                 {[
                   { label: "No", value: false },
-                  { label: "Yes — disclose this", value: true },
+                  { label: "Yes - disclose this", value: true },
                 ].map((opt) => (
                   <button
                     key={opt.label}
@@ -278,7 +278,7 @@ export default function PublishPage() {
                   {form.fairnessConfirmed && "✓"}
                 </div>
                 <div className="text-[12px] text-[#b0adc8] leading-relaxed">
-                  All in-game Plexstar purchases are optional — my game is fully playable for free.
+                  All in-game Plexstar purchases are optional - my game is fully playable for free.
                 </div>
               </div>
             )}

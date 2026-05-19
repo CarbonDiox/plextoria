@@ -28,7 +28,7 @@ export default async function Home() {
         </h1>
         <p className="text-[#9490b0] text-[15px] leading-relaxed mb-8 max-w-md mx-auto">
           A browser-based platform where anyone can build and share their own
-          voxel games — no downloads required.
+          voxel games - no downloads required.
         </p>
         <div className="flex gap-3 justify-center">
           <Link

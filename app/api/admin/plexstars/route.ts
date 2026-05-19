@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   } else if (operation === "SET") {
     newBalance = amount;
   } else {
-    // REMOVE — clamp to 0
+    // REMOVE - clamp to 0
     newBalance = Math.max(0, user.plexstarBalance - amount);
   }
 
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
         userId,
         amount: operation === "REMOVE" ? -(user.plexstarBalance - newBalance) : operation === "SET" ? newBalance - user.plexstarBalance : amount,
         type: "GAMEPLAY_REWARD",
-        note: `Admin ${operation.toLowerCase()} — previous balance: ${user.plexstarBalance}`,
+        note: `Admin ${operation.toLowerCase()} - previous balance: ${user.plexstarBalance}`,
       },
     }),
   ]);

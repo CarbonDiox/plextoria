@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
   }
 
-  // durationDays null/undefined = permanent ban — requires super-moderator or above
+  // durationDays null/undefined = permanent ban - requires super-moderator or above
   const isPermanent = durationDays === null || durationDays === undefined;
 
   if (isPermanent && !(await isSuperModerator(session.user.id))) {

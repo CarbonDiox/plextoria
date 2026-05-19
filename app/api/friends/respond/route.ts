@@ -2,7 +2,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
-// POST /api/friends/respond — accept or decline a friend request
+// POST /api/friends/respond - accept or decline a friend request
 export async function POST(req: Request) {
   const session = await auth();
 
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   }
 
   if (action === "accept") {
-    // Create friendship — always store lower UUID as userAId for uniqueness
+    // Create friendship - always store lower UUID as userAId for uniqueness
     const [userAId, userBId] = [request.senderId, request.receiverId].sort();
 
     await prisma.$transaction([

@@ -2,7 +2,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
-// POST /api/friends — send a friend request
+// POST /api/friends - send a friend request
 export async function POST(req: Request) {
   const session = await auth();
 

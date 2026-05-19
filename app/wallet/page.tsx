@@ -23,7 +23,7 @@ export default async function WalletPage() {
   const packages = [
     { stars: "400", price: "$4.99", note: "Good for a few shop items" },
     { stars: "1,000", price: "$9.99", note: "Most players choose this", popular: true },
-    { stars: "2,200", price: "$19.99", note: "Best value — save 10%" },
+    { stars: "2,200", price: "$19.99", note: "Best value - save 10%" },
     { stars: "5,000", price: "$39.99", note: "For the dedicated player" },
   ];
 

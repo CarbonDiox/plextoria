@@ -45,7 +45,7 @@ export function EditProfileForm({ user }: { user: User }) {
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
         <div className="flex flex-col gap-4">
 
-          {/* Username — read only */}
+          {/* Username - read only */}
           <div>
             <label className="text-[11px] text-[#9490b0] block mb-1.5">
               Username <span className="text-[#6a6780]">(cannot be changed)</span>

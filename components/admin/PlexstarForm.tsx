@@ -148,7 +148,7 @@ export function PlexstarForm({ users }: { users: User[] }) {
 
       {status === "success" && newBalance !== null && (
         <div className="text-[11px] text-[#22c55e]">
-          ✓ Done — new balance: ✦ {newBalance.toLocaleString()}
+          ✓ Done - new balance: ✦ {newBalance.toLocaleString()}
         </div>
       )}
 
