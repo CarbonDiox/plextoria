@@ -6,6 +6,7 @@ import { GameReviewActions } from "@/components/admin/GameReviewActions";
 import { AdminGameList } from "@/components/admin/AdminGameList";
 import { BadgeGrantForm } from "@/components/admin/BadgeGrantForm";
 import { BadgeManagerForm } from "@/components/admin/BadgeManagerForm";
+import { PlexstarForm } from "@/components/admin/PlexstarForm";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -44,7 +45,7 @@ export default async function AdminPage() {
   const recentUsers = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     take: 20,
-    select: { id: true, username: true, createdAt: true },
+    select: { id: true, username: true, createdAt: true, plexstarBalance: true },
   });
 
   return (
@@ -170,6 +171,16 @@ export default async function AdminPage() {
         </div>
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
           <BadgeGrantForm badges={badges} users={recentUsers} granterId={session.user.id} />
+        </div>
+      </div>
+
+      {/* Manage Plexstars */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Manage Plexstars
+        </div>
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <PlexstarForm users={recentUsers} />
         </div>
       </div>
     </div>
