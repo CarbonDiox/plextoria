@@ -56,6 +56,8 @@ model User {
   conversationsA   Conversation[]        @relation("ConversationParticipantA")
   conversationsB   Conversation[]        @relation("ConversationParticipantB")
   sentMessages     Message[]
+  supportTickets         SupportTicket[] @relation("SupportTickets")
+  supportTicketsReviewed SupportTicket[] @relation("SupportTicketsReviewed")
 
   @@map("users")
 }
@@ -107,6 +109,23 @@ model Report {
   reviewedBy     User?             @relation("ReportsReviewed", fields: [reviewedById], references: [id])
 
   @@map("reports")
+}
+
+model SupportTicket {
+  id            String          @id @default(uuid())
+  userId        String          @map("user_id")
+  category      SupportCategory
+  subject       String          @db.VarChar(100)
+  message       String
+  status        SupportStatus   @default(OPEN)
+  adminResponse String?         @map("admin_response")
+  respondedById String?         @map("responded_by")
+  respondedAt   DateTime?       @map("responded_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  user          User            @relation("SupportTickets", fields: [userId], references: [id])
+  respondedBy   User?           @relation("SupportTicketsReviewed", fields: [respondedById], references: [id])
+
+  @@map("support_tickets")
 }
 
 model GameSession {
@@ -480,4 +499,17 @@ enum NotificationType {
   GAME_SUSPENDED
   REPORT_RESPONSE
   REPORT_RESOLVED
+  SUPPORT_REPLY
+}
+
+enum SupportCategory {
+  ACCOUNT
+  BAN_APPEAL
+  BUG_REPORT
+  OTHER
+}
+
+enum SupportStatus {
+  OPEN
+  CLOSED
 }
