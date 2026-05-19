@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import Link from "next/link";
 import { AvatarHead } from "@/components/AvatarHead";
 import { defaultAvatar } from "@/components/Avatar";
 
@@ -41,7 +42,6 @@ export function MessageThread({
     bottomRef.current?.scrollIntoView({ behavior });
   };
 
-  // Fetch messages and update state if new ones arrived
   const poll = useCallback(async () => {
     if (document.hidden) return;
     try {
@@ -56,13 +56,11 @@ export function MessageThread({
     } catch {}
   }, [conversationId]);
 
-  // Poll every 3 seconds
   useEffect(() => {
     const interval = setInterval(poll, 3000);
     return () => clearInterval(interval);
   }, [poll]);
 
-  // Scroll to bottom on initial load and new messages
   useEffect(() => {
     scrollToBottom("instant");
   }, []);
@@ -124,14 +122,25 @@ export function MessageThread({
               className={`flex items-end gap-2 ${isMe ? "flex-row-reverse" : "flex-row"}`}
             >
               {!isMe && (
-                <div className="w-7 h-7 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center flex-shrink-0">
+                <Link
+                  href={`/users/${msg.sender.username}`}
+                  className="w-7 h-7 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center flex-shrink-0 hover:opacity-80 transition-opacity"
+                >
                   <AvatarHead
                     data={{ ...defaultAvatar, ...(msg.sender.avatarData as object ?? {}) }}
                     size={26}
                   />
-                </div>
+                </Link>
               )}
               <div className={`flex flex-col gap-1 max-w-[70%] ${isMe ? "items-end" : "items-start"}`}>
+                {!isMe && (
+                  <Link
+                    href={`/users/${msg.sender.username}`}
+                    className="text-[10px] font-medium text-[#9490b0] hover:text-[#e8e6f0] transition-colors"
+                  >
+                    {msg.sender.username}
+                  </Link>
+                )}
                 <div
                   className={`px-3 py-2 rounded-2xl text-[12px] leading-relaxed break-words ${
                     isMe
