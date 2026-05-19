@@ -218,12 +218,16 @@ export default async function UserProfilePage({
             {sortedBadges.map(({ badge }) => (
               <div key={badge.id} className="text-center">
                 <div
-                  className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border"
-                  style={{ background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }}
+                  className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border overflow-hidden"
+                  style={
+                    badge.iconType === "IMAGE"
+                      ? { borderColor: "#2d2b3e" }
+                      : { background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }
+                  }
                 >
                   {badge.iconType === "IMAGE" && badge.iconImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={badge.iconImage} alt={badge.name} className="w-8 h-8 rounded object-cover" />
+                    <img src={badge.iconImage} alt={badge.name} className="w-full h-full object-cover" />
                   ) : (
                     badge.icon
                   )}

@@ -11,6 +11,7 @@ type Badge = {
   id: string;
   name: string;
   slug: string;
+  description: string;
   color: string;
   icon: string;
   sortOrder: number;
@@ -20,6 +21,7 @@ type Badge = {
 
 type EditState = {
   name: string;
+  description: string;
   icon: string;
   color: string;
   sortOrder: number;
@@ -64,6 +66,7 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
   // Create form state
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [description, setDescription] = useState("");
   const [color, setColor] = useState("#f97316");
   const [icon, setIcon] = useState("");
   const [sortOrder, setSortOrder] = useState(999);
@@ -82,6 +85,7 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
         b.id,
         {
           name: b.name,
+          description: b.description,
           icon: b.icon,
           color: b.color,
           sortOrder: b.sortOrder,
@@ -148,6 +152,7 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
       body: JSON.stringify({
         name,
         slug,
+        description,
         color,
         icon,
         sortOrder,
@@ -164,6 +169,7 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
     setStatus("success");
     setName("");
     setSlug("");
+    setDescription("");
     setColor("#f97316");
     setIcon("");
     setSortOrder(999);
@@ -193,6 +199,7 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
       body: JSON.stringify({
         badgeId,
         name: edit.name,
+        description: edit.description,
         icon: edit.icon,
         color: edit.color,
         sortOrder: edit.sortOrder,
@@ -309,6 +316,16 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
                       </div>
                     </div>
 
+                    <div>
+                      <label className="text-[10px] text-[#9490b0] block mb-1">Description</label>
+                      <input
+                        value={edit.description}
+                        onChange={e => setEditState(prev => ({ ...prev, [badge.id]: { ...prev[badge.id], description: e.target.value } }))}
+                        placeholder="Awarded to..."
+                        className="w-full bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-1.5 text-[12px] text-[#e8e6f0] outline-none"
+                      />
+                    </div>
+
                     {/* Icon type toggle */}
                     <div>
                       <label className="text-[10px] text-[#9490b0] block mb-1">Icon type</label>
@@ -414,6 +431,16 @@ export function BadgeManagerForm({ badges }: { badges: Badge[] }) {
                   className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-1.5 text-[12px] text-[#e8e6f0] outline-none"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] text-[#9490b0] block mb-1">Description</label>
+              <input
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+                placeholder="Awarded to..."
+                className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-1.5 text-[12px] text-[#e8e6f0] outline-none"
+              />
             </div>
 
             {/* Icon type toggle */}

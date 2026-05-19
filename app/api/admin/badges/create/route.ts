@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { name, slug, color, icon, sortOrder, iconType, iconImage } = await req.json();
+  const { name, slug, description, color, icon, sortOrder, iconType, iconImage } = await req.json();
 
   if (!name || !slug || !color) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     data: {
       name,
       slug,
-      description: "",
+      description: description ?? "",
       color,
       icon: icon ?? "",
       sortOrder: sortOrder ?? 999,
