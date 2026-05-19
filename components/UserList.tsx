@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { AvatarHead } from "./AvatarHead";
 import { defaultAvatar } from "./Avatar";
+import { AddFriendButton } from "./AddFriendButton";
+import { MessageButton } from "./MessageButton";
 
 type User = {
   id: string;
@@ -33,11 +35,13 @@ export function UserList({
   totalUsers,
   currentUserId,
   friendIds,
+  pendingIds,
 }: {
   users: User[];
   totalUsers: number;
   currentUserId: string | null;
   friendIds: string[];
+  pendingIds: string[];
 }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All users");
@@ -60,8 +64,17 @@ export function UserList({
   const staff = filtered.filter(u => u.isStaff);
   const community = filtered.filter(u => !u.isStaff);
 
+  const getFriendState = (userId: string): "none" | "pending" | "friends" => {
+    if (friendIds.includes(userId)) return "friends";
+    if (pendingIds.includes(userId)) return "pending";
+    return "none";
+  };
+
   const renderAvatar = (user: User, onlineColor: string) => (
-    <div className="relative flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center">
+    <Link
+      href={`/users/${user.username}`}
+      className="relative flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center hover:opacity-80 transition-opacity"
+    >
       <AvatarHead
         data={{ ...defaultAvatar, ...(user.avatarData ?? {}) }}
         size={36}
@@ -70,8 +83,57 @@ export function UserList({
         className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
         style={{ background: onlineColor }}
       />
-    </div>
+    </Link>
   );
+
+  const renderUserCard = (user: User, isStaffCard: boolean) => {
+    const onlineColor = getOnlineColor(user.lastSeenAt);
+    const isMe = currentUserId === user.id;
+    const showButtons = !!currentUserId && !isMe;
+
+    return (
+      <div
+        key={user.id}
+        className={`bg-[#16151f] rounded-xl p-3 flex items-center gap-3 mb-2 border transition-colors ${
+          isStaffCard ? "" : "border-[#2d2b3e]"
+        }`}
+        style={isStaffCard ? { borderColor: "#e24b4a33" } : undefined}
+      >
+        {renderAvatar(user, onlineColor)}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+            <Link
+              href={`/users/${user.username}`}
+              className="text-[13px] font-medium hover:opacity-80 transition-opacity"
+              style={{ color: user.badgeColor ?? "#e8e6f0" }}
+            >
+              {user.username}
+            </Link>
+            {isMe && (
+              <span className="text-[9px] text-[#9490b0]">(you)</span>
+            )}
+            {isStaffCard && (
+              <span className="text-[9px] px-1.5 py-0.5 rounded border bg-[#2d0a0a] text-[#e24b4a] border-[#e24b4a33]">
+                Staff
+              </span>
+            )}
+          </div>
+          <div className="text-[10px] text-[#9490b0]">
+            Joined {new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+          </div>
+        </div>
+        {showButtons && (
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <AddFriendButton
+              receiverId={user.id}
+              initialState={getFriendState(user.id)}
+            />
+            <MessageButton otherUserId={user.id} />
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -104,43 +166,7 @@ export function UserList({
           <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-2">
             Plextoria Staff
           </div>
-          {staff.map((user) => {
-            const onlineColor = getOnlineColor(user.lastSeenAt);
-            return (
-              <div
-                key={user.id}
-                className="bg-[#16151f] rounded-xl p-3 flex items-center gap-3 mb-2 border transition-colors"
-                style={{ borderColor: "#e24b4a33" }}
-              >
-                {renderAvatar(user, onlineColor)}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                    <Link
-                      href={`/users/${user.username}`}
-                      className="text-[13px] font-medium hover:opacity-80 transition-opacity"
-                      style={{ color: user.badgeColor ?? "#e8e6f0" }}
-                    >
-                      {user.username}
-                    </Link>
-                    {currentUserId === user.id && (
-                      <span className="text-[9px] text-[#9490b0]">(you)</span>
-                    )}
-                    <span className="text-[9px] px-1.5 py-0.5 rounded border bg-[#2d0a0a] text-[#e24b4a] border-[#e24b4a33]">
-                      Staff
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-[#9490b0]">
-                    Joined {new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-                  </div>
-                </div>
-                {currentUserId !== user.id && (
-                  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[10px] px-3 py-1 rounded-md flex-shrink-0">
-                    Message
-                  </button>
-                )}
-              </div>
-            );
-          })}
+          {staff.map(user => renderUserCard(user, true))}
         </>
       )}
 
@@ -149,39 +175,7 @@ export function UserList({
           <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-2 mt-4">
             Community
           </div>
-          {community.map((user) => {
-            const onlineColor = getOnlineColor(user.lastSeenAt);
-            return (
-              <div
-                key={user.id}
-                className="bg-[#16151f] rounded-xl p-3 flex items-center gap-3 mb-2 border border-[#2d2b3e] transition-colors"
-              >
-                {renderAvatar(user, onlineColor)}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                    <Link
-                      href={`/users/${user.username}`}
-                      className="text-[13px] font-medium hover:opacity-80 transition-opacity"
-                      style={{ color: user.badgeColor ?? "#e8e6f0" }}
-                    >
-                      {user.username}
-                    </Link>
-                    {currentUserId === user.id && (
-                      <span className="text-[9px] text-[#9490b0]">(you)</span>
-                    )}
-                  </div>
-                  <div className="text-[10px] text-[#9490b0]">
-                    Joined {new Date(user.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-                  </div>
-                </div>
-                {currentUserId !== user.id && (
-                  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[10px] px-3 py-1 rounded-md flex-shrink-0">
-                    Add friend
-                  </button>
-                )}
-              </div>
-            );
-          })}
+          {community.map(user => renderUserCard(user, false))}
         </>
       )}
 

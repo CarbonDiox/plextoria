@@ -44,6 +44,8 @@ export default async function UsersPage() {
   const totalUsers = await prisma.user.count();
 
   let friendIds: string[] = [];
+  let pendingIds: string[] = [];
+
   if (session?.user?.id) {
     const friendships = await prisma.friendship.findMany({
       where: {
@@ -56,6 +58,15 @@ export default async function UsersPage() {
     friendIds = friendships.map(f =>
       f.userAId === session.user.id ? f.userBId : f.userAId
     );
+
+    const pendingRequests = await prisma.friendRequest.findMany({
+      where: {
+        senderId: session.user.id,
+        status: "PENDING",
+      },
+      select: { receiverId: true },
+    });
+    pendingIds = pendingRequests.map(r => r.receiverId);
   }
 
   const allUsers = [
@@ -86,6 +97,7 @@ export default async function UsersPage() {
         totalUsers={totalUsers}
         currentUserId={session?.user?.id ?? null}
         friendIds={friendIds}
+        pendingIds={pendingIds}
       />
     </div>
   );
