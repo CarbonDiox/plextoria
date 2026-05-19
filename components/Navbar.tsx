@@ -61,8 +61,20 @@ export async function Navbar() {
             ✦ {session.user?.plexstarBalance ?? 0}
           </Link>
 
-          <Link href="/messages" className="nav-link text-[15px] relative">
-            ✉️
+          <Link href="/messages" className="nav-link relative flex items-center justify-center w-8 h-8">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m2 7 10 7 10-7" />
+            </svg>
             {unreadMessageCount > 0 && (
               <span className="absolute -top-1 -right-1 bg-[#e24b4a] text-white text-[8px] font-medium w-4 h-4 rounded-full flex items-center justify-center">
                 {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
