@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { ReportList } from "@/components/mod/ReportList";
 import { BanForm } from "@/components/mod/BanForm";
 import { BannedUsersList } from "@/components/mod/BannedUsersList";
+import { ModMessageViewer } from "@/components/mod/ModMessageViewer";
 
 export default async function ModPage() {
   const session = await auth();
@@ -50,7 +51,7 @@ export default async function ModPage() {
 
   const allUsers = await prisma.user.findMany({
     where: { isBanned: false },
-    orderBy: { createdAt: "desc" },
+    orderBy: { username: "asc" },
     select: { id: true, username: true },
   });
 
@@ -139,6 +140,16 @@ export default async function ModPage() {
           Banned users
         </div>
         <BannedUsersList users={serializedBanned} isSuperMod={superMod} />
+      </div>
+
+      {/* Message viewer */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Review messages
+        </div>
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <ModMessageViewer users={allUsers} />
+        </div>
       </div>
     </div>
   );

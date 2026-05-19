@@ -7,6 +7,7 @@ import { AvatarHead } from "@/components/AvatarHead";
 import { FollowButton } from "@/components/FollowButton";
 import { BadgeGrid } from "@/components/BadgeGrid";
 import { ReportPlayerButton } from "@/components/ReportPlayerButton";
+import { MessageButton } from "@/components/MessageButton";
 import Link from "next/link";
 
 function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
@@ -185,11 +186,11 @@ export default async function UserProfilePage({
                 <>
                   <AddFriendButton receiverId={user.id} initialState={friendState} />
                   <FollowButton followingId={user.id} initialFollowing={isFollowing} />
-                  <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
-                    Message
-                  </button>
                   {session?.user?.id && (
-                    <ReportPlayerButton reportedUserId={user.id} />
+                    <>
+                      <MessageButton otherUserId={user.id} />
+                      <ReportPlayerButton reportedUserId={user.id} />
+                    </>
                   )}
                 </>
               )}

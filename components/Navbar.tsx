@@ -13,6 +13,21 @@ export async function Navbar() {
       })
     : 0;
 
+  const unreadMessageCount = session?.user?.id
+    ? await prisma.message.count({
+        where: {
+          isRead: false,
+          senderId: { not: session.user.id },
+          conversation: {
+            OR: [
+              { participantAId: session.user.id },
+              { participantBId: session.user.id },
+            ],
+          },
+        },
+      })
+    : 0;
+
   const avatarData = session?.user?.id
     ? (await prisma.user.findUnique({
         where: { id: session.user.id },
@@ -45,6 +60,16 @@ export async function Navbar() {
           >
             ✦ {session.user?.plexstarBalance ?? 0}
           </Link>
+
+          <Link href="/messages" className="nav-link text-[15px] relative">
+            ✉️
+            {unreadMessageCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-[#e24b4a] text-white text-[8px] font-medium w-4 h-4 rounded-full flex items-center justify-center">
+                {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+              </span>
+            )}
+          </Link>
+
           <Link href="/notifications" className="nav-link text-[15px] relative">
             🔔
             {unreadCount > 0 && (
@@ -53,6 +78,7 @@ export async function Navbar() {
               </span>
             )}
           </Link>
+
           <div className="w-px h-[18px] bg-[#2d2b3e] mx-1" />
           <Link
             href="/publish"
