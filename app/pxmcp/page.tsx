@@ -15,12 +15,23 @@ export default async function ModPage() {
 
   const superMod = await isSuperModerator(session.user.id);
 
-  const openReports = await prisma.report.findMany({
-    where: { status: "OPEN" },
+  const openPlayerReports = await prisma.report.findMany({
+    where: { status: "OPEN", type: "PLAYER" },
     orderBy: { createdAt: "asc" },
     include: {
       reporter: { select: { id: true, username: true } },
       reportedUser: { select: { id: true, username: true } },
+      game: { select: { id: true, title: true } },
+    },
+  });
+
+  const openGameReports = await prisma.report.findMany({
+    where: { status: "OPEN", type: "GAME" },
+    orderBy: { createdAt: "asc" },
+    include: {
+      reporter: { select: { id: true, username: true } },
+      reportedUser: { select: { id: true, username: true } },
+      game: { select: { id: true, title: true } },
     },
   });
 
@@ -43,16 +54,22 @@ export default async function ModPage() {
     select: { id: true, username: true },
   });
 
-  const serializedReports = openReports.map(r => ({
+  const serializeReport = (r: typeof openPlayerReports[0]) => ({
     ...r,
     createdAt: r.createdAt.toISOString(),
-  }));
+  });
+
+  const serializedPlayerReports = openPlayerReports.map(serializeReport);
+  const serializedGameReports = openGameReports.map(serializeReport);
 
   const serializedBanned = bannedUsers.map(u => ({
     ...u,
     bannedUntil: u.bannedUntil?.toISOString() ?? null,
     bannedAt: u.bannedAt?.toISOString() ?? null,
   }));
+
+  const totalOpenReports = openPlayerReports.length + openGameReports.length;
+  const totalResolved = await prisma.report.count({ where: { status: { not: "OPEN" } } });
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 w-full">
@@ -68,21 +85,9 @@ export default async function ModPage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 mb-8">
         {[
-          {
-            value: openReports.length,
-            label: "Open reports",
-            highlight: openReports.length > 0,
-          },
-          {
-            value: bannedUsers.length,
-            label: "Banned users",
-            highlight: false,
-          },
-          {
-            value: await prisma.report.count({ where: { status: { not: "OPEN" } } }),
-            label: "Resolved reports",
-            highlight: false,
-          },
+          { value: totalOpenReports, label: "Open reports", highlight: totalOpenReports > 0 },
+          { value: bannedUsers.length, label: "Banned users", highlight: false },
+          { value: totalResolved, label: "Resolved reports", highlight: false },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -96,12 +101,26 @@ export default async function ModPage() {
         ))}
       </div>
 
-      {/* Open reports */}
+      {/* Player reports */}
       <div className="mb-8">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
-          Open reports
+          Player reports
+          {openPlayerReports.length > 0 && (
+            <span className="ml-2 text-[#e24b4a]">({openPlayerReports.length})</span>
+          )}
         </div>
-        <ReportList reports={serializedReports} />
+        <ReportList reports={serializedPlayerReports} />
+      </div>
+
+      {/* Game reports */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Game reports
+          {openGameReports.length > 0 && (
+            <span className="ml-2 text-[#e24b4a]">({openGameReports.length})</span>
+          )}
+        </div>
+        <ReportList reports={serializedGameReports} />
       </div>
 
       {/* Issue ban */}

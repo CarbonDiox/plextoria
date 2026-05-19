@@ -20,11 +20,18 @@ export async function POST(req: Request) {
 
   const report = await prisma.report.findUnique({
     where: { id: reportId },
-    include: { reportedUser: { select: { username: true } } },
+    include: {
+      reportedUser: { select: { username: true } },
+      game: { select: { title: true } },
+    },
   });
 
   if (!report) return NextResponse.json({ error: "Report not found." }, { status: 404 });
   if (report.status !== "OPEN") return NextResponse.json({ error: "Report is already resolved." }, { status: 400 });
+
+  const subjectName = report.type === "GAME"
+    ? (report.game?.title ?? "Unknown game")
+    : (report.reportedUser?.username ?? "Unknown user");
 
   await prisma.$transaction([
     prisma.report.update({
@@ -42,8 +49,9 @@ export async function POST(req: Request) {
         type: "REPORT_RESOLVED",
         payload: {
           reportId,
+          reportType: report.type,
           action,
-          reportedUsername: report.reportedUser.username,
+          subjectName,
           response: response ?? null,
         },
       },

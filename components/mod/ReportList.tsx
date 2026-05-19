@@ -5,19 +5,31 @@ import { useRouter } from "next/navigation";
 
 type Report = {
   id: string;
-  reason: string;
+  type: "PLAYER" | "GAME";
+  playerReason: string | null;
+  gameReason: string | null;
   details: string | null;
   createdAt: string;
   reporter: { id: string; username: string };
-  reportedUser: { id: string; username: string };
+  reportedUser: { id: string; username: string } | null;
+  game: { id: string; title: string } | null;
 };
 
-const REASON_LABELS: Record<string, string> = {
+const PLAYER_REASON_LABELS: Record<string, string> = {
   INAPPROPRIATE_CONTENT: "Inappropriate content",
   HARASSMENT: "Harassment",
   SPAM: "Spam",
   CHEATING: "Cheating",
   INAPPROPRIATE_USERNAME: "Inappropriate username",
+  OTHER: "Other",
+};
+
+const GAME_REASON_LABELS: Record<string, string> = {
+  INAPPROPRIATE_CONTENT: "Inappropriate content",
+  BROKEN: "Broken / unplayable",
+  MISLEADING_DESCRIPTION: "Misleading description",
+  SCAM: "Scam",
+  SPAM: "Spam",
   OTHER: "Other",
 };
 
@@ -55,6 +67,13 @@ export function ReportList({ reports }: { reports: Report[] }) {
     <div className="flex flex-col gap-3">
       {reports.map((report) => {
         const isExpanded = expanded === report.id;
+        const reasonLabel = report.type === "GAME"
+          ? (GAME_REASON_LABELS[report.gameReason ?? ""] ?? report.gameReason)
+          : (PLAYER_REASON_LABELS[report.playerReason ?? ""] ?? report.playerReason);
+        const subject = report.type === "GAME"
+          ? report.game?.title ?? "Unknown game"
+          : report.reportedUser?.username ?? "Unknown user";
+
         return (
           <div key={report.id} className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden">
             <div className="p-4">
@@ -64,12 +83,14 @@ export function ReportList({ reports }: { reports: Report[] }) {
                     <span className="text-[11px] text-[#9490b0]">Reporter:</span>
                     <span className="text-[12px] font-medium text-[#e8e6f0]">{report.reporter.username}</span>
                     <span className="text-[11px] text-[#6a6780]">→</span>
-                    <span className="text-[11px] text-[#9490b0]">Reported:</span>
-                    <span className="text-[12px] font-medium text-[#e24b4a]">{report.reportedUser.username}</span>
+                    <span className="text-[11px] text-[#9490b0]">
+                      {report.type === "GAME" ? "Game:" : "Reported:"}
+                    </span>
+                    <span className="text-[12px] font-medium text-[#e24b4a]">{subject}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] bg-[#2d2b3e] text-[#9490b0] px-2 py-0.5 rounded">
-                      {REASON_LABELS[report.reason] ?? report.reason}
+                      {reasonLabel}
                     </span>
                     <span className="text-[10px] text-[#6a6780]">
                       {new Date(report.createdAt).toLocaleDateString("en-US", {

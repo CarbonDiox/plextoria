@@ -58,19 +58,23 @@ model User {
 }
 
 model Report {
-  id             String       @id @default(uuid())
-  reporterId     String       @map("reporter_id")
-  reportedUserId String       @map("reported_user_id")
-  reason         ReportReason
+  id             String            @id @default(uuid())
+  type           ReportType
+  reporterId     String            @map("reporter_id")
+  reportedUserId String?           @map("reported_user_id")
+  gameId         String?           @map("game_id")
+  playerReason   ReportReason?     @map("player_reason")
+  gameReason     GameReportReason? @map("game_reason")
   details        String?
-  status         ReportStatus @default(OPEN)
-  reviewedById   String?      @map("reviewed_by")
-  reviewedAt     DateTime?    @map("reviewed_at")
+  status         ReportStatus      @default(OPEN)
+  reviewedById   String?           @map("reviewed_by")
+  reviewedAt     DateTime?         @map("reviewed_at")
   response       String?
-  createdAt      DateTime     @default(now()) @map("created_at")
-  reporter       User         @relation("ReportsMade", fields: [reporterId], references: [id])
-  reportedUser   User         @relation("ReportsReceived", fields: [reportedUserId], references: [id])
-  reviewedBy     User?        @relation("ReportsReviewed", fields: [reviewedById], references: [id])
+  createdAt      DateTime          @default(now()) @map("created_at")
+  reporter       User              @relation("ReportsMade", fields: [reporterId], references: [id])
+  reportedUser   User?             @relation("ReportsReceived", fields: [reportedUserId], references: [id])
+  game           Game?             @relation(fields: [gameId], references: [id])
+  reviewedBy     User?             @relation("ReportsReviewed", fields: [reviewedById], references: [id])
 
   @@map("reports")
 }
@@ -110,6 +114,7 @@ model Game {
   reviews         GameReview[]
   servers         GameServer[]
   sessions        GameSession[]
+  reports         Report[]
 
   @@map("games")
 }
@@ -388,12 +393,26 @@ enum BadgeIconType {
   IMAGE
 }
 
+enum ReportType {
+  PLAYER
+  GAME
+}
+
 enum ReportReason {
   INAPPROPRIATE_CONTENT
   HARASSMENT
   SPAM
   CHEATING
   INAPPROPRIATE_USERNAME
+  OTHER
+}
+
+enum GameReportReason {
+  INAPPROPRIATE_CONTENT
+  BROKEN
+  MISLEADING_DESCRIPTION
+  SCAM
+  SPAM
   OTHER
 }
 

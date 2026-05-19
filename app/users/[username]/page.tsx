@@ -6,6 +6,7 @@ import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
 import { AvatarHead } from "@/components/AvatarHead";
 import { FollowButton } from "@/components/FollowButton";
 import { BadgeGrid } from "@/components/BadgeGrid";
+import { ReportPlayerButton } from "@/components/ReportPlayerButton";
 import Link from "next/link";
 
 function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: string } }[]): string | null {
@@ -172,7 +173,7 @@ export default async function UserProfilePage({
                 {user.bio}
               </div>
             )}
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex gap-2 flex-wrap items-center">
               {isMe ? (
                 <Link
                   href="/profile"
@@ -187,6 +188,9 @@ export default async function UserProfilePage({
                   <button className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
                     Message
                   </button>
+                  {session?.user?.id && (
+                    <ReportPlayerButton reportedUserId={user.id} />
+                  )}
                 </>
               )}
             </div>

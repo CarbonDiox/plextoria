@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ReportGameButton } from "@/components/ReportGameButton";
 
 const categoryEmoji: Record<string, string> = {
   SANDBOX: "🟫", BUILDING: "🏗️", ADVENTURE: "🗺️", SURVIVAL: "🌲",
@@ -46,6 +47,7 @@ export default async function GamePage({
         include: {
           user: {
             select: {
+              id: true,
               username: true,
               badges: { include: { badge: true } },
             },
@@ -92,6 +94,8 @@ export default async function GamePage({
     ? `https://game.plextoria.com?address=${server.serverHost}&port=${server.port}&name=${encodeURIComponent(username)}&password=${encodeURIComponent(minetestPassword)}`
     : null;
 
+  const isOwner = session?.user?.id === ownerUser?.id;
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
       <Link
@@ -107,6 +111,7 @@ export default async function GamePage({
         style={{ background: theme.bg, color: theme.color }}
       >
         {game.thumbnailUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={game.thumbnailUrl} alt={game.title} className="w-full h-full object-cover rounded-xl" />
         ) : (
           emoji
@@ -171,7 +176,7 @@ export default async function GamePage({
       </div>
 
       {/* Reviews */}
-      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
           Reviews ({game._count.reviews})
         </div>
@@ -205,6 +210,13 @@ export default async function GamePage({
           </div>
         )}
       </div>
+
+      {/* Report link — only for logged-in non-owners */}
+      {session?.user?.id && !isOwner && (
+        <div className="text-center mt-2">
+          <ReportGameButton gameId={game.id} />
+        </div>
+      )}
     </div>
   );
 }
