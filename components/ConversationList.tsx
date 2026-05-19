@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { AvatarHead } from "@/components/AvatarHead";
 import { defaultAvatar } from "@/components/Avatar";
 
@@ -161,12 +162,16 @@ export function ConversationList({
                 }`}
               >
                 <div className="relative flex-shrink-0">
-                  <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center">
+                  <Link
+                    href={`/users/${c.other.username}`}
+                    onClick={e => e.stopPropagation()}
+                    className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center hover:opacity-80 transition-opacity"
+                  >
                     <AvatarHead
                       data={{ ...defaultAvatar, ...(c.other.avatarData as object ?? {}) }}
                       size={34}
                     />
-                  </div>
+                  </Link>
                   <span
                     className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
                     style={{ background: onlineDot }}
@@ -174,12 +179,14 @@ export function ConversationList({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <span
-                      className="text-[12px] font-medium truncate"
+                    <Link
+                      href={`/users/${c.other.username}`}
+                      onClick={e => e.stopPropagation()}
+                      className="text-[12px] font-medium truncate hover:underline"
                       style={{ color: badgeColor ?? "#e8e6f0" }}
                     >
                       {c.other.username}
-                    </span>
+                    </Link>
                     {c.unread > 0 && (
                       <span className="bg-[#e24b4a] text-white text-[9px] font-medium w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0">
                         {c.unread > 9 ? "9+" : c.unread}
