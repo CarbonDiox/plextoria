@@ -53,12 +53,39 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           token.plexstarBalance = dbUser.plexstarBalance;
           token.minetestPassword = dbUser.minetestPassword;
           token.needsSetup = /[^a-zA-Z0-9_]/.test(dbUser.username) || dbUser.username.startsWith("user_");
+          token.isBanned = dbUser.isBanned;
+          token.banReason = dbUser.banReason;
+          token.bannedUntil = dbUser.bannedUntil?.toISOString() ?? null;
+          token.bannedAt = dbUser.bannedAt?.toISOString() ?? null;
         }
       } else if (token.userId) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.userId as string },
         });
         if (dbUser) {
+          // Auto-lift expired temporary bans
+          if (dbUser.isBanned && dbUser.bannedUntil && new Date(dbUser.bannedUntil) < new Date()) {
+            await prisma.user.update({
+              where: { id: dbUser.id },
+              data: {
+                isBanned: false,
+                banReason: null,
+                bannedUntil: null,
+                bannedAt: null,
+                bannedById: null,
+              },
+            });
+            token.isBanned = false;
+            token.banReason = null;
+            token.bannedUntil = null;
+            token.bannedAt = null;
+          } else {
+            token.isBanned = dbUser.isBanned;
+            token.banReason = dbUser.banReason;
+            token.bannedUntil = dbUser.bannedUntil?.toISOString() ?? null;
+            token.bannedAt = dbUser.bannedAt?.toISOString() ?? null;
+          }
+
           token.username = dbUser.username;
           token.plexstarBalance = dbUser.plexstarBalance;
           token.minetestPassword = dbUser.minetestPassword;
@@ -87,6 +114,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token.minetestPassword !== undefined && token.minetestPassword !== null) {
         session.user.minetestPassword = token.minetestPassword as string;
       }
+      session.user.isBanned = (token.isBanned as boolean) ?? false;
+      session.user.banReason = (token.banReason as string) ?? null;
+      session.user.bannedUntil = (token.bannedUntil as string) ?? null;
+      session.user.bannedAt = (token.bannedAt as string) ?? null;
       return session;
     },
   },
