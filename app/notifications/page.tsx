@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { NotificationItem } from "@/components/NotificationItem";
+import { ClearNotificationsButton } from "@/components/ClearNotificationsButton";
 
 export default async function NotificationsPage() {
   const session = await auth();
@@ -43,9 +44,12 @@ export default async function NotificationsPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
-      <h1 className="text-[16px] font-medium text-[#e8e6f0] mb-6">
-        Notifications
-      </h1>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-[16px] font-medium text-[#e8e6f0]">
+          Notifications
+        </h1>
+        {enriched.length > 0 && <ClearNotificationsButton />}
+      </div>
 
       {enriched.length === 0 ? (
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-12 text-center">
