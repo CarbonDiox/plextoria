@@ -188,16 +188,18 @@ model Notification {
 }
 
 model Badge {
-  id          String      @id @default(uuid())
-  slug        String      @unique @db.VarChar(50)
-  name        String      @db.VarChar(100)
+  id          String        @id @default(uuid())
+  slug        String        @unique @db.VarChar(50)
+  name        String        @db.VarChar(100)
   description String
-  icon        String      @db.VarChar(50)
-  color       String      @db.VarChar(7)
-  awardType   AwardType   @map("award_type")
-  metric      String?     @db.VarChar(50)
+  icon        String        @db.VarChar(50)
+  color       String        @db.VarChar(7)
+  awardType   AwardType     @map("award_type")
+  metric      String?       @db.VarChar(50)
   threshold   Int?
-  sortOrder    Int         @default(999) @map("sort_order")
+  sortOrder   Int           @default(999) @map("sort_order")
+  iconType    BadgeIconType @default(EMOJI) @map("icon_type")
+  iconImage   String?       @map("icon_image")
   userBadges  UserBadge[]
 
   @@map("badges")
@@ -354,6 +356,11 @@ enum MembershipTier {
 enum AwardType {
   MANUAL
   AUTOMATIC
+}
+
+enum BadgeIconType {
+  EMOJI
+  IMAGE
 }
 
 enum ShopItemCategory {

@@ -8,10 +8,18 @@ export async function POST(req: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { name, slug, color, icon, sortOrder } = await req.json();
+  const { name, slug, color, icon, sortOrder, iconType, iconImage } = await req.json();
 
-  if (!name || !slug || !color || !icon) {
+  if (!name || !slug || !color) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+  }
+
+  if (iconType === "IMAGE" && !iconImage) {
+    return NextResponse.json({ error: "Image is required when icon type is Image." }, { status: 400 });
+  }
+
+  if ((!iconType || iconType === "EMOJI") && !icon) {
+    return NextResponse.json({ error: "Icon is required when icon type is Emoji." }, { status: 400 });
   }
 
   const existing = await prisma.badge.findUnique({ where: { slug } });
@@ -23,9 +31,11 @@ export async function POST(req: Request) {
       slug,
       description: "",
       color,
-      icon,
+      icon: icon ?? "",
       sortOrder: sortOrder ?? 999,
       awardType: "MANUAL",
+      iconType: iconType ?? "EMOJI",
+      iconImage: iconType === "IMAGE" ? iconImage : null,
     },
   });
 
