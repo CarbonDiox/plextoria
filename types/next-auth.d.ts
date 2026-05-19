@@ -8,6 +8,10 @@ declare module "next-auth" {
       needsSetup?: boolean;
       plexstarBalance?: number;
       minetestPassword?: string;
+      isBanned?: boolean;
+      banReason?: string | null;
+      bannedUntil?: string | null;
+      bannedAt?: string | null;
     } & DefaultSession["user"];
   }
 }
