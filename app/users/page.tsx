@@ -8,6 +8,8 @@ function getHighestBadgeColor(badges: { badge: { sortOrder: number; color: strin
   return sorted[0].badge.color;
 }
 
+const STAFF_SLUGS = ["administrator", "super-moderator", "moderator"];
+
 export default async function UsersPage() {
   const session = await auth();
 
@@ -15,7 +17,7 @@ export default async function UsersPage() {
     where: {
       badges: {
         some: {
-          badge: { slug: { in: ["administrator", "moderator"] } },
+          badge: { slug: { in: STAFF_SLUGS } },
         },
       },
     },
@@ -28,7 +30,7 @@ export default async function UsersPage() {
     where: {
       badges: {
         none: {
-          badge: { slug: { in: ["administrator", "moderator"] } },
+          badge: { slug: { in: STAFF_SLUGS } },
         },
       },
     },
