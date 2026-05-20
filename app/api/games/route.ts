@@ -41,21 +41,10 @@ export async function POST(req: Request) {
   });
 
   try {
-    const orchRes = await fetch(`${ORCHESTRATOR_URL}/start?gameId=${game.id}`, {
+    await fetch(`${ORCHESTRATOR_URL}/start?gameId=${game.id}`, {
       method: "POST",
       headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
     });
-    const orchData = await orchRes.json();
-    if (orchRes.ok) {
-      await prisma.gameServer.create({
-        data: {
-          gameId: game.id,
-          serverHost: orchData.vip,
-          port: 30000,
-          isOnline: true,
-        },
-      });
-    }
   } catch (err) {
     console.error("Orchestrator error:", err);
     // Don't fail the game creation if orchestrator is unreachable
