@@ -200,13 +200,14 @@ export function NotificationItem({ notification: n }: { notification: Notificati
           <div className="w-9 h-9 rounded-lg bg-[#f9731622] border border-[#f9731644] flex items-center justify-center text-[18px] flex-shrink-0">🎫</div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">
-              Your support ticket{" "}
-              <span className="font-medium text-[#f97316]">{payload.subject}</span>{" "}
-              has been resolved.
+              Staff replied to your support ticket{" "}
+              <Link href={`/support/tickets/${payload.ticketId}`} className="font-medium text-[#f97316] hover:underline">
+                {payload.subject}
+              </Link>.
             </div>
-            {payload.response && (
+            {payload.body && (
               <div className="text-[11px] text-[#9490b0] mb-1 italic">
-                "{payload.response}"
+                "{payload.body}"
               </div>
             )}
             <div className="text-[10px] text-[#9490b0]">
