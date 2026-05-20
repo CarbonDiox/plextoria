@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not authorized." }, { status: 403 });
   }
 
-  const { ticketId, response } = await req.json();
+  const { ticketId } = await req.json();
 
   if (!ticketId) {
     return NextResponse.json({ error: "Missing ticket ID." }, { status: 400 });
@@ -35,26 +35,8 @@ export async function POST(req: Request) {
 
   await prisma.supportTicket.update({
     where: { id: ticketId },
-    data: {
-      status: "CLOSED",
-      adminResponse: response?.trim() || null,
-      respondedById: session.user.id,
-      respondedAt: new Date(),
-    },
+    data: { status: "CLOSED" },
   });
-
-  if (response?.trim()) {
-    await prisma.notification.create({
-      data: {
-        userId: ticket.userId,
-        type: "SUPPORT_REPLY",
-        payload: {
-          subject: ticket.subject,
-          response: response.trim(),
-        },
-      },
-    });
-  }
 
   return NextResponse.json({ ok: true });
 }
