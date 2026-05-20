@@ -8,10 +8,14 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { username } = body;
+  const { username, gameId } = body;
 
   if (!username || typeof username !== "string") {
     return NextResponse.json({ error: "Missing username" }, { status: 400 });
+  }
+
+  if (!gameId || typeof gameId !== "string") {
+    return NextResponse.json({ error: "Missing gameId" }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({
@@ -27,5 +31,25 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
 
-  return NextResponse.json(user);
+  // Close any stale open sessions for this user in this game
+  await prisma.gameSession.updateMany({
+    where: {
+      userId: user.id,
+      gameId,
+      endedAt: null,
+    },
+    data: {
+      endedAt: new Date(),
+    },
+  });
+
+  const session = await prisma.gameSession.create({
+    data: {
+      userId: user.id,
+      gameId,
+    },
+    select: { id: true },
+  });
+
+  return NextResponse.json({ ...user, sessionId: session.id });
 }
