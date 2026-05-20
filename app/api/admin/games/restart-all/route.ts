@@ -34,6 +34,8 @@ export async function POST() {
         headers: { "x-orchestrator-secret": orchestratorSecret! },
       });
 
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       const startRes = await fetch(`${orchestratorUrl}/start?gameId=${game.id}`, {
         method: "POST",
         headers: { "x-orchestrator-secret": orchestratorSecret! },
