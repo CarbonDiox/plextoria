@@ -7,6 +7,7 @@ import { AdminGameList } from "@/components/admin/AdminGameList";
 import { BadgeGrantForm } from "@/components/admin/BadgeGrantForm";
 import { BadgeManagerForm } from "@/components/admin/BadgeManagerForm";
 import { PlexstarForm } from "@/components/admin/PlexstarForm";
+import { SupportTicketList } from "@/components/admin/SupportTicketList";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -46,6 +47,14 @@ export default async function AdminPage() {
     orderBy: { createdAt: "desc" },
     take: 20,
     select: { id: true, username: true, createdAt: true, plexstarBalance: true },
+  });
+
+  const supportTickets = await prisma.supportTicket.findMany({
+    where: { status: "OPEN" },
+    orderBy: { createdAt: "asc" },
+    include: {
+      user: { select: { id: true, username: true } },
+    },
   });
 
   return (
@@ -182,6 +191,14 @@ export default async function AdminPage() {
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
           <PlexstarForm users={recentUsers} />
         </div>
+      </div>
+
+      {/* Support tickets */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Support tickets
+        </div>
+        <SupportTicketList tickets={supportTickets} adminId={session.user.id} />
       </div>
     </div>
   );

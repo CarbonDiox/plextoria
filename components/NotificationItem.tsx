@@ -193,6 +193,31 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     );
   }
 
+  if (n.type === "SUPPORT_REPLY") {
+    return (
+      <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#f9731655]"}`}>
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-[#f9731622] border border-[#f9731644] flex items-center justify-center text-[18px] flex-shrink-0">🎫</div>
+          <div className="flex-1 min-w-0">
+            <div className="text-[12px] text-[#e8e6f0] mb-1">
+              Your support ticket{" "}
+              <span className="font-medium text-[#f97316]">{payload.subject}</span>{" "}
+              has been resolved.
+            </div>
+            {payload.response && (
+              <div className="text-[11px] text-[#9490b0] mb-1 italic">
+                "{payload.response}"
+              </div>
+            )}
+            <div className="text-[10px] text-[#9490b0]">
+              {new Date(n.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
       <div className="text-[12px] text-[#e8e6f0]">{n.type}</div>
