@@ -12,7 +12,7 @@ interface BanOverlayProps {
 export function BanOverlay({ banReason, bannedAt, bannedUntil }: BanOverlayProps) {
   const pathname = usePathname();
 
-  if (pathname === "/support") return null;
+  if (pathname.startsWith("/support")) return null;
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/90 backdrop-blur-sm px-4">
