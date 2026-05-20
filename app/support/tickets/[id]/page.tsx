@@ -10,13 +10,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   OTHER: "Other",
 };
 
-export default async function TicketPage({ params }: { params: { id: string } }) {
+export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const session = await auth();
 
   if (!session?.user?.id) redirect("/api/auth/signin");
 
   const ticket = await prisma.supportTicket.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: {
       messages: {
         orderBy: { createdAt: "asc" },
@@ -55,7 +56,6 @@ export default async function TicketPage({ params }: { params: { id: string } })
       </div>
 
       <div className="flex flex-col gap-3">
-        {/* Original message */}
         <div className="bg-[#0d0d12] border border-[#2d2b3e] rounded-lg p-4">
           <div className="text-[10px] text-[#9490b0] mb-2">You</div>
           <p className="text-[13px] text-[#e8e6f0] leading-relaxed whitespace-pre-wrap">
@@ -63,7 +63,6 @@ export default async function TicketPage({ params }: { params: { id: string } })
           </p>
         </div>
 
-        {/* Thread messages */}
         {ticket.messages.map((msg) => (
           <div
             key={msg.id}
