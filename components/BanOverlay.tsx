@@ -61,12 +61,20 @@ export function BanOverlay({ banReason, bannedAt, bannedUntil }: BanOverlayProps
         <p className="text-[11px] text-[#6a6780] mb-4">
           If you believe this is a mistake, please contact support.
         </p>
-        <Link
-          href="/support"
-          className="inline-block bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-md"
-        >
-          Submit a support ticket
-        </Link>
+        <div className="flex flex-col gap-2">
+          <Link
+            href="/support"
+            className="inline-block bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-md"
+          >
+            Submit a support ticket
+          </Link>
+          <Link
+            href="/support/tickets"
+            className="inline-block bg-[#1e1c2a] border border-[#2d2b3e] text-[#9490b0] text-[12px] font-medium px-4 py-2 rounded-md"
+          >
+            View my tickets
+          </Link>
+        </div>
       </div>
     </div>
   );
