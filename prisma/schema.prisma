@@ -21,7 +21,7 @@ model User {
   banReason        String?               @map("ban_reason")
   bannedUntil      DateTime?             @map("banned_until")
   bannedAt         DateTime?             @map("banned_at")
-  bannedById       String?               @map("banned_by")
+  bannedById        String?               @map("banned_by")
   plexstarBalance  Int                   @default(0) @map("plexstar_balance")
   createdAt        DateTime              @default(now()) @map("created_at")
   minetestPassword String?               @map("minetest_password")
@@ -57,7 +57,7 @@ model User {
   conversationsB   Conversation[]        @relation("ConversationParticipantB")
   sentMessages     Message[]
   supportTickets         SupportTicket[] @relation("SupportTickets")
-  supportTicketsReviewed SupportTicket[] @relation("SupportTicketsReviewed")
+  supportMessages        SupportMessage[]
 
   @@map("users")
 }
@@ -112,20 +112,30 @@ model Report {
 }
 
 model SupportTicket {
-  id            String          @id @default(uuid())
-  userId        String          @map("user_id")
-  category      SupportCategory
-  subject       String          @db.VarChar(100)
-  message       String
-  status        SupportStatus   @default(OPEN)
-  adminResponse String?         @map("admin_response")
-  respondedById String?         @map("responded_by")
-  respondedAt   DateTime?       @map("responded_at")
-  createdAt     DateTime        @default(now()) @map("created_at")
-  user          User            @relation("SupportTickets", fields: [userId], references: [id])
-  respondedBy   User?           @relation("SupportTicketsReviewed", fields: [respondedById], references: [id])
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  category  SupportCategory
+  subject   String           @db.VarChar(100)
+  message   String
+  status    SupportStatus    @default(OPEN)
+  createdAt DateTime         @default(now()) @map("created_at")
+  user      User             @relation("SupportTickets", fields: [userId], references: [id])
+  messages  SupportMessage[]
 
   @@map("support_tickets")
+}
+
+model SupportMessage {
+  id            String        @id @default(uuid())
+  ticketId      String        @map("ticket_id")
+  senderId      String        @map("sender_id")
+  body          String
+  senderIsStaff Boolean       @default(false) @map("sender_is_staff")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  ticket        SupportTicket @relation(fields: [ticketId], references: [id])
+  sender        User          @relation(fields: [senderId], references: [id])
+
+  @@map("support_messages")
 }
 
 model GameSession {
