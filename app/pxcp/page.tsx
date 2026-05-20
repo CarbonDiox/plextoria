@@ -8,6 +8,7 @@ import { BadgeGrantForm } from "@/components/admin/BadgeGrantForm";
 import { BadgeManagerForm } from "@/components/admin/BadgeManagerForm";
 import { PlexstarForm } from "@/components/admin/PlexstarForm";
 import { SupportTicketList } from "@/components/admin/SupportTicketList";
+import { RestartAllGames } from "@/components/admin/RestartAllGames";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -99,6 +100,14 @@ export default async function AdminPage() {
             <div className="text-[10px] text-[#9490b0] mt-0.5">{stat.label}</div>
           </div>
         ))}
+      </div>
+
+      {/* Server management */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Server management
+        </div>
+        <RestartAllGames />
       </div>
 
       {/* Pending games */}
