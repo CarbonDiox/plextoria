@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { BanOverlay } from "@/components/BanOverlay";
 import { auth } from "@/auth";
+import Link from "next/link";
 
 const geist = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +29,21 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col bg-[#0d0d12] text-[#e8e6f0]">
         <Navbar />
         <main className="flex flex-col flex-1">{children}</main>
+
+        <footer className="border-t border-[#2d2b3e] mt-auto py-6 px-4">
+          <div className="max-w-3xl mx-auto flex flex-col items-center gap-4">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+              <Link href="/legal/about" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">About Us</Link>
+              <Link href="/legal/terms" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Terms of Service</Link>
+              <Link href="/legal/privacy" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Privacy Policy</Link>
+              <Link href="/legal/guidelines" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Community Guidelines</Link>
+              <Link href="/support" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Support</Link>
+            </div>
+            <div className="text-[11px] text-[#6a6780]">
+              &copy; {new Date().getFullYear()} Plextoria. All rights reserved.
+            </div>
+          </div>
+        </footer>
 
         {banned && (
           <BanOverlay
