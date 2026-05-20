@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ReportGameButton } from "@/components/ReportGameButton";
+import { PlayButton } from "@/components/PlayButton";
 
 const categoryEmoji: Record<string, string> = {
   SANDBOX: "🟫", BUILDING: "🏗️", ADVENTURE: "🗺️", SURVIVAL: "🌲",
@@ -88,11 +89,7 @@ export default async function GamePage({
   const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
   const playingNow = game._count.sessions;
   const server = game.servers[0] ?? null;
-  const username = session?.user?.username ?? null;
-  const minetestPassword = session?.user?.minetestPassword ?? null;
-  const playUrl = server && username && minetestPassword
-    ? `https://game.plextoria.com?address=${server.serverHost}&port=${server.port}&name=${encodeURIComponent(username)}&password=${encodeURIComponent(minetestPassword)}`
-    : null;
+  const canPlay = !!(server && session?.user?.id);
 
   const isOwner = session?.user?.id === ownerUser?.id;
 
@@ -143,15 +140,12 @@ export default async function GamePage({
             <span>🎮 {game.totalPlays.toLocaleString()} plays</span>
           </div>
         </div>
-        {playUrl ? (
-          <a
-            href={playUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="bg-[#f97316] text-white text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0"
-          >
-            ▶ Play
-          </a>
+        {canPlay ? (
+          <PlayButton
+            gameId={game.id}
+            serverHost={server!.serverHost}
+            port={server!.port}
+          />
         ) : (
           <button
             disabled

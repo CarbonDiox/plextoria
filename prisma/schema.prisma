@@ -58,6 +58,7 @@ model User {
   sentMessages     Message[]
   supportTickets         SupportTicket[] @relation("SupportTickets")
   supportMessages        SupportMessage[]
+  playTokens       PlayToken[]
 
   @@map("users")
 }
@@ -138,6 +139,20 @@ model SupportMessage {
   @@map("support_messages")
 }
 
+model PlayToken {
+  id        String    @id @default(uuid())
+  token     String    @unique @db.VarChar(132)
+  userId    String    @map("user_id")
+  gameId    String    @map("game_id")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id])
+  game      Game      @relation(fields: [gameId], references: [id])
+
+  @@map("play_tokens")
+}
+
 model GameSession {
   id              String     @id @default(uuid())
   userId          String     @map("user_id")
@@ -174,6 +189,7 @@ model Game {
   servers         GameServer[]
   sessions        GameSession[]
   reports         Report[]
+  playTokens      PlayToken[]
 
   @@map("games")
 }
