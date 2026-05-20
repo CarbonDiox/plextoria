@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const CATEGORY_LABELS: Record<string, string> = {
   ACCOUNT: "Account Issue",
@@ -8,6 +8,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   BUG_REPORT: "Bug Report",
   OTHER: "Other",
 };
+
+interface SupportMessage {
+  id: string;
+  body: string;
+  senderIsStaff: boolean;
+  createdAt: Date;
+  sender: { id: string; username: string };
+}
 
 interface Ticket {
   id: string;
@@ -24,39 +32,161 @@ interface Props {
   adminId: string;
 }
 
-export function SupportTicketList({ tickets, adminId }: Props) {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [responses, setResponses] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState<string | null>(null);
-  const [closed, setClosed] = useState<Set<string>>(new Set());
+function TicketThread({ ticket, adminId, onClose }: { ticket: Ticket; adminId: string; onClose: (id: string) => void }) {
+  const [messages, setMessages] = useState<SupportMessage[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [reply, setReply] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const visible = tickets.filter((t) => !closed.has(t.id));
+  async function fetchMessages() {
+    try {
+      const res = await fetch(`/api/admin/support/messages?ticketId=${ticket.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setMessages(data.messages);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
 
-  async function handleRespond(ticketId: string) {
-    const response = responses[ticketId]?.trim();
+  useEffect(() => {
+    fetchMessages();
+  }, [ticket.id]);
+
+  async function handleReply() {
+    if (!reply.trim()) return;
     setError(null);
-    setSubmitting(ticketId);
+    setSubmitting(true);
 
     try {
-      const res = await fetch("/api/admin/support/respond", {
+      const res = await fetch("/api/admin/support/reply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ticketId, response: response ?? null }),
+        body: JSON.stringify({ ticketId: ticket.id, body: reply.trim() }),
       });
 
       if (!res.ok) {
         const data = await res.json();
         setError(data.error ?? "Something went wrong.");
       } else {
-        setClosed((prev) => new Set(prev).add(ticketId));
-        setExpanded(null);
+        setReply("");
+        await fetchMessages();
       }
     } catch {
       setError("Something went wrong.");
     } finally {
-      setSubmitting(null);
+      setSubmitting(false);
     }
+  }
+
+  async function handleClose() {
+    setError(null);
+    setClosing(true);
+
+    try {
+      const res = await fetch("/api/admin/support/respond", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId: ticket.id }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setError(data.error ?? "Something went wrong.");
+      } else {
+        onClose(ticket.id);
+      }
+    } catch {
+      setError("Something went wrong.");
+    } finally {
+      setClosing(false);
+    }
+  }
+
+  return (
+    <div className="px-4 pb-4 flex flex-col gap-4 border-t border-[#2d2b3e] pt-4">
+      {/* Original message */}
+      <div className="bg-[#0d0d12] border border-[#2d2b3e] rounded-lg p-3">
+        <div className="text-[10px] text-[#6a6780] uppercase tracking-widest mb-1">
+          Original message
+        </div>
+        <p className="text-[13px] text-[#e8e6f0] leading-relaxed whitespace-pre-wrap">
+          {ticket.message}
+        </p>
+      </div>
+
+      {/* Thread */}
+      {loading ? (
+        <div className="text-[12px] text-[#6a6780]">Loading messages...</div>
+      ) : messages.length > 0 ? (
+        <div className="flex flex-col gap-2">
+          <div className="text-[10px] text-[#6a6780] uppercase tracking-widest">Thread</div>
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`rounded-lg p-3 text-[13px] leading-relaxed whitespace-pre-wrap ${
+                msg.senderIsStaff
+                  ? "bg-[#2d1a0a] border border-[#f9731630] text-[#e8e6f0] self-end ml-8"
+                  : "bg-[#0d0d12] border border-[#2d2b3e] text-[#e8e6f0] mr-8"
+              }`}
+            >
+              <div className="text-[10px] mb-1" style={{ color: msg.senderIsStaff ? "#f97316" : "#9490b0" }}>
+                {msg.sender.username} · {new Date(msg.createdAt).toLocaleDateString("en-US", {
+                  month: "short", day: "numeric", year: "numeric",
+                })}
+              </div>
+              {msg.body}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {/* Reply box */}
+      <div>
+        <div className="text-[10px] text-[#6a6780] uppercase tracking-widest mb-2">Reply</div>
+        <textarea
+          value={reply}
+          onChange={(e) => setReply(e.target.value)}
+          rows={4}
+          placeholder="Write a reply to the user..."
+          className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[13px] text-[#e8e6f0] placeholder-[#6a6780] outline-none focus:border-[#f97316] resize-none"
+        />
+      </div>
+
+      {error && <p className="text-[12px] text-[#e24b4a]">{error}</p>}
+
+      <div className="flex gap-2">
+        <button
+          onClick={handleReply}
+          disabled={submitting || !reply.trim()}
+          className="bg-[#f97316] text-white text-[13px] font-medium px-4 py-2 rounded-lg disabled:opacity-50"
+        >
+          {submitting ? "Sending..." : "Send reply"}
+        </button>
+        <button
+          onClick={handleClose}
+          disabled={closing}
+          className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#9490b0] text-[13px] font-medium px-4 py-2 rounded-lg disabled:opacity-50"
+        >
+          {closing ? "Closing..." : "Close ticket"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function SupportTicketList({ tickets, adminId }: Props) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+
+  const visible = tickets.filter((t) => !closed.has(t.id));
+
+  function handleClose(ticketId: string) {
+    setClosed((prev) => new Set(prev).add(ticketId));
+    setExpanded(null);
   }
 
   if (visible.length === 0) {
@@ -69,9 +199,6 @@ export function SupportTicketList({ tickets, adminId }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      {error && (
-        <p className="text-[12px] text-[#e24b4a]">{error}</p>
-      )}
       {visible.map((ticket) => {
         const isOpen = expanded === ticket.id;
         return (
@@ -94,9 +221,7 @@ export function SupportTicketList({ tickets, adminId }: Props) {
                 </div>
                 <div className="text-[11px] text-[#6a6780]">
                   from {ticket.user.username} · {new Date(ticket.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
+                    month: "short", day: "numeric", year: "numeric",
                   })}
                 </div>
               </div>
@@ -106,37 +231,11 @@ export function SupportTicketList({ tickets, adminId }: Props) {
             </button>
 
             {isOpen && (
-              <div className="px-4 pb-4 flex flex-col gap-4 border-t border-[#2d2b3e] pt-4">
-                <div>
-                  <div className="text-[10px] text-[#6a6780] uppercase tracking-widest mb-1">Message</div>
-                  <p className="text-[13px] text-[#e8e6f0] leading-relaxed whitespace-pre-wrap">
-                    {ticket.message}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="text-[10px] text-[#6a6780] uppercase tracking-widest mb-2">
-                    Response <span className="normal-case">(optional)</span>
-                  </div>
-                  <textarea
-                    value={responses[ticket.id] ?? ""}
-                    onChange={(e) =>
-                      setResponses((prev) => ({ ...prev, [ticket.id]: e.target.value }))
-                    }
-                    rows={4}
-                    placeholder="Leave a response for the user, or close without one."
-                    className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[13px] text-[#e8e6f0] placeholder-[#6a6780] outline-none focus:border-[#f97316] resize-none"
-                  />
-                </div>
-
-                <button
-                  onClick={() => handleRespond(ticket.id)}
-                  disabled={submitting === ticket.id}
-                  className="bg-[#f97316] text-white text-[13px] font-medium px-4 py-2 rounded-lg disabled:opacity-50 self-start"
-                >
-                  {submitting === ticket.id ? "Closing..." : "Close ticket"}
-                </button>
-              </div>
+              <TicketThread
+                ticket={ticket}
+                adminId={adminId}
+                onClose={handleClose}
+              />
             )}
           </div>
         );
