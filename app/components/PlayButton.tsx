@@ -4,11 +4,9 @@ import { useState } from "react";
 
 interface PlayButtonProps {
   gameId: string;
-  serverHost: string;
-  port: number;
 }
 
-export function PlayButton({ gameId, serverHost, port }: PlayButtonProps) {
+export function PlayButton({ gameId }: PlayButtonProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +28,7 @@ export function PlayButton({ gameId, serverHost, port }: PlayButtonProps) {
         return;
       }
 
-      const { token, username } = await res.json();
+      const { token, username, serverHost, port } = await res.json();
 
       const params = new URLSearchParams({
         address: serverHost,

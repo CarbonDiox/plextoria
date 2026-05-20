@@ -55,10 +55,6 @@ export default async function GamePage({
           },
         },
       },
-      servers: {
-        where: { isOnline: true },
-        take: 1,
-      },
       reviews: {
         include: {
           user: {
@@ -88,8 +84,7 @@ export default async function GamePage({
   const owner = ownerUser?.username ?? "unknown";
   const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
   const playingNow = game._count.sessions;
-  const server = game.servers[0] ?? null;
-  const canPlay = !!(server && session?.user?.id);
+  const canPlay = !!session?.user?.id;
 
   const isOwner = session?.user?.id === ownerUser?.id;
 
@@ -141,11 +136,7 @@ export default async function GamePage({
           </div>
         </div>
         {canPlay ? (
-          <PlayButton
-            gameId={game.id}
-            serverHost={server!.serverHost}
-            port={server!.port}
-          />
+          <PlayButton gameId={game.id} />
         ) : (
           <button
             disabled
