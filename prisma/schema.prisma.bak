@@ -1,0 +1,541 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id               String                @id @default(uuid())
+  username         String                @unique @db.VarChar(32)
+  email            String                @unique @db.VarChar(255)
+  passwordHash     String?               @map("password_hash")
+  discordId        String?               @unique @map("discord_id") @db.VarChar(64)
+  avatarData       Json?                 @map("avatar_data")
+  bio              String?
+  location         String?               @db.VarChar(100)
+  referredById     String?               @map("referred_by")
+  isBanned         Boolean               @default(false) @map("is_banned")
+  banReason        String?               @map("ban_reason")
+  bannedUntil      DateTime?             @map("banned_until")
+  bannedAt         DateTime?             @map("banned_at")
+  bannedById        String?               @map("banned_by")
+  plexstarBalance  Int                   @default(0) @map("plexstar_balance")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  minetestPassword String?               @map("minetest_password")
+  lastSeenAt       DateTime?             @map("last_seen_at")
+  auctionsWon      Auction[]
+  blockedBy        Block[]               @relation("Blocked")
+  blocking         Block[]               @relation("Blocker")
+  following        Follow[]              @relation("Follower")
+  followers        Follow[]              @relation("Following")
+  receivedRequests FriendRequest[]       @relation("ReceivedRequests")
+  sentRequests     FriendRequest[]       @relation("SentRequests")
+  friendshipsA     Friendship[]          @relation("FriendA")
+  friendshipsB     Friendship[]          @relation("FriendB")
+  ownedGames       GameDeveloper[]
+  reviews          GameReview[]
+  gameSessions     GameSession[]
+  membership       Membership?
+  notifications    Notification[]
+  transactions     PlexstarTransaction[]
+  shopOrders       ShopOrder[]
+  awardedBadges    UserBadge[]           @relation("AwardedBy")
+  badges           UserBadge[]           @relation("UserBadges")
+  inventory        UserInventory[]
+  stats            UserStats?
+  referredBy       User?                 @relation("Referrals", fields: [referredById], references: [id])
+  referrals        User[]                @relation("Referrals")
+  bannedByUser     User?                 @relation("BannedBy", fields: [bannedById], references: [id])
+  bannedUsers      User[]                @relation("BannedBy")
+  reportsMade      Report[]              @relation("ReportsMade")
+  reportsReceived  Report[]              @relation("ReportsReceived")
+  reportsReviewed  Report[]              @relation("ReportsReviewed")
+  conversationsA   Conversation[]        @relation("ConversationParticipantA")
+  conversationsB   Conversation[]        @relation("ConversationParticipantB")
+  sentMessages     Message[]
+  supportTickets         SupportTicket[] @relation("SupportTickets")
+  supportMessages        SupportMessage[]
+  playTokens       PlayToken[]
+
+  @@map("users")
+}
+
+model Conversation {
+  id             String    @id @default(uuid())
+  participantAId String    @map("participant_a_id")
+  participantBId String    @map("participant_b_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  participantA   User      @relation("ConversationParticipantA", fields: [participantAId], references: [id])
+  participantB   User      @relation("ConversationParticipantB", fields: [participantBId], references: [id])
+  messages       Message[]
+
+  @@unique([participantAId, participantBId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String       @map("conversation_id")
+  senderId       String       @map("sender_id")
+  body           String
+  isRead         Boolean      @default(false) @map("is_read")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  sender         User         @relation(fields: [senderId], references: [id])
+
+  @@map("messages")
+}
+
+model Report {
+  id             String            @id @default(uuid())
+  type           ReportType
+  reporterId     String            @map("reporter_id")
+  reportedUserId String?           @map("reported_user_id")
+  gameId         String?           @map("game_id")
+  playerReason   ReportReason?     @map("player_reason")
+  gameReason     GameReportReason? @map("game_reason")
+  details        String?
+  status         ReportStatus      @default(OPEN)
+  reviewedById   String?           @map("reviewed_by")
+  reviewedAt     DateTime?         @map("reviewed_at")
+  response       String?
+  createdAt      DateTime          @default(now()) @map("created_at")
+  reporter       User              @relation("ReportsMade", fields: [reporterId], references: [id])
+  reportedUser   User?             @relation("ReportsReceived", fields: [reportedUserId], references: [id])
+  game           Game?             @relation(fields: [gameId], references: [id])
+  reviewedBy     User?             @relation("ReportsReviewed", fields: [reviewedById], references: [id])
+
+  @@map("reports")
+}
+
+model SupportTicket {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  category  SupportCategory
+  subject   String           @db.VarChar(100)
+  message   String
+  status    SupportStatus    @default(OPEN)
+  createdAt DateTime         @default(now()) @map("created_at")
+  user      User             @relation("SupportTickets", fields: [userId], references: [id])
+  messages  SupportMessage[]
+
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id            String        @id @default(uuid())
+  ticketId      String        @map("ticket_id")
+  senderId      String        @map("sender_id")
+  body          String
+  senderIsStaff Boolean       @default(false) @map("sender_is_staff")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  ticket        SupportTicket @relation(fields: [ticketId], references: [id])
+  sender        User          @relation(fields: [senderId], references: [id])
+
+  @@map("support_messages")
+}
+
+model PlayToken {
+  id        String    @id @default(uuid())
+  token     String    @unique @db.VarChar(132)
+  userId    String    @map("user_id")
+  gameId    String    @map("game_id")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id])
+  game      Game      @relation(fields: [gameId], references: [id])
+
+  @@map("play_tokens")
+}
+
+model GameSession {
+  id              String     @id @default(uuid())
+  userId          String     @map("user_id")
+  gameId          String     @map("game_id")
+  serverId        String     @map("server_id")
+  joinedAt        DateTime   @default(now()) @map("joined_at")
+  lastHeartbeat   DateTime   @default(now()) @map("last_heartbeat")
+  endedAt         DateTime?  @map("ended_at")
+  playtimeSeconds Int        @default(0) @map("playtime_seconds")
+  plexstarsEarned Int        @default(0) @map("plexstars_earned")
+  game            Game       @relation(fields: [gameId], references: [id])
+  server          GameServer @relation(fields: [serverId], references: [id])
+  user            User       @relation(fields: [userId], references: [id])
+
+  @@map("game_sessions")
+}
+
+model Game {
+  id              String          @id @default(uuid())
+  ownerId         String          @map("owner_id")
+  title           String          @db.VarChar(100)
+  description     String
+  category        GameCategory
+  thumbnailUrl    String?         @map("thumbnail_url")
+  status          GameStatus      @default(DRAFT)
+  hasPlexstarShop Boolean         @default(false) @map("has_plexstar_shop")
+  totalPlays      Int             @default(0) @map("total_plays")
+  ratingAvg       Decimal         @default(0) @map("rating_avg") @db.Decimal(3, 2)
+  ratingCount     Int             @default(0) @map("rating_count")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  publishedAt     DateTime?       @map("published_at")
+  developers      GameDeveloper[]
+  reviews         GameReview[]
+  servers         GameServer[]
+  sessions        GameSession[]
+  reports         Report[]
+  playTokens      PlayToken[]
+
+  @@map("games")
+}
+
+model GameDeveloper {
+  gameId  String            @map("game_id")
+  userId  String            @map("user_id")
+  role    GameDeveloperRole @default(COLLABORATOR)
+  addedAt DateTime          @default(now()) @map("added_at")
+  game    Game              @relation(fields: [gameId], references: [id])
+  user    User              @relation(fields: [userId], references: [id])
+
+  @@id([gameId, userId])
+  @@map("game_developers")
+}
+
+model GameServer {
+  id          String        @id @default(uuid())
+  gameId      String        @map("game_id")
+  serverHost  String        @map("server_host") @db.VarChar(255)
+  port        Int
+  isOnline    Boolean       @default(false) @map("is_online")
+  playerCount Int           @default(0) @map("player_count")
+  lastPing    DateTime?     @map("last_ping")
+  game        Game          @relation(fields: [gameId], references: [id])
+  sessions    GameSession[]
+
+  @@map("game_servers")
+}
+
+model GameReview {
+  id        String   @id @default(uuid())
+  gameId    String   @map("game_id")
+  userId    String   @map("user_id")
+  rating    Int      @db.SmallInt
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+  game      Game     @relation(fields: [gameId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([gameId, userId])
+  @@map("game_reviews")
+}
+
+model Follow {
+  followerId  String   @map("follower_id")
+  followingId String   @map("following_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  follower    User     @relation("Follower", fields: [followerId], references: [id])
+  following   User     @relation("Following", fields: [followingId], references: [id])
+
+  @@id([followerId, followingId])
+  @@map("follows")
+}
+
+model FriendRequest {
+  id          String              @id @default(uuid())
+  senderId    String              @map("sender_id")
+  receiverId  String              @map("receiver_id")
+  status      FriendRequestStatus @default(PENDING)
+  createdAt   DateTime            @default(now()) @map("created_at")
+  respondedAt DateTime?           @map("responded_at")
+  receiver    User                @relation("ReceivedRequests", fields: [receiverId], references: [id])
+  sender      User                @relation("SentRequests", fields: [senderId], references: [id])
+
+  @@map("friend_requests")
+}
+
+model Friendship {
+  userAId   String   @map("user_a_id")
+  userBId   String   @map("user_b_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  userA     User     @relation("FriendA", fields: [userAId], references: [id])
+  userB     User     @relation("FriendB", fields: [userBId], references: [id])
+
+  @@id([userAId, userBId])
+  @@map("friendships")
+}
+
+model Block {
+  blockerId String   @map("blocker_id")
+  blockedId String   @map("blocked_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id])
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id])
+
+  @@id([blockerId, blockedId])
+  @@map("blocks")
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  type      NotificationType
+  payload   Json
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+  user      User             @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+model Badge {
+  id          String        @id @default(uuid())
+  slug        String        @unique @db.VarChar(50)
+  name        String        @db.VarChar(100)
+  description String
+  icon        String        @db.VarChar(50)
+  color       String        @db.VarChar(7)
+  awardType   AwardType     @map("award_type")
+  metric      String?       @db.VarChar(50)
+  threshold   Int?
+  sortOrder   Int           @default(999) @map("sort_order")
+  iconType    BadgeIconType @default(EMOJI) @map("icon_type")
+  iconImage   String?       @map("icon_image")
+  userBadges  UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  userId      String   @map("user_id")
+  badgeId     String   @map("badge_id")
+  awardedAt   DateTime @default(now()) @map("awarded_at")
+  awardedById String?  @map("awarded_by")
+  awardedBy   User?    @relation("AwardedBy", fields: [awardedById], references: [id])
+  badge       Badge    @relation(fields: [badgeId], references: [id])
+  user        User     @relation("UserBadges", fields: [userId], references: [id])
+
+  @@id([userId, badgeId])
+  @@map("user_badges")
+}
+
+model Membership {
+  id                   String         @id @default(uuid())
+  userId               String         @unique @map("user_id")
+  tier                 MembershipTier
+  startedAt            DateTime       @default(now()) @map("started_at")
+  expiresAt            DateTime       @map("expires_at")
+  cancelledAt          DateTime?      @map("cancelled_at")
+  stripeSubscriptionId String         @map("stripe_subscription_id")
+  user                 User           @relation(fields: [userId], references: [id])
+
+  @@map("memberships")
+}
+
+model PlexstarTransaction {
+  id        String          @id @default(uuid())
+  userId    String          @map("user_id")
+  amount    Int
+  type      TransactionType
+  refId     String?         @map("ref_id")
+  note      String?
+  createdAt DateTime        @default(now()) @map("created_at")
+  user      User            @relation(fields: [userId], references: [id])
+
+  @@map("plexstar_transactions")
+}
+
+model ShopItem {
+  id          String           @id @default(uuid())
+  name        String           @db.VarChar(100)
+  description String
+  category    ShopItemCategory
+  icon        String           @db.VarChar(50)
+  color       String           @db.VarChar(7)
+  price       Int?
+  isLimited   Boolean          @default(false) @map("is_limited")
+  isBundle    Boolean          @default(false) @map("is_bundle")
+  isAvailable Boolean          @default(true) @map("is_available")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  auctions    Auction[]
+  orders      ShopOrder[]
+  inventory   UserInventory[]
+
+  @@map("shop_items")
+}
+
+model ShopOrder {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  itemId    String   @map("item_id")
+  pricePaid Int      @map("price_paid")
+  createdAt DateTime @default(now()) @map("created_at")
+  item      ShopItem @relation(fields: [itemId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("shop_orders")
+}
+
+model UserInventory {
+  userId     String   @map("user_id")
+  itemId     String   @map("item_id")
+  acquiredAt DateTime @default(now()) @map("acquired_at")
+  item       ShopItem @relation(fields: [itemId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@id([userId, itemId])
+  @@map("user_inventory")
+}
+
+model Auction {
+  id          String   @id @default(uuid())
+  itemId      String   @map("item_id")
+  startingBid Int      @map("starting_bid")
+  currentBid  Int      @map("current_bid")
+  winnerId    String?  @map("winner_id")
+  startsAt    DateTime @map("starts_at")
+  endsAt      DateTime @map("ends_at")
+  settled     Boolean  @default(false)
+  item        ShopItem @relation(fields: [itemId], references: [id])
+  winner      User?    @relation(fields: [winnerId], references: [id])
+
+  @@map("auctions")
+}
+
+model UserStats {
+  userId               String   @id @map("user_id")
+  totalKills           Int      @default(0) @map("total_kills")
+  totalPlaytimeSeconds Int      @default(0) @map("total_playtime_seconds")
+  totalGamesPublished  Int      @default(0) @map("total_games_published")
+  totalReferrals       Int      @default(0) @map("total_referrals")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  user                 User     @relation(fields: [userId], references: [id])
+
+  @@map("user_stats")
+}
+
+enum GameCategory {
+  SANDBOX
+  BUILDING
+  ADVENTURE
+  SURVIVAL
+  ROLEPLAY
+  RPG
+  ACTION
+  RACING
+  HORROR
+  TYCOON
+  PARKOUR
+  PUZZLE
+}
+
+enum GameStatus {
+  DRAFT
+  PENDING_REVIEW
+  LIVE
+  REJECTED
+  SUSPENDED
+}
+
+enum GameDeveloperRole {
+  OWNER
+  COLLABORATOR
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum MembershipTier {
+  BC
+  TBC
+  OBC
+}
+
+enum AwardType {
+  MANUAL
+  AUTOMATIC
+}
+
+enum BadgeIconType {
+  EMOJI
+  IMAGE
+}
+
+enum ReportType {
+  PLAYER
+  GAME
+}
+
+enum ReportReason {
+  INAPPROPRIATE_CONTENT
+  HARASSMENT
+  SPAM
+  CHEATING
+  INAPPROPRIATE_USERNAME
+  OTHER
+}
+
+enum GameReportReason {
+  INAPPROPRIATE_CONTENT
+  BROKEN
+  MISLEADING_DESCRIPTION
+  SCAM
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  APPROVED
+  DENIED
+}
+
+enum ShopItemCategory {
+  HAT
+  SHIRT
+  PANTS
+  SHOES
+  ACCESSORY
+  BUNDLE
+}
+
+enum TransactionType {
+  PURCHASE
+  GAMEPLAY_REWARD
+  BADGE_REWARD
+  DAILY_MEMBERSHIP
+  SHOP_SPEND
+  GAME_SPEND
+  AUCTION_WIN
+}
+
+enum NotificationType {
+  FRIEND_REQUEST
+  BADGE_AWARDED
+  GAME_APPROVED
+  GAME_REJECTED
+  GAME_RESTORED
+  GAME_SUSPENDED
+  REPORT_RESPONSE
+  REPORT_RESOLVED
+  SUPPORT_REPLY
+}
+
+enum SupportCategory {
+  ACCOUNT
+  BAN_APPEAL
+  BUG_REPORT
+  OTHER
+}
+
+enum SupportStatus {
+  OPEN
+  CLOSED
+}

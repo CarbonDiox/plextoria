@@ -154,18 +154,16 @@ model PlayToken {
 }
 
 model GameSession {
-  id              String     @id @default(uuid())
-  userId          String     @map("user_id")
-  gameId          String     @map("game_id")
-  serverId        String     @map("server_id")
-  joinedAt        DateTime   @default(now()) @map("joined_at")
-  lastHeartbeat   DateTime   @default(now()) @map("last_heartbeat")
-  endedAt         DateTime?  @map("ended_at")
-  playtimeSeconds Int        @default(0) @map("playtime_seconds")
-  plexstarsEarned Int        @default(0) @map("plexstars_earned")
-  game            Game       @relation(fields: [gameId], references: [id])
-  server          GameServer @relation(fields: [serverId], references: [id])
-  user            User       @relation(fields: [userId], references: [id])
+  id              String    @id @default(uuid())
+  userId          String    @map("user_id")
+  gameId          String    @map("game_id")
+  joinedAt        DateTime  @default(now()) @map("joined_at")
+  lastHeartbeat   DateTime  @default(now()) @map("last_heartbeat")
+  endedAt         DateTime? @map("ended_at")
+  playtimeSeconds Int       @default(0) @map("playtime_seconds")
+  plexstarsEarned Int       @default(0) @map("plexstars_earned")
+  game            Game      @relation(fields: [gameId], references: [id])
+  user            User      @relation(fields: [userId], references: [id])
 
   @@map("game_sessions")
 }
@@ -186,7 +184,6 @@ model Game {
   publishedAt     DateTime?       @map("published_at")
   developers      GameDeveloper[]
   reviews         GameReview[]
-  servers         GameServer[]
   sessions        GameSession[]
   reports         Report[]
   playTokens      PlayToken[]
@@ -204,20 +201,6 @@ model GameDeveloper {
 
   @@id([gameId, userId])
   @@map("game_developers")
-}
-
-model GameServer {
-  id          String        @id @default(uuid())
-  gameId      String        @map("game_id")
-  serverHost  String        @map("server_host") @db.VarChar(255)
-  port        Int
-  isOnline    Boolean       @default(false) @map("is_online")
-  playerCount Int           @default(0) @map("player_count")
-  lastPing    DateTime?     @map("last_ping")
-  game        Game          @relation(fields: [gameId], references: [id])
-  sessions    GameSession[]
-
-  @@map("game_servers")
 }
 
 model GameReview {
