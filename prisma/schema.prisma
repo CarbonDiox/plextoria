@@ -196,6 +196,7 @@ model Game {
   ratingCount     Int              @default(0) @map("rating_count")
   createdAt       DateTime         @default(now()) @map("created_at")
   publishedAt     DateTime?        @map("published_at")
+  submittedAt     DateTime?        @map("submitted_at")
   developers      GameDeveloper[]
   reviews         GameReview[]
   sessions        GameSession[]
