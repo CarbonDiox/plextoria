@@ -28,8 +28,11 @@ export function PlayersOnline({
   }
 
   if (visible.length === 0) {
+    const guestCount = totalCount - players.length;
     return (
-      <div className="text-[12px] text-[#6a6780]">No registered players online right now.</div>
+      <div className="text-[12px] text-[#6a6780]">
+        No registered players online{guestCount > 0 ? `, ${guestCount} guest${guestCount === 1 ? "" : "s"} playing` : "."}
+      </div>
     );
   }
 
