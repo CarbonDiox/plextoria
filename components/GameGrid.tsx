@@ -38,6 +38,7 @@ type Game = {
   description: string;
   category: string;
   thumbnailUrl: string | null;
+  status?: string;
   _count: { sessions: number };
   developers: {
     user: {
@@ -47,7 +48,88 @@ type Game = {
   }[];
 };
 
-export function GameGrid({ games, totalGames }: { games: Game[]; totalGames: number }) {
+const statusBadge = (status: string) => {
+  switch (status) {
+    case "PENDING_REVIEW": return "bg-[#1a1c0a] text-[#639922] border border-[#3b6d1128]";
+    case "REJECTED": return "bg-[#200e0e] text-[#e24b4a] border border-[#e24b4a28]";
+    case "SUSPENDED": return "bg-[#200e0e] text-[#e24b4a] border border-[#e24b4a28]";
+    default: return "bg-[#1e1c2a] text-[#9490b0] border border-[#2d2b3e]";
+  }
+};
+
+function WorldCard({ game, showStatus }: { game: Game; showStatus?: boolean }) {
+  const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
+  const emoji = categoryEmoji[game.category] ?? "🌍";
+  const playingNow = game._count.sessions;
+  const shortDesc = game.description.length > 50
+    ? game.description.slice(0, 50) + "..."
+    : game.description;
+  const ownerUser = game.developers[0]?.user;
+  const ownerUsername = ownerUser?.username ?? null;
+  const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
+
+  return (
+    <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden hover:border-[#4a4860] transition-colors block">
+      <Link href={`/worlds/${game.id}`} className="block">
+        <div
+          className="h-[76px] flex items-center justify-center text-3xl"
+          style={{ background: theme.bg, color: theme.color }}
+        >
+          {game.thumbnailUrl ? (
+            <img src={game.thumbnailUrl} alt={game.title} className="w-full h-full object-cover" />
+          ) : (
+            emoji
+          )}
+        </div>
+        <div className="p-2 pb-0">
+          <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
+            {game.title}
+          </div>
+        </div>
+      </Link>
+      <div className="px-2 pb-2">
+        {ownerUsername && (
+          <div className="text-[10px] mb-0.5 truncate text-[#6a6780]">
+            by{" "}
+            <Link
+              href={`/users/${ownerUsername}`}
+              className="hover:underline"
+              style={{ color: ownerBadgeColor ?? "#9490b0" }}
+            >
+              {ownerUsername}
+            </Link>
+          </div>
+        )}
+        <div className="text-[10px] text-[#6a6780] mb-1 leading-relaxed">
+          {shortDesc}
+        </div>
+        <div className="flex items-center gap-2 text-[11px] text-[#9490b0]">
+          <span className="bg-[#7c3f0f33] text-[#f97316] text-[10px] px-1.5 py-0.5 rounded">
+            {game.category.charAt(0) + game.category.slice(1).toLowerCase()}
+          </span>
+          {showStatus && game.status && (
+            <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${statusBadge(game.status)}`}>
+              {game.status.replace(/_/g, " ")}
+            </span>
+          )}
+        </div>
+        <div className="text-[11px] text-[#9490b0] mt-1">
+          🟢 {playingNow} playing
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function GameGrid({
+  games,
+  totalGames,
+  ownWorlds = [],
+}: {
+  games: Game[];
+  totalGames: number;
+  ownWorlds?: Game[];
+}) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
@@ -65,6 +147,20 @@ export function GameGrid({ games, totalGames }: { games: Game[]; totalGames: num
 
   return (
     <>
+      {/* Owner's non-LIVE worlds pinned at top */}
+      {ownWorlds.length > 0 && (
+        <div className="mb-6">
+          <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+            Your worlds
+          </div>
+          <div className="grid grid-cols-3 gap-3">
+            {ownWorlds.map((world) => (
+              <WorldCard key={world.id} game={world} showStatus />
+            ))}
+          </div>
+        </div>
+      )}
+
       <input
         type="text"
         placeholder={`Search ${totalGames} worlds...`}
@@ -108,67 +204,9 @@ export function GameGrid({ games, totalGames }: { games: Game[]; totalGames: num
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-3 mb-4">
-          {filtered.map((game) => {
-            const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
-            const emoji = categoryEmoji[game.category] ?? "🌍";
-            const playingNow = game._count.sessions;
-            const shortDesc = game.description.length > 50
-              ? game.description.slice(0, 50) + "..."
-              : game.description;
-            const ownerUser = game.developers[0]?.user;
-            const ownerUsername = ownerUser?.username ?? null;
-            const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
-
-            return (
-              <div
-                key={game.id}
-                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden hover:border-[#4a4860] transition-colors block"
-              >
-                <Link href={`/worlds/${game.id}`} className="block">
-                  <div
-                    className="h-[76px] flex items-center justify-center text-3xl"
-                    style={{ background: theme.bg, color: theme.color }}
-                  >
-                    {game.thumbnailUrl ? (
-                      <img src={game.thumbnailUrl} alt={game.title} className="w-full h-full object-cover" />
-                    ) : (
-                      emoji
-                    )}
-                  </div>
-                  <div className="p-2 pb-0">
-                    <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
-                      {game.title}
-                    </div>
-                  </div>
-                </Link>
-                <div className="px-2 pb-2">
-                  {ownerUsername && (
-                    <div className="text-[10px] mb-0.5 truncate text-[#6a6780]">
-                      by{" "}
-                      <Link
-                        href={`/users/${ownerUsername}`}
-                        className="hover:underline"
-                        style={{ color: ownerBadgeColor ?? "#9490b0" }}
-                      >
-                        {ownerUsername}
-                      </Link>
-                    </div>
-                  )}
-                  <div className="text-[10px] text-[#6a6780] mb-1 leading-relaxed">
-                    {shortDesc}
-                  </div>
-                  <div className="flex items-center gap-2 text-[11px] text-[#9490b0]">
-                    <span className="bg-[#7c3f0f33] text-[#f97316] text-[10px] px-1.5 py-0.5 rounded">
-                      {game.category.charAt(0) + game.category.slice(1).toLowerCase()}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#9490b0] mt-1">
-                    🟢 {playingNow} playing
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {filtered.map((game) => (
+            <WorldCard key={game.id} game={game} />
+          ))}
         </div>
       )}
 
