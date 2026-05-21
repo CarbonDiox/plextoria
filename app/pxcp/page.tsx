@@ -29,7 +29,7 @@ export default async function AdminPage() {
     },
   });
 
-  const allGames = await prisma.game.findMany({
+const allGames = await prisma.game.findMany({
     where: { status: { not: "PENDING_REVIEW" } },
     orderBy: { createdAt: "desc" },
     include: {
@@ -78,7 +78,7 @@ export default async function AdminPage() {
           },
           {
             value: await prisma.game.count({ where: { status: "LIVE" } }),
-            label: "Live games",
+            label: "Live worlds",
           },
           {
             value: pendingGames.length,
@@ -110,14 +110,14 @@ export default async function AdminPage() {
         <RestartAllGames />
       </div>
 
-      {/* Pending games */}
+      {/* Pending worlds */}
       <div className="mb-8">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
-          Pending game review
+          Pending world review
         </div>
         {pendingGames.length === 0 ? (
           <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-6 text-center text-[12px] text-[#6a6780]">
-            No games pending review.
+            No worlds pending review.
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -154,7 +154,7 @@ export default async function AdminPage() {
                 </div>
                 {game.hasPlexstarShop && (
                   <div className="bg-[#2d1a0a] border border-[#f9731630] rounded-lg px-3 py-2 text-[11px] text-[#f97316] mb-4">
-                    ✦ This game has in-game Plexstar purchases
+                    ✦ This world has in-game Plexstar purchases
                   </div>
                 )}
                 <GameReviewActions gameId={game.id} />
@@ -164,10 +164,10 @@ export default async function AdminPage() {
         )}
       </div>
 
-      {/* Manage games */}
+      {/* Manage worlds */}
       <div className="mb-8">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
-          Manage games
+          Manage worlds
         </div>
         <AdminGameList games={allGames} />
       </div>
