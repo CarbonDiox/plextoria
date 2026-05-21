@@ -45,7 +45,7 @@ export function PlayersOnline({
         >
           <div className="w-12 h-12 rounded-lg overflow-hidden bg-[#0a0a0a] border border-[#2d2b3e] group-hover:border-[#f97316] transition-colors">
             <img
-              src={`/api/skins/${player.userId}`}
+              src={`/api/skins/${player.userId}?view=head`}
               alt={player.username}
               className="w-full h-full object-cover"
             />

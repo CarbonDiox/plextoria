@@ -38,7 +38,7 @@ export function NotificationItem({ notification: n }: { notification: Notificati
           <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center flex-shrink-0">
             {n.sender && (
               <img
-                src={`/api/skins/${n.sender.id}`}
+                src={`/api/skins/${n.sender.id}?view=head`}
                 alt={n.sender.username}
                 className="w-full h-full object-cover"
               />

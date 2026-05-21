@@ -125,7 +125,7 @@ export function MessageThread({
                   className="w-7 h-7 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center flex-shrink-0 hover:opacity-80 transition-opacity"
                 >
                   <img
-                    src={`/api/skins/${msg.sender.id}`}
+                    src={`/api/skins/${msg.sender.id}?view=head`}
                     alt={msg.sender.username}
                     className="w-full h-full object-cover"
                   />

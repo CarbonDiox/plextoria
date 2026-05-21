@@ -8,6 +8,8 @@ export async function GET(
   { params }: { params: Promise<{ userId: string }> }
 ) {
   const { userId } = await params;
+  const url = new URL(req.url);
+  const view = url.searchParams.get("view"); // "head" | null (full skin)
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -24,10 +26,8 @@ export async function GET(
     },
   });
 
-  // Use user's skin or fall back to default
   const baseSkinData = user?.skinData ?? defaultSkin;
 
-  // Strip the data URL prefix to get raw base64
   const base64ToBuffer = (dataUrl: string): Buffer => {
     const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
     return Buffer.from(base64, "base64");
@@ -35,7 +35,6 @@ export async function GET(
 
   const baseBuffer = base64ToBuffer(baseSkinData);
 
-  // Collect overlays from equipped items that have one
   const overlays = (user?.inventory ?? [])
     .map((inv) => inv.item.skinOverlay)
     .filter((o): o is string => o !== null && o !== undefined);
@@ -53,6 +52,15 @@ export async function GET(
 
     finalBuffer = await sharp(baseBuffer)
       .composite(compositeInputs)
+      .png()
+      .toBuffer();
+  }
+
+  // Head view: crop the front face region (x=8, y=8, 8x8) and scale up
+  if (view === "head") {
+    finalBuffer = await sharp(finalBuffer)
+      .extract({ left: 8, top: 8, width: 8, height: 8 })
+      .resize(64, 64, { kernel: sharp.kernel.nearest })
       .png()
       .toBuffer();
   }

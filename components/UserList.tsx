@@ -74,7 +74,7 @@ export function UserList({
       className="relative flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center hover:opacity-80 transition-opacity"
     >
       <img
-        src={`/api/skins/${user.id}`}
+        src={`/api/skins/${user.id}?view=head`}
         alt={user.username}
         className="w-full h-full object-cover"
       />

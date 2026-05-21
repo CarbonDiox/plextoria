@@ -119,7 +119,7 @@ export default async function ProfilePage() {
           <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl overflow-hidden flex-shrink-0 w-20 h-[105px] flex items-center justify-center">
             {/* TODO: replace with SkinAvatar component */}
             <img
-              src={`/api/skins/${user.id}`}
+              src={`/api/skins/${user.id}?view=head`}
               alt={user.username}
               className="w-full h-full object-cover"
             />

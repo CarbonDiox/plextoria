@@ -166,7 +166,7 @@ export function ConversationList({
                     className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center hover:opacity-80 transition-opacity"
                   >
                     <img
-                      src={`/api/skins/${c.other.id}`}
+                      src={`/api/skins/${c.other.id}?view=head`}
                       alt={c.other.username}
                       className="w-full h-full object-cover"
                     />
