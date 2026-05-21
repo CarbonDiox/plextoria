@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import SubmitWorldButton from "@/components/SubmitWorldButton";
+import { PlayButton } from "@/app/components/PlayButton";
 
 export default async function CreatorPage() {
   const session = await auth();
@@ -76,6 +77,7 @@ export default async function CreatorPage() {
         <div className="flex flex-col gap-4">
           {worlds.map((world) => {
             const isOwner = world.developers[0]?.userId === session.user.id;
+            const canPlay = world.status !== "SUSPENDED";
             return (
               <div
                 key={world.id}
@@ -92,6 +94,7 @@ export default async function CreatorPage() {
                       {world.status.replace(/_/g, " ")}
                     </span>
                   </div>
+                  {canPlay && <PlayButton gameId={world.id} />}
                 </div>
 
                 {/* Suspended notice */}

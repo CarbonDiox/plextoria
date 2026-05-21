@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export function GameReviewActions({ gameId }: { gameId: string }) {
   const router = useRouter();
@@ -34,6 +35,13 @@ export function GameReviewActions({ gameId }: { gameId: string }) {
       >
         Reject
       </button>
+      <Link
+        href={`/worlds/${gameId}`}
+        target="_blank"
+        className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] font-medium px-4 py-1.5 rounded-lg flex items-center"
+      >
+        ▶ Play
+      </Link>
     </div>
   );
 }

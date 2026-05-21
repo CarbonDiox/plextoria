@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { isAdmin } from "@/lib/isAdmin";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ReportGameButton } from "@/components/ReportGameButton";
@@ -82,9 +83,10 @@ export default async function WorldPage({
 
   const ownerUser = world.developers[0]?.user;
   const isOwner = session?.user?.id === ownerUser?.id;
+  const admin = session?.user?.id ? await isAdmin(session.user.id) : false;
 
-  // Non-LIVE worlds are only visible to the owner
-  if (world.status !== "LIVE" && !isOwner) return notFound();
+  // Non-LIVE worlds are only visible to the owner or admins
+  if (world.status !== "LIVE" && !isOwner && !admin) return notFound();
 
   const onlineSessions = await prisma.gameSession.findMany({
     where: { gameId: id, endedAt: null },
@@ -115,15 +117,15 @@ export default async function WorldPage({
   const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
   const playingNow = world._count.sessions;
 
-  // Play button logic -- status aware
   // LIVE: any logged-in user can play
-  // DRAFT or PENDING_REVIEW: owner only (server is running)
-  // REJECTED: owner only, on-demand start
+  // DRAFT, PENDING_REVIEW, REJECTED: owner or admin only
   // SUSPENDED: no one can play
   const canPlay =
-    world.status === "LIVE"
+    world.status === "SUSPENDED"
+      ? false
+      : world.status === "LIVE"
       ? !!session?.user?.id
-      : (world.status === "DRAFT" || world.status === "PENDING_REVIEW" || world.status === "REJECTED") && isOwner;
+      : isOwner || admin;
 
   const showGuestPlay = world.status === "LIVE";
 
@@ -136,8 +138,8 @@ export default async function WorldPage({
         ← Back to worlds
       </Link>
 
-      {/* Owner-only status banner */}
-      {world.status !== "LIVE" && isOwner && (
+      {/* Status banner for owner or admin on non-LIVE worlds */}
+      {world.status !== "LIVE" && (isOwner || admin) && (
         <div className={`rounded-lg px-3 py-2 text-[11px] mb-4 ${
           world.status === "PENDING_REVIEW"
             ? "bg-[#1a1c0a] border border-[#3b6d1128] text-[#639922]"
@@ -147,10 +149,10 @@ export default async function WorldPage({
             ? "bg-[#200e0e] border border-[#e24b4a28] text-[#e24b4a]"
             : "bg-[#16151f] border border-[#2d2b3e] text-[#9490b0]"
         }`}>
-          {world.status === "DRAFT" && "This world is private. Only you can see and join it."}
-          {world.status === "PENDING_REVIEW" && "This world is under staff review. Only you can see it while you wait."}
-          {world.status === "REJECTED" && "This world was not approved for public listing. Go to your Creator Dashboard to re-submit."}
-          {world.status === "SUSPENDED" && "This world has been suspended by staff. Contact support if you believe this is a mistake."}
+          {world.status === "DRAFT" && "This world is private. Only the owner can see and join it."}
+          {world.status === "PENDING_REVIEW" && (isOwner ? "This world is under staff review. Only you can see it while you wait." : "This world is pending staff review.")}
+          {world.status === "REJECTED" && (isOwner ? "This world was not approved for public listing. Go to your Creator Dashboard to re-submit." : "This world was rejected.")}
+          {world.status === "SUSPENDED" && (isOwner ? "This world has been suspended by staff. Contact support if you believe this is a mistake." : "This world is suspended.")}
         </div>
       )}
 

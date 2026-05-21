@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isAdmin } from "@/lib/isAdmin";
 import crypto from "crypto";
 
 const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
@@ -33,9 +34,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "World not available" }, { status: 403 });
   }
 
-  // Non-LIVE worlds are owner-only
+  // Non-LIVE worlds are owner or admin only
   if (game.status !== "LIVE" && game.ownerId !== session.user.id) {
-    return NextResponse.json({ error: "World not available" }, { status: 403 });
+    const admin = await isAdmin(session.user.id);
+    if (!admin) {
+      return NextResponse.json({ error: "World not available" }, { status: 403 });
+    }
   }
 
   const user = await prisma.user.findUnique({
