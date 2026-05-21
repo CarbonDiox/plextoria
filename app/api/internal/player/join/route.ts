@@ -24,6 +24,13 @@ export async function POST(req: Request) {
       id: true,
       username: true,
       plexstarBalance: true,
+      badges: {
+        select: {
+          badge: {
+            select: { slug: true },
+          },
+        },
+      },
     },
   });
 
@@ -51,5 +58,13 @@ export async function POST(req: Request) {
     select: { id: true },
   });
 
-  return NextResponse.json({ ...user, sessionId: session.id });
+  const badgeSlugs = user.badges.map((b) => b.badge.slug);
+
+  return NextResponse.json({
+    id: user.id,
+    username: user.username,
+    plexstarBalance: user.plexstarBalance,
+    sessionId: session.id,
+    badges: badgeSlugs,
+  });
 }
