@@ -16,7 +16,7 @@ export async function POST(req: Request) {
 
   const session = await prisma.gameSession.findUnique({
     where: { id: sessionId },
-    select: { id: true, gameId: true, joinedAt: true, endedAt: true },
+    select: { id: true, userId: true, gameId: true, joinedAt: true, endedAt: true },
   });
 
   if (!session) {
@@ -42,6 +42,17 @@ export async function POST(req: Request) {
     where: { id: session.gameId },
     data: {
       totalPlays: { increment: 1 },
+    },
+  });
+
+  await prisma.userStats.upsert({
+    where: { userId: session.userId },
+    create: {
+      userId: session.userId,
+      totalPlaytimeSeconds: playtimeSeconds,
+    },
+    update: {
+      totalPlaytimeSeconds: { increment: playtimeSeconds },
     },
   });
 
