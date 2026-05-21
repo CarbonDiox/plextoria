@@ -2,15 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AvatarHead } from "./AvatarHead";
-import { defaultAvatar } from "./Avatar";
 
 type Notification = {
   id: string;
   type: string;
   isRead: boolean;
   createdAt: Date;
-  sender: { id: string; username: string; avatarData: unknown } | null;
+  sender: { id: string; username: string; skinData: unknown } | null;
   requestStatus: string | null;
   payload: unknown;
 };
@@ -37,11 +35,14 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     return (
       <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#f9731655]"}`}>
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center flex-shrink-0">
-            <AvatarHead
-              data={{ ...defaultAvatar, ...(n.sender?.avatarData as object ?? {}) }}
-              size={34}
-            />
+          <div className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center flex-shrink-0">
+            {n.sender && (
+              <img
+                src={`/api/skins/${n.sender.id}`}
+                alt={n.sender.username}
+                className="w-full h-full object-cover"
+              />
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">
@@ -71,11 +72,11 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     return (
       <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#22c55e55]"}`}>
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#22c55e22] border border-[#22c55e44] flex items-center justify-center text-[18px] flex-shrink-0">🎮</div>
+          <div className="w-9 h-9 rounded-lg bg-[#22c55e22] border border-[#22c55e44] flex items-center justify-center text-[18px] flex-shrink-0">🌍</div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">
-              Your game{" "}
-              <Link href={`/games/${payload.gameId}`} className="font-medium text-[#22c55e] hover:underline">
+              Your world{" "}
+              <Link href={`/worlds/${payload.gameId}`} className="font-medium text-[#22c55e] hover:underline">
                 {payload.gameTitle}
               </Link>{" "}
               has been approved and is now live.
@@ -93,10 +94,10 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     return (
       <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#e24b4a55]"}`}>
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#e24b4a22] border border-[#e24b4a44] flex items-center justify-center text-[18px] flex-shrink-0">🎮</div>
+          <div className="w-9 h-9 rounded-lg bg-[#e24b4a22] border border-[#e24b4a44] flex items-center justify-center text-[18px] flex-shrink-0">🌍</div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">
-              Your game <span className="font-medium text-[#e24b4a]">{payload.gameTitle}</span> was not approved.
+              Your world <span className="font-medium text-[#e24b4a]">{payload.gameTitle}</span> was not approved.
             </div>
             {payload.reason && (
               <div className="text-[10px] text-[#9490b0] mb-1 italic">Reason: {payload.reason}</div>
@@ -114,10 +115,10 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     return (
       <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#f9731655]"}`}>
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#f9731622] border border-[#f9731644] flex items-center justify-center text-[18px] flex-shrink-0">🎮</div>
+          <div className="w-9 h-9 rounded-lg bg-[#f9731622] border border-[#f9731644] flex items-center justify-center text-[18px] flex-shrink-0">🌍</div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">
-              Your game <span className="font-medium text-[#f97316]">{payload.gameTitle}</span> has been suspended.
+              Your world <span className="font-medium text-[#f97316]">{payload.gameTitle}</span> has been suspended.
             </div>
             {payload.reason && (
               <div className="text-[10px] text-[#9490b0] mb-1 italic">Reason: {payload.reason}</div>
@@ -135,11 +136,11 @@ export function NotificationItem({ notification: n }: { notification: Notificati
     return (
       <div className={`bg-[#16151f] border rounded-xl p-4 ${n.isRead ? "border-[#2d2b3e]" : "border-[#22c55e55]"}`}>
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[#22c55e22] border border-[#22c55e44] flex items-center justify-center text-[18px] flex-shrink-0">🎮</div>
+          <div className="w-9 h-9 rounded-lg bg-[#22c55e22] border border-[#22c55e44] flex items-center justify-center text-[18px] flex-shrink-0">🌍</div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">
-              Your game{" "}
-              <Link href={`/games/${payload.gameId}`} className="font-medium text-[#22c55e] hover:underline">
+              Your world{" "}
+              <Link href={`/worlds/${payload.gameId}`} className="font-medium text-[#22c55e] hover:underline">
                 {payload.gameTitle}
               </Link>{" "}
               has been restored and is live again.
@@ -166,7 +167,7 @@ export function NotificationItem({ notification: n }: { notification: Notificati
                 : "bg-[#e24b4a22] border-[#e24b4a44]"
             }`}
           >
-            {isGame ? "🎮" : "🚩"}
+            {isGame ? "🌍" : "🚩"}
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-[12px] text-[#e8e6f0] mb-1">

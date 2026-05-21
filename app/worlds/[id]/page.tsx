@@ -95,8 +95,8 @@ export default async function WorldPage({
     include: {
       user: {
         select: {
+          id: true,
           username: true,
-          avatarData: true,
           badges: { include: { badge: true } },
         },
       },
@@ -106,8 +106,8 @@ export default async function WorldPage({
   const onlinePlayers = onlineSessions
     .filter((s) => s.user !== null)
     .map((s) => ({
+      userId: s.user!.id,
       username: s.user!.username,
-      avatarData: s.user!.avatarData,
       badgeColor: getHighestBadgeColor(s.user!.badges),
     }));
 

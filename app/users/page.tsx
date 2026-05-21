@@ -77,7 +77,7 @@ export default async function UsersPage() {
       lastSeenAt: u.lastSeenAt,
       isStaff: true,
       badgeColor: getHighestBadgeColor(u.badges),
-      avatarData: u.avatarData as object | null,
+      skinData: u.skinData,
     })),
     ...community.map(u => ({
       id: u.id,
@@ -86,7 +86,7 @@ export default async function UsersPage() {
       lastSeenAt: u.lastSeenAt,
       isStaff: false,
       badgeColor: getHighestBadgeColor(u.badges),
-      avatarData: u.avatarData as object | null,
+      skinData: u.skinData,
     })),
   ];
 

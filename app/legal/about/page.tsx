@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { AvatarHead } from "@/components/AvatarHead";
-import { defaultAvatar } from "@/components/Avatar";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -20,7 +18,7 @@ export default async function AboutPage() {
     select: {
       id: true,
       username: true,
-      avatarData: true,
+      skinData: true,
       badges: {
         include: {
           badge: true,
@@ -54,11 +52,9 @@ export default async function AboutPage() {
                   href={`/users/${admin.username}`}
                   className="flex items-center gap-3 bg-[#16151f] border border-[#2d2b3e] rounded-xl px-4 py-3 hover:border-[#f9731655] transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center flex-shrink-0">
-                    <AvatarHead
-                      data={{ ...defaultAvatar, ...(admin.avatarData as object ?? {}) }}
-                      size={30}
-                    />
+                  <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center flex-shrink-0">
+                    {/* TODO: replace with SkinHead component */}
+                    <span className="text-[16px]">👤</span>
                   </div>
                   <span className="text-[13px] font-medium text-[#e8e6f0]">{admin.username}</span>
                 </Link>

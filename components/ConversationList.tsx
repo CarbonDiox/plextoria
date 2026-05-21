@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AvatarHead } from "@/components/AvatarHead";
-import { defaultAvatar } from "@/components/Avatar";
 
 type Conversation = {
   id: string;
@@ -12,7 +10,7 @@ type Conversation = {
   other: {
     id: string;
     username: string;
-    avatarData: unknown;
+    skinData: unknown;
     lastSeenAt: string | null;
     badges: { badge: { sortOrder: number; color: string } }[];
   };
@@ -165,11 +163,12 @@ export function ConversationList({
                   <Link
                     href={`/users/${c.other.username}`}
                     onClick={e => e.stopPropagation()}
-                    className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center hover:opacity-80 transition-opacity"
+                    className="w-9 h-9 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center hover:opacity-80 transition-opacity"
                   >
-                    <AvatarHead
-                      data={{ ...defaultAvatar, ...(c.other.avatarData as object ?? {}) }}
-                      size={34}
+                    <img
+                      src={`/api/skins/${c.other.id}`}
+                      alt={c.other.username}
+                      className="w-full h-full object-cover"
                     />
                   </Link>
                   <span

@@ -2,20 +2,18 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { AvatarHead } from "@/components/AvatarHead";
-import { defaultAvatar } from "@/components/Avatar";
 
 type Message = {
   id: string;
   body: string;
   createdAt: string;
-  sender: { id: string; username: string; avatarData: unknown };
+  sender: { id: string; username: string; skinData: unknown };
 };
 
 type OtherUser = {
   id: string;
   username: string;
-  avatarData: unknown;
+  skinData: unknown;
 };
 
 export function MessageThread({
@@ -124,11 +122,12 @@ export function MessageThread({
               {!isMe && (
                 <Link
                   href={`/users/${msg.sender.username}`}
-                  className="w-7 h-7 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center flex-shrink-0 hover:opacity-80 transition-opacity"
+                  className="w-7 h-7 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center flex-shrink-0 hover:opacity-80 transition-opacity"
                 >
-                  <AvatarHead
-                    data={{ ...defaultAvatar, ...(msg.sender.avatarData as object ?? {}) }}
-                    size={26}
+                  <img
+                    src={`/api/skins/${msg.sender.id}`}
+                    alt={msg.sender.username}
+                    className="w-full h-full object-cover"
                   />
                 </Link>
               )}

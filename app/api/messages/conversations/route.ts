@@ -18,10 +18,10 @@ export async function GET() {
     orderBy: { updatedAt: "desc" },
     include: {
       participantA: {
-        select: { id: true, username: true, avatarData: true, lastSeenAt: true, badges: { include: { badge: true } } },
+        select: { id: true, username: true, skinData: true, lastSeenAt: true, badges: { include: { badge: true } } },
       },
       participantB: {
-        select: { id: true, username: true, avatarData: true, lastSeenAt: true, badges: { include: { badge: true } } },
+        select: { id: true, username: true, skinData: true, lastSeenAt: true, badges: { include: { badge: true } } },
       },
       messages: {
         orderBy: { createdAt: "desc" },

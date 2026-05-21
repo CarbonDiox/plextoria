@@ -28,7 +28,7 @@ export async function GET(
     where: { conversationId },
     orderBy: { createdAt: "asc" },
     include: {
-      sender: { select: { id: true, username: true, avatarData: true } },
+      sender: { select: { id: true, username: true, skinData: true } },
     },
   });
 
@@ -83,7 +83,7 @@ export async function POST(
       body: body.trim(),
     },
     include: {
-      sender: { select: { id: true, username: true, avatarData: true } },
+      sender: { select: { id: true, username: true, skinData: true } },
     },
   });
 

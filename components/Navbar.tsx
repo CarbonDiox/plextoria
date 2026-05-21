@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { AvatarHead } from "@/components/AvatarHead";
-import { defaultAvatar } from "@/components/Avatar";
 
 export async function Navbar() {
   const session = await auth();
@@ -27,13 +25,6 @@ export async function Navbar() {
         },
       })
     : 0;
-
-  const avatarData = session?.user?.id
-    ? (await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: { avatarData: true },
-      }))?.avatarData
-    : null;
 
   return (
     <nav className="bg-[#16151f] border-b border-[#2d2b3e] h-[50px] flex items-center px-4 gap-1">
@@ -100,11 +91,12 @@ export async function Navbar() {
           </Link>
           <Link
             href="/profile"
-            className="w-7 h-7 rounded-full overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center ml-1 flex-shrink-0"
+            className="w-7 h-7 rounded-full overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center ml-1 flex-shrink-0"
           >
-            <AvatarHead
-              data={{ ...defaultAvatar, ...(avatarData as object ?? {}) }}
-              size={26}
+            <img
+              src={`/api/skins/${session.user.id}`}
+              alt="Your avatar"
+              className="w-full h-full object-cover"
             />
           </Link>
         </>

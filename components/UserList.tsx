@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AvatarHead } from "./AvatarHead";
-import { defaultAvatar } from "./Avatar";
 import { AddFriendButton } from "./AddFriendButton";
 import { MessageButton } from "./MessageButton";
 
@@ -14,7 +12,7 @@ type User = {
   lastSeenAt: Date | null;
   isStaff: boolean;
   badgeColor: string | null;
-  avatarData: object | null;
+  skinData: string | null;
 };
 
 function isOnline(lastSeenAt: Date | null): boolean {
@@ -73,11 +71,12 @@ export function UserList({
   const renderAvatar = (user: User, onlineColor: string) => (
     <Link
       href={`/users/${user.username}`}
-      className="relative flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-end justify-center hover:opacity-80 transition-opacity"
+      className="relative flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center hover:opacity-80 transition-opacity"
     >
-      <AvatarHead
-        data={{ ...defaultAvatar, ...(user.avatarData ?? {}) }}
-        size={36}
+      <img
+        src={`/api/skins/${user.id}`}
+        alt={user.username}
+        className="w-full h-full object-cover"
       />
       <span
         className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"

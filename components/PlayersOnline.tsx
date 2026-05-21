@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { AvatarHead } from "./AvatarHead";
 
 type Player = {
+  userId: string;
   username: string;
-  avatarData: any;
   badgeColor: string | null;
 };
 
@@ -44,8 +43,12 @@ export function PlayersOnline({
           href={`/users/${player.username}`}
           className="flex flex-col items-center gap-1 group"
         >
-          <div className="rounded-lg overflow-hidden bg-[#0a0a0a] border border-[#2d2b3e] group-hover:border-[#f97316] transition-colors">
-            <AvatarHead data={player.avatarData} size={48} />
+          <div className="w-12 h-12 rounded-lg overflow-hidden bg-[#0a0a0a] border border-[#2d2b3e] group-hover:border-[#f97316] transition-colors">
+            <img
+              src={`/api/skins/${player.userId}`}
+              alt={player.username}
+              className="w-full h-full object-cover"
+            />
           </div>
           <span
             className="text-[10px] max-w-[48px] truncate"

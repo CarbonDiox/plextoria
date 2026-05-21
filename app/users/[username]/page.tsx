@@ -2,8 +2,6 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { notFound } from "next/navigation";
 import { AddFriendButton } from "@/components/AddFriendButton";
-import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
-import { AvatarHead } from "@/components/AvatarHead";
 import { FollowButton } from "@/components/FollowButton";
 import { BadgeGrid } from "@/components/BadgeGrid";
 import { ReportPlayerButton } from "@/components/ReportPlayerButton";
@@ -59,7 +57,7 @@ export default async function UserProfilePage({
               id: true,
               username: true,
               lastSeenAt: true,
-              avatarData: true,
+              skinData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -73,7 +71,7 @@ export default async function UserProfilePage({
               id: true,
               username: true,
               lastSeenAt: true,
-              avatarData: true,
+              skinData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -144,11 +142,12 @@ export default async function UserProfilePage({
       {/* Profile card */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="flex gap-3 items-start">
-          <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl p-2 flex-shrink-0">
-            <AvatarSvg
-              data={{ ...defaultAvatar, ...(user.avatarData as object ?? {}) }}
-              width={80}
-              height={105}
+          <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl overflow-hidden flex-shrink-0 w-20 h-[105px] flex items-center justify-center">
+            {/* TODO: replace with SkinAvatar component */}
+            <img
+              src={`/api/skins/${user.id}`}
+              alt={user.username}
+              className="w-full h-full object-cover"
             />
           </div>
           <div className="flex-1 min-w-0">
@@ -202,7 +201,7 @@ export default async function UserProfilePage({
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2 mb-3">
         {[
-          { value: user._count.ownedGames.toString(), label: "Games" },
+          { value: user._count.ownedGames.toString(), label: "Worlds" },
           { value: user._count.followers.toString(), label: "Followers" },
           { value: user._count.following.toString(), label: "Following" },
           { value: user._count.badges.toString(), label: "Badges" },
@@ -244,11 +243,9 @@ export default async function UserProfilePage({
                   href={`/users/${friend.username}`}
                   className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
                 >
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-end justify-center">
-                    <AvatarHead
-                      data={{ ...defaultAvatar, ...(friend.avatarData as object ?? {}) }}
-                      size={44}
-                    />
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-center justify-center">
+                    {/* TODO: replace with SkinHead component */}
+                    <span className="text-[20px]">👤</span>
                     <span
                       className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
                       style={{ background: friendStatus.color }}
@@ -267,16 +264,16 @@ export default async function UserProfilePage({
         )}
       </div>
 
-      {/* Games */}
+      {/* Worlds */}
       {user.ownedGames.length > 0 && (
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
           <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
-            Created games
+            Created worlds
           </div>
           {user.ownedGames.map(({ game }) => (
             <Link
               key={game.id}
-              href={`/games/${game.id}`}
+              href={`/worlds/${game.id}`}
               className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0 hover:opacity-80 transition-opacity"
             >
               <div className="flex-1">

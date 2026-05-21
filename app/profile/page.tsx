@@ -1,8 +1,6 @@
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
-import { AvatarSvg, defaultAvatar } from "@/components/Avatar";
-import { AvatarHead } from "@/components/AvatarHead";
 import { BadgeGrid } from "@/components/BadgeGrid";
 import Link from "next/link";
 
@@ -53,7 +51,7 @@ export default async function ProfilePage() {
               id: true,
               username: true,
               lastSeenAt: true,
-              avatarData: true,
+              skinData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -67,7 +65,7 @@ export default async function ProfilePage() {
               id: true,
               username: true,
               lastSeenAt: true,
-              avatarData: true,
+              skinData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -81,7 +79,7 @@ export default async function ProfilePage() {
               id: true,
               username: true,
               lastSeenAt: true,
-              avatarData: true,
+              skinData: true,
               badges: { include: { badge: true } },
             },
           },
@@ -118,11 +116,12 @@ export default async function ProfilePage() {
       {/* Profile card */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="flex gap-3 items-start">
-          <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl p-2 flex-shrink-0">
-            <AvatarSvg
-              data={{ ...defaultAvatar, ...(user.avatarData as object ?? {}) }}
-              width={80}
-              height={105}
+          <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl overflow-hidden flex-shrink-0 w-20 h-[105px] flex items-center justify-center">
+            {/* TODO: replace with SkinAvatar component */}
+            <img
+              src={`/api/skins/${user.id}`}
+              alt={user.username}
+              className="w-full h-full object-cover"
             />
           </div>
           <div className="flex-1 min-w-0">
@@ -149,7 +148,7 @@ export default async function ProfilePage() {
               <Link href="/profile/edit" className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg">
                 Edit profile
               </Link>
-              <Link href="/profile/avatar" className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
+              <Link href="/avatar" className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
                 Edit avatar
               </Link>
               <Link href="/creator" className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg">
@@ -166,7 +165,7 @@ export default async function ProfilePage() {
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2 mb-3">
         {[
-          { value: user._count.ownedGames.toString(), label: "Games" },
+          { value: user._count.ownedGames.toString(), label: "Worlds" },
           { value: friendCount.toString(), label: "Friends" },
           { value: followerCount.toString(), label: "Followers" },
           { value: user.plexstarBalance.toString(), label: "Plexstars" },
@@ -208,11 +207,9 @@ export default async function ProfilePage() {
                   href={`/users/${friend.username}`}
                   className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
                 >
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-end justify-center">
-                    <AvatarHead
-                      data={{ ...defaultAvatar, ...(friend.avatarData as object ?? {}) }}
-                      size={44}
-                    />
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-center justify-center">
+                    {/* TODO: replace with SkinHead component */}
+                    <span className="text-[20px]">👤</span>
                     <span
                       className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
                       style={{ background: friendStatus.color }}
@@ -246,11 +243,9 @@ export default async function ProfilePage() {
                   href={`/users/${follower.username}`}
                   className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
                 >
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-end justify-center">
-                    <AvatarHead
-                      data={{ ...defaultAvatar, ...(follower.avatarData as object ?? {}) }}
-                      size={44}
-                    />
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-center justify-center">
+                    {/* TODO: replace with SkinHead component */}
+                    <span className="text-[20px]">👤</span>
                     <span
                       className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
                       style={{ background: followerStatus.color }}
@@ -266,23 +261,27 @@ export default async function ProfilePage() {
         )}
       </div>
 
-      {/* Games */}
+      {/* Worlds */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
-          Created games
+          Created worlds
         </div>
         {user.ownedGames.length === 0 ? (
           <div className="text-[12px] text-[#6a6780]">
-            No games yet.{" "}
-            <Link href="/publish" className="text-[#f97316]">Publish your first game</Link>
+            No worlds yet.{" "}
+            <Link href="/publish" className="text-[#f97316]">Create your first world</Link>
           </div>
         ) : (
           user.ownedGames.map(({ game }) => (
-            <div key={game.id} className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0">
+            <Link
+              key={game.id}
+              href={`/worlds/${game.id}`}
+              className="flex items-center gap-3 py-2 border-b border-[#2d2b3e] last:border-b-0 last:pb-0 first:pt-0 hover:opacity-80 transition-opacity"
+            >
               <div className="flex-1">
                 <div className="text-[12px] font-medium text-[#e8e6f0]">{game.title}</div>
                 <div className="text-[10px] text-[#9490b0]">
-                  {game.status === "LIVE" ? `${game.totalPlays} plays` : game.status.replace("_", " ")}
+                  {game.status === "LIVE" ? `${game.totalPlays} plays` : game.status.replace(/_/g, " ")}
                 </div>
               </div>
               <span className={`text-[9px] px-2 py-0.5 rounded border ${
@@ -294,7 +293,7 @@ export default async function ProfilePage() {
               }`}>
                 {game.status === "PENDING_REVIEW" ? "Pending" : game.status.charAt(0) + game.status.slice(1).toLowerCase()}
               </span>
-            </div>
+            </Link>
           ))
         )}
       </div>

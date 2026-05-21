@@ -11,10 +11,10 @@ export async function GET() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { avatarData: true },
+    select: { skinData: true },
   });
 
-  return NextResponse.json({ avatarData: user?.avatarData ?? null });
+  return NextResponse.json({ skinData: user?.skinData ?? null });
 }
 
 export async function POST(req: Request) {
@@ -24,11 +24,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   }
 
-  const { avatarData } = await req.json();
+  const { skinData } = await req.json();
 
   await prisma.user.update({
     where: { id: session.user.id },
-    data: { avatarData },
+    data: { skinData },
   });
 
   return NextResponse.json({ ok: true });

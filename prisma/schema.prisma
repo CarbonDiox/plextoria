@@ -13,7 +13,7 @@ model User {
   email            String                @unique @db.VarChar(255)
   passwordHash     String?               @map("password_hash")
   discordId        String?               @unique @map("discord_id") @db.VarChar(64)
-  avatarData       Json?                 @map("avatar_data")
+  skinData         String?               @map("skin_data")
   bio              String?
   location         String?               @db.VarChar(100)
   referredById     String?               @map("referred_by")
@@ -353,8 +353,7 @@ model ShopItem {
   name        String           @db.VarChar(100)
   description String
   category    ShopItemCategory
-  icon        String           @db.VarChar(50)
-  color       String           @db.VarChar(7)
+  skinOverlay String?          @map("skin_overlay")
   price       Int?
   isLimited   Boolean          @default(false) @map("is_limited")
   isBundle    Boolean          @default(false) @map("is_bundle")

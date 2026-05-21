@@ -34,7 +34,7 @@ export default async function MessagesPage({
         select: {
           id: true,
           username: true,
-          avatarData: true,
+          skinData: true,
           lastSeenAt: true,
           badges: { include: { badge: true } },
         },
@@ -43,7 +43,7 @@ export default async function MessagesPage({
         select: {
           id: true,
           username: true,
-          avatarData: true,
+          skinData: true,
           lastSeenAt: true,
           badges: { include: { badge: true } },
         },
@@ -80,12 +80,12 @@ export default async function MessagesPage({
 
   let activeConversation: {
     id: string;
-    other: { id: string; username: string; avatarData: unknown };
+    other: { id: string; username: string; skinData: unknown };
     initialMessages: {
       id: string;
       body: string;
       createdAt: string;
-      sender: { id: string; username: string; avatarData: unknown };
+      sender: { id: string; username: string; skinData: unknown };
     }[];
   } | null = null;
 
@@ -94,15 +94,15 @@ export default async function MessagesPage({
       where: { id: activeConversationId },
       include: {
         participantA: {
-          select: { id: true, username: true, avatarData: true },
+          select: { id: true, username: true, skinData: true },
         },
         participantB: {
-          select: { id: true, username: true, avatarData: true },
+          select: { id: true, username: true, skinData: true },
         },
         messages: {
           orderBy: { createdAt: "asc" },
           include: {
-            sender: { select: { id: true, username: true, avatarData: true } },
+            sender: { select: { id: true, username: true, skinData: true } },
           },
         },
       },
