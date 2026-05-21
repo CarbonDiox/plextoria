@@ -153,9 +153,22 @@ model PlayToken {
   @@map("play_tokens")
 }
 
+model GuestPlayToken {
+  id            String    @id @default(uuid())
+  token         String    @unique @db.VarChar(132)
+  guestUsername String    @map("guest_username") @db.VarChar(32)
+  gameId        String    @map("game_id")
+  expiresAt     DateTime  @map("expires_at")
+  usedAt        DateTime? @map("used_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  game          Game      @relation(fields: [gameId], references: [id])
+
+  @@map("guest_play_tokens")
+}
+
 model GameSession {
   id              String    @id @default(uuid())
-  userId          String    @map("user_id")
+  userId          String?   @map("user_id")
   gameId          String    @map("game_id")
   joinedAt        DateTime  @default(now()) @map("joined_at")
   lastHeartbeat   DateTime  @default(now()) @map("last_heartbeat")
@@ -163,30 +176,31 @@ model GameSession {
   playtimeSeconds Int       @default(0) @map("playtime_seconds")
   plexstarsEarned Int       @default(0) @map("plexstars_earned")
   game            Game      @relation(fields: [gameId], references: [id])
-  user            User      @relation(fields: [userId], references: [id])
+  user            User?     @relation(fields: [userId], references: [id])
 
   @@map("game_sessions")
 }
 
 model Game {
-  id              String          @id @default(uuid())
-  ownerId         String          @map("owner_id")
-  title           String          @db.VarChar(100)
+  id              String           @id @default(uuid())
+  ownerId         String           @map("owner_id")
+  title           String           @db.VarChar(100)
   description     String
   category        GameCategory
-  thumbnailUrl    String?         @map("thumbnail_url")
-  status          GameStatus      @default(DRAFT)
-  hasPlexstarShop Boolean         @default(false) @map("has_plexstar_shop")
-  totalPlays      Int             @default(0) @map("total_plays")
-  ratingAvg       Decimal         @default(0) @map("rating_avg") @db.Decimal(3, 2)
-  ratingCount     Int             @default(0) @map("rating_count")
-  createdAt       DateTime        @default(now()) @map("created_at")
-  publishedAt     DateTime?       @map("published_at")
+  thumbnailUrl    String?          @map("thumbnail_url")
+  status          GameStatus       @default(DRAFT)
+  hasPlexstarShop Boolean          @default(false) @map("has_plexstar_shop")
+  totalPlays      Int              @default(0) @map("total_plays")
+  ratingAvg       Decimal          @default(0) @map("rating_avg") @db.Decimal(3, 2)
+  ratingCount     Int              @default(0) @map("rating_count")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  publishedAt     DateTime?        @map("published_at")
   developers      GameDeveloper[]
   reviews         GameReview[]
   sessions        GameSession[]
   reports         Report[]
   playTokens      PlayToken[]
+  guestPlayTokens GuestPlayToken[]
 
   @@map("games")
 }
