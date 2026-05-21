@@ -14,6 +14,7 @@ export async function GET(
     select: {
       skinData: true,
       inventory: {
+        where: { isEquipped: true },
         include: {
           item: {
             select: { skinOverlay: true },
@@ -34,7 +35,7 @@ export async function GET(
 
   const baseBuffer = base64ToBuffer(baseSkinData);
 
-  // Collect overlays from inventory items that have one
+  // Collect overlays from equipped items that have one
   const overlays = (user?.inventory ?? [])
     .map((inv) => inv.item.skinOverlay)
     .filter((o): o is string => o !== null && o !== undefined);

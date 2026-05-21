@@ -381,6 +381,7 @@ model ShopOrder {
 model UserInventory {
   userId     String   @map("user_id")
   itemId     String   @map("item_id")
+  isEquipped Boolean  @default(false) @map("is_equipped")
   acquiredAt DateTime @default(now()) @map("acquired_at")
   item       ShopItem @relation(fields: [itemId], references: [id])
   user       User     @relation(fields: [userId], references: [id])
@@ -500,7 +501,9 @@ enum ShopItemCategory {
   SHIRT
   PANTS
   SHOES
-  ACCESSORY
+  FACE
+  CAPE
+  GEAR
   BUNDLE
 }
 
