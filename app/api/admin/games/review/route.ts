@@ -51,6 +51,18 @@ export async function POST(req: Request) {
     },
   });
 
+  // Stop the server on reject -- world is no longer active until owner re-submits
+  if (action === "reject") {
+    try {
+      await fetch(`${ORCHESTRATOR_URL}/stop?gameId=${gameId}`, {
+        method: "POST",
+        headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+      });
+    } catch (err) {
+      console.error("Orchestrator stop failed:", err);
+    }
+  }
+
   // Stop the server on suspend
   if (action === "suspend") {
     try {

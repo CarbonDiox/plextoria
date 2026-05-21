@@ -67,7 +67,7 @@ export function GameGrid({ games, totalGames }: { games: Game[]; totalGames: num
     <>
       <input
         type="text"
-        placeholder={`Search ${totalGames} games...`}
+        placeholder={`Search ${totalGames} worlds...`}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="w-full bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none mb-3 focus:border-[#f9731688]"
@@ -91,7 +91,7 @@ export function GameGrid({ games, totalGames }: { games: Game[]; totalGames: num
 
       <div className="flex items-center justify-between mb-3">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest">
-          {filtered.length} games
+          {filtered.length} worlds
         </div>
         <select className="bg-[#16151f] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-2 py-1 rounded-md outline-none cursor-pointer">
           <option>Most popular</option>
@@ -102,15 +102,15 @@ export function GameGrid({ games, totalGames }: { games: Game[]; totalGames: num
 
       {filtered.length === 0 ? (
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-12 text-center">
-          <div className="text-[32px] mb-3">🎮</div>
-          <div className="text-[14px] font-medium text-[#e8e6f0] mb-2">No games found</div>
+          <div className="text-[32px] mb-3">🌍</div>
+          <div className="text-[14px] font-medium text-[#e8e6f0] mb-2">No worlds found</div>
           <div className="text-[12px] text-[#9490b0]">Try a different search or category.</div>
         </div>
       ) : (
         <div className="grid grid-cols-3 gap-3 mb-4">
           {filtered.map((game) => {
             const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
-            const emoji = categoryEmoji[game.category] ?? "🎮";
+            const emoji = categoryEmoji[game.category] ?? "🌍";
             const playingNow = game._count.sessions;
             const shortDesc = game.description.length > 50
               ? game.description.slice(0, 50) + "..."
@@ -124,7 +124,7 @@ export function GameGrid({ games, totalGames }: { games: Game[]; totalGames: num
                 key={game.id}
                 className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden hover:border-[#4a4860] transition-colors block"
               >
-                <Link href={`/games/${game.id}`} className="block">
+                <Link href={`/worlds/${game.id}`} className="block">
                   <div
                     className="h-[76px] flex items-center justify-center text-3xl"
                     style={{ background: theme.bg, color: theme.color }}

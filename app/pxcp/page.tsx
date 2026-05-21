@@ -20,7 +20,7 @@ export default async function AdminPage() {
 
   const pendingGames = await prisma.game.findMany({
     where: { status: "PENDING_REVIEW" },
-    orderBy: { createdAt: "asc" },
+    orderBy: { submittedAt: "asc" },
     include: {
       developers: {
         where: { role: "OWNER" },
@@ -29,7 +29,7 @@ export default async function AdminPage() {
     },
   });
 
-const allGames = await prisma.game.findMany({
+  const allGames = await prisma.game.findMany({
     where: { status: { not: "PENDING_REVIEW" } },
     orderBy: { createdAt: "desc" },
     include: {
@@ -138,7 +138,7 @@ const allGames = await prisma.game.findMany({
                     </div>
                     <div className="text-[11px] text-[#9490b0]">
                       Submitted{" "}
-                      {new Date(game.createdAt).toLocaleDateString("en-US", {
+                      {new Date(game.submittedAt ?? game.createdAt).toLocaleDateString("en-US", {
                         month: "long",
                         day: "numeric",
                         year: "numeric",

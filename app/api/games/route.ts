@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       description,
       category: category as GameCategory,
       hasPlexstarShop: hasPlexstarShop ?? false,
-      status: "PENDING_REVIEW",
+      status: "DRAFT",
       ownerId: session.user.id,
       developers: {
         create: {
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("Orchestrator error:", err);
-    // Don't fail the game creation if orchestrator is unreachable
+    // Don't fail the world creation if orchestrator is unreachable
   }
 
   return NextResponse.json({ ok: true, gameId: game.id });

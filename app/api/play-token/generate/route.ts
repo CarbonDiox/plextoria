@@ -3,6 +3,9 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
+const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
+
 export async function POST(req: Request) {
   const session = await auth();
 
@@ -18,11 +21,21 @@ export async function POST(req: Request) {
 
   const game = await prisma.game.findUnique({
     where: { id: gameId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, ownerId: true },
   });
 
-  if (!game || game.status !== "LIVE") {
-    return NextResponse.json({ error: "Game not available" }, { status: 404 });
+  if (!game) {
+    return NextResponse.json({ error: "World not found" }, { status: 404 });
+  }
+
+  // Suspended worlds cannot be joined by anyone
+  if (game.status === "SUSPENDED") {
+    return NextResponse.json({ error: "World not available" }, { status: 403 });
+  }
+
+  // Non-LIVE worlds are owner-only
+  if (game.status !== "LIVE" && game.ownerId !== session.user.id) {
+    return NextResponse.json({ error: "World not available" }, { status: 403 });
   }
 
   const user = await prisma.user.findUnique({
@@ -34,16 +47,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Account not fully set up" }, { status: 400 });
   }
 
-  // Fetch current VIP and port from orchestrator
-  const orchestratorUrl = process.env.ORCHESTRATOR_URL;
-  const orchestratorSecret = process.env.ORCHESTRATOR_SECRET;
-
   let serverHost: string;
   let port: number;
 
   try {
-    const statusRes = await fetch(`${orchestratorUrl}/status`, {
-      headers: { "x-orchestrator-secret": orchestratorSecret! },
+    // Check if server is already running
+    const statusRes = await fetch(`${ORCHESTRATOR_URL}/status`, {
+      headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
     });
 
     if (!statusRes.ok) {
@@ -51,10 +61,25 @@ export async function POST(req: Request) {
     }
 
     const servers: { gameId: string; vip: string; port: number }[] = await statusRes.json();
-    const entry = servers.find((s) => s.gameId === gameId);
+    let entry = servers.find((s) => s.gameId === gameId);
+
+    // If server is not running and world is non-LIVE, start it on-demand
+    if (!entry && game.status !== "LIVE") {
+      const startRes = await fetch(`${ORCHESTRATOR_URL}/start?gameId=${gameId}`, {
+        method: "POST",
+        headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+      });
+
+      if (!startRes.ok) {
+        return NextResponse.json({ error: "Could not start world server" }, { status: 503 });
+      }
+
+      const startData = await startRes.json();
+      entry = { gameId, vip: startData.vip, port: startData.port };
+    }
 
     if (!entry) {
-      return NextResponse.json({ error: "Game server not running" }, { status: 503 });
+      return NextResponse.json({ error: "World server not running" }, { status: 503 });
     }
 
     serverHost = entry.vip;

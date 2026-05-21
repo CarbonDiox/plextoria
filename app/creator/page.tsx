@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import SubmitWorldButton from "@/components/SubmitWorldButton";
 
 export default async function CreatorPage() {
   const session = await auth();
@@ -10,14 +11,36 @@ export default async function CreatorPage() {
     redirect("/api/auth/signin");
   }
 
-  const games = await prisma.game.findMany({
+  const worlds = await prisma.game.findMany({
     where: {
       developers: {
         some: { userId: session.user.id },
       },
     },
+    include: {
+      developers: {
+        where: { role: "OWNER" },
+      },
+    },
     orderBy: { createdAt: "desc" },
   });
+
+  const statusBadge = (status: string) => {
+    switch (status) {
+      case "LIVE":
+        return "bg-[#2d1a0a] text-[#f97316] border border-[#f9731628]";
+      case "PENDING_REVIEW":
+        return "bg-[#1a1c0a] text-[#639922] border border-[#3b6d1128]";
+      case "DRAFT":
+        return "bg-[#1e1c2a] text-[#9490b0] border border-[#2d2b3e]";
+      case "REJECTED":
+        return "bg-[#200e0e] text-[#e24b4a] border border-[#e24b4a28]";
+      case "SUSPENDED":
+        return "bg-[#200e0e] text-[#e24b4a] border border-[#e24b4a28]";
+      default:
+        return "bg-[#1e1c2a] text-[#9490b0] border border-[#2d2b3e]";
+    }
+  };
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -29,91 +52,127 @@ export default async function CreatorPage() {
           href="/publish"
           className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg"
         >
-          + Publish game
+          + Create a world
         </Link>
       </div>
 
-      {games.length === 0 ? (
+      {worlds.length === 0 ? (
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-8 text-center">
-          <div className="text-[32px] mb-3">🎮</div>
+          <div className="text-[32px] mb-3">🌍</div>
           <div className="text-[14px] font-medium text-[#e8e6f0] mb-2">
-            No games yet
+            No worlds yet
           </div>
           <div className="text-[12px] text-[#9490b0] mb-4">
-            Publish your first game to start seeing stats here.
+            Create your first world to start seeing stats here.
           </div>
           <Link
             href="/publish"
             className="bg-[#f97316] text-white text-[11px] font-medium px-4 py-2 rounded-lg inline-block"
           >
-            Publish a game
+            Create a world
           </Link>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {games.map((game) => (
-            <div
-              key={game.id}
-              className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <div className="text-[14px] font-medium text-[#e8e6f0] mb-1">
-                    {game.title}
+          {worlds.map((world) => {
+            const isOwner = world.developers[0]?.userId === session.user.id;
+            return (
+              <div
+                key={world.id}
+                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <div className="text-[14px] font-medium text-[#e8e6f0] mb-1">
+                      {world.title}
+                    </div>
+                    <span
+                      className={`text-[9px] px-2 py-0.5 rounded font-medium ${statusBadge(world.status)}`}
+                    >
+                      {world.status.replace(/_/g, " ")}
+                    </span>
                   </div>
-                  <span
-                    className={`text-[9px] px-2 py-0.5 rounded font-medium ${
-                      game.status === "LIVE"
-                        ? "bg-[#2d1a0a] text-[#f97316] border border-[#f9731628]"
-                        : game.status === "PENDING_REVIEW"
-                        ? "bg-[#1a1c0a] text-[#639922] border border-[#3b6d1128]"
-                        : "bg-[#1e1c2a] text-[#9490b0] border border-[#2d2b3e]"
-                    }`}
-                  >
-                    {game.status.replace("_", " ")}
-                  </span>
+                </div>
+
+                {/* Suspended notice */}
+                {world.status === "SUSPENDED" && (
+                  <div className="bg-[#200e0e] border border-[#e24b4a28] rounded-lg px-3 py-2 text-[11px] text-[#e24b4a] mb-4">
+                    This world has been suspended by staff. Contact support if you believe this is a mistake.
+                  </div>
+                )}
+
+                {/* Rejected notice */}
+                {world.status === "REJECTED" && (
+                  <div className="bg-[#200e0e] border border-[#e24b4a28] rounded-lg px-3 py-2 text-[11px] text-[#e24b4a] mb-4">
+                    This world was not approved for public listing. You can still play it privately, or re-submit after making changes.
+                  </div>
+                )}
+
+                {/* Pending review notice */}
+                {world.status === "PENDING_REVIEW" && (
+                  <div className="bg-[#1a1c0a] border border-[#3b6d1128] rounded-lg px-3 py-2 text-[11px] text-[#639922] mb-4">
+                    This world is under review by staff. You can still play it privately while you wait.
+                  </div>
+                )}
+
+                {/* Draft notice */}
+                {world.status === "DRAFT" && (
+                  <div className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[11px] text-[#9490b0] mb-4">
+                    This world is private. Only you can join it. Submit it for review when you&apos;re ready to go public.
+                  </div>
+                )}
+
+                {/* Stats */}
+                <div className="grid grid-cols-3 gap-2 mb-4">
+                  {[
+                    { value: world.totalPlays.toString(), label: "Total plays" },
+                    { value: world.ratingCount > 0 ? world.ratingAvg.toString() : "-", label: "Rating" },
+                    { value: "0", label: "Playing now" },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="bg-[#0d0d12] border border-[#2d2b3e] rounded-lg p-2 text-center"
+                    >
+                      <div className="text-[16px] font-medium text-[#f97316]">
+                        {stat.value}
+                      </div>
+                      <div className="text-[10px] text-[#9490b0] mt-0.5">
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Actions */}
+                <div className="flex flex-col gap-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { label: "Edit listing", icon: "✏️" },
+                      { label: "Update thumbnail", icon: "🖼️" },
+                      { label: "View reviews", icon: "💬" },
+                      { label: "In-game shop", icon: "✦" },
+                    ].map((action) => (
+                      <button
+                        key={action.label}
+                        className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[12px] px-3 py-2.5 rounded-lg text-left flex items-center gap-2"
+                      >
+                        <span>{action.icon}</span> {action.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Submit for review -- owner only, DRAFT or REJECTED */}
+                  {isOwner && (world.status === "DRAFT" || world.status === "REJECTED") && (
+                    <SubmitWorldButton
+                      gameId={world.id}
+                      hasPlexstarShop={world.hasPlexstarShop}
+                      isResubmit={world.status === "REJECTED"}
+                    />
+                  )}
                 </div>
               </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-2 mb-4">
-                {[
-                  { value: game.totalPlays.toString(), label: "Total plays" },
-                  { value: game.ratingCount > 0 ? game.ratingAvg.toString() : "-", label: "Rating" },
-                  { value: "0", label: "Playing now" },
-                ].map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="bg-[#0d0d12] border border-[#2d2b3e] rounded-lg p-2 text-center"
-                  >
-                    <div className="text-[16px] font-medium text-[#f97316]">
-                      {stat.value}
-                    </div>
-                    <div className="text-[10px] text-[#9490b0] mt-0.5">
-                      {stat.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Actions */}
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { label: "Edit listing", icon: "✏️" },
-                  { label: "Update thumbnail", icon: "🖼️" },
-                  { label: "View reviews", icon: "💬" },
-                  { label: "In-game shop", icon: "✦" },
-                ].map((action) => (
-                  <button
-                    key={action.label}
-                    className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[12px] px-3 py-2.5 rounded-lg text-left flex items-center gap-2"
-                  >
-                    <span>{action.icon}</span> {action.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

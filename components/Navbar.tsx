@@ -45,7 +45,7 @@ export async function Navbar() {
       </Link>
 
       <Link href="/" className="nav-link">Home</Link>
-      <Link href="/games" className="nav-link">Games</Link>
+      <Link href="/worlds" className="nav-link">Worlds</Link>
       <Link href="/shop" className="nav-link">Shop</Link>
       <Link href="/members" className="nav-link">Members</Link>
       <Link href="/users" className="nav-link">Users</Link>
@@ -96,7 +96,7 @@ export async function Navbar() {
             href="/publish"
             className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-[5px] rounded-md flex-shrink-0"
           >
-            + Publish
+            + Create
           </Link>
           <Link
             href="/profile"

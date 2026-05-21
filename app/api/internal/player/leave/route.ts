@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
+const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
+
 export async function POST(req: Request) {
   const secret = req.headers.get("x-plextoria-secret");
   if (secret !== process.env.INTERNAL_API_SECRET) {
@@ -57,6 +60,30 @@ export async function POST(req: Request) {
         totalPlaytimeSeconds: { increment: playtimeSeconds },
       },
     });
+  }
+
+  // On-demand stop: if world is non-LIVE, stop the server when last player leaves
+  const game = await prisma.game.findUnique({
+    where: { id: session.gameId },
+    select: { status: true },
+  });
+
+  if (game && game.status !== "LIVE" && game.status !== "SUSPENDED") {
+    const remainingSessions = await prisma.gameSession.count({
+      where: { gameId: session.gameId, endedAt: null },
+    });
+
+    if (remainingSessions === 0) {
+      try {
+        await fetch(`${ORCHESTRATOR_URL}/stop?gameId=${session.gameId}`, {
+          method: "POST",
+          headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+        });
+      } catch (err) {
+        console.error("Orchestrator on-demand stop failed:", err);
+        // Don't fail the leave response if orchestrator is unreachable
+      }
+    }
   }
 
   return NextResponse.json({ ok: true, playtimeSeconds });
