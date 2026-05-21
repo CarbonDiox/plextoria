@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ReportGameButton } from "@/components/ReportGameButton";
 import { PlayButton } from "@/components/PlayButton";
+import { GuestPlayButton } from "@/components/GuestPlayButton";
 import { PlayersOnline } from "@/components/PlayersOnline";
 
 const categoryEmoji: Record<string, string> = {
@@ -94,11 +95,13 @@ export default async function GamePage({
     },
   });
 
-  const onlinePlayers = onlineSessions.map((s) => ({
-    username: s.user.username,
-    avatarData: s.user.avatarData,
-    badgeColor: getHighestBadgeColor(s.user.badges),
-  }));
+  const onlinePlayers = onlineSessions
+    .filter((s) => s.user !== null)
+    .map((s) => ({
+      username: s.user!.username,
+      avatarData: s.user!.avatarData,
+      badgeColor: getHighestBadgeColor(s.user!.badges),
+    }));
 
   const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
   const emoji = categoryEmoji[game.category] ?? "🎮";
@@ -156,16 +159,19 @@ export default async function GamePage({
             <span>🎮 {game.totalPlays.toLocaleString()} plays</span>
           </div>
         </div>
-        {canPlay ? (
-          <PlayButton gameId={game.id} />
-        ) : (
-          <button
-            disabled
-            className="bg-[#2d2b3e] text-[#6a6780] text-[14px] font-medium px-6 py-2.5 rounded-xl flex-shrink-0 cursor-not-allowed"
-          >
-            {!session ? "Sign in to play" : "Unavailable"}
-          </button>
-        )}
+        <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+          {canPlay ? (
+            <PlayButton gameId={game.id} />
+          ) : (
+            <button
+              disabled
+              className="bg-[#2d2b3e] text-[#6a6780] text-[14px] font-medium px-6 py-2.5 rounded-xl cursor-not-allowed"
+            >
+              {!session ? "Sign in to play" : "Unavailable"}
+            </button>
+          )}
+          <GuestPlayButton gameId={game.id} />
+        </div>
       </div>
 
       {/* Description */}

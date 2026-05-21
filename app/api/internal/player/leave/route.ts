@@ -45,16 +45,19 @@ export async function POST(req: Request) {
     },
   });
 
-  await prisma.userStats.upsert({
-    where: { userId: session.userId },
-    create: {
-      userId: session.userId,
-      totalPlaytimeSeconds: playtimeSeconds,
-    },
-    update: {
-      totalPlaytimeSeconds: { increment: playtimeSeconds },
-    },
-  });
+  // Only update UserStats for registered users
+  if (session.userId) {
+    await prisma.userStats.upsert({
+      where: { userId: session.userId },
+      create: {
+        userId: session.userId,
+        totalPlaytimeSeconds: playtimeSeconds,
+      },
+      update: {
+        totalPlaytimeSeconds: { increment: playtimeSeconds },
+      },
+    });
+  }
 
   return NextResponse.json({ ok: true, playtimeSeconds });
 }

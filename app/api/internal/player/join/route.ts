@@ -18,6 +18,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing gameId" }, { status: 400 });
   }
 
+  // Guest join flow
+  if (username.startsWith("Guest_")) {
+    const session = await prisma.gameSession.create({
+      data: { gameId },
+      select: { id: true },
+    });
+
+    return NextResponse.json({
+      id: null,
+      username,
+      plexstarBalance: 0,
+      sessionId: session.id,
+      badges: [],
+      isGuest: true,
+    });
+  }
+
+  // Registered user flow
   const user = await prisma.user.findUnique({
     where: { username },
     select: {
@@ -66,5 +84,6 @@ export async function POST(req: Request) {
     plexstarBalance: user.plexstarBalance,
     sessionId: session.id,
     badges: badgeSlugs,
+    isGuest: false,
   });
 }
