@@ -35,12 +35,12 @@ export default async function AvatarPage() {
   }));
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 w-full">
+    <div className="max-w-2xl mx-auto px-4 py-6 w-full">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-[16px] font-medium text-[#e8e6f0]">Avatar Editor</h1>
       </div>
       <SkinEditor
-        initialSkinData={user?.skinData ?? null}
+        userId={session.user.id}
         inventoryItems={inventoryItems}
       />
     </div>
