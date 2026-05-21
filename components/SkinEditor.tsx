@@ -42,13 +42,14 @@ interface InventoryItem {
 
 interface Props {
   userId: string;
+  initialSkinColor: string;
   inventoryItems: InventoryItem[];
 }
 
-export function SkinEditor({ userId, inventoryItems }: Props) {
+export function SkinEditor({ userId, initialSkinColor, inventoryItems }: Props) {
   const router = useRouter();
-  const [skinColor, setSkinColor] = useState("#f5c918");
-  const [hexDraft, setHexDraft] = useState("#f5c918");
+  const [skinColor, setSkinColor] = useState(initialSkinColor);
+  const [hexDraft, setHexDraft] = useState(initialSkinColor);
   const [activeTab, setActiveTab] = useState("Faces");
   const [equippedItems, setEquippedItems] = useState<Record<string, string>>(
     () => {
@@ -60,6 +61,7 @@ export function SkinEditor({ userId, inventoryItems }: Props) {
   const [equippedFace, setEquippedFace] = useState<number>(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [previewKey, setPreviewKey] = useState(() => Date.now());
 
   const tabItems = inventoryItems.filter(i => i.category === activeTab.toUpperCase());
 
@@ -85,6 +87,7 @@ export function SkinEditor({ userId, inventoryItems }: Props) {
     });
     setSaving(false);
     setSaved(true);
+    setPreviewKey(Date.now());
     setTimeout(() => setSaved(false), 2000);
     router.refresh();
   };
@@ -110,7 +113,8 @@ export function SkinEditor({ userId, inventoryItems }: Props) {
         <div className="flex items-center gap-4">
           <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#0d0d12] border border-[#2d2b3e] flex-shrink-0">
             <img
-              src={`/api/skins/${userId}?view=head`}
+              key={previewKey}
+              src={`/api/skins/${userId}?view=head&t=${previewKey}`}
               alt="Avatar preview"
               className="w-full h-full object-cover"
               style={{ imageRendering: "pixelated" }}

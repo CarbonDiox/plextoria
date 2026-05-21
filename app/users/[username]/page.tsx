@@ -243,9 +243,8 @@ export default async function UserProfilePage({
                   href={`/users/${friend.username}`}
                   className="flex flex-col items-center text-center hover:opacity-80 transition-opacity"
                 >
-                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative flex items-center justify-center">
-                    {/* TODO: replace with SkinHead component */}
-                    <span className="text-[20px]">👤</span>
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] mb-1 relative">
+                    <img src={`/api/skins/${friend.id}?view=head`} alt={friend.username} className="w-full h-full object-cover" style={{ imageRendering: "pixelated" }} />
                     <span
                       className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-[#16151f]"
                       style={{ background: friendStatus.color }}
