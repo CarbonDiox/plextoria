@@ -24,42 +24,12 @@ const N = null, K = "#1a1a1a", W = "#ffffff";
 type FP = string | null;
 
 const FACES: { name: string; px: FP[] }[] = [
-  {
-    name: "Noob", px: [
-      N,N,N,N,N,N,N,N, N,N,K,K,N,K,K,N, N,N,K,W,N,K,W,N, N,N,N,N,N,N,N,N,
-      N,N,N,N,N,N,N,N, N,K,N,N,N,N,N,K, N,N,K,K,K,K,N,N, N,N,N,N,N,N,N,N,
-    ]
-  },
-  {
-    name: "Grin", px: [
-      N,N,N,N,N,N,N,N, N,K,K,N,N,K,K,N, N,N,N,N,N,N,N,N, N,N,N,N,N,N,N,N,
-      N,K,N,N,N,N,N,K, N,K,K,K,K,K,K,K, N,N,N,N,N,N,N,N, N,N,N,N,N,N,N,N,
-    ]
-  },
-  {
-    name: "Stern", px: [
-      N,N,N,N,N,N,N,N, N,K,K,K,N,K,K,K, N,N,N,N,N,N,N,N, N,N,N,N,N,N,N,N,
-      N,N,N,N,N,N,N,N, N,N,K,K,K,K,N,N, N,N,N,N,N,N,N,N, N,N,N,N,N,N,N,N,
-    ]
-  },
-  {
-    name: "Wink", px: [
-      N,N,N,N,N,N,N,N, N,N,K,N,N,K,K,N, N,N,N,N,N,N,N,N, N,N,N,N,N,N,N,N,
-      N,N,N,N,N,N,N,N, N,K,N,N,N,N,N,K, N,N,K,K,K,K,N,N, N,N,N,N,N,N,N,N,
-    ]
-  },
-  {
-    name: "Sad", px: [
-      N,N,N,N,N,N,N,N, N,N,K,K,N,K,K,N, N,N,N,N,N,N,N,N, N,N,N,N,N,N,N,N,
-      N,N,N,N,N,N,N,N, N,N,K,K,K,K,N,N, N,K,N,N,N,N,N,K, N,N,N,N,N,N,N,N,
-    ]
-  },
-  {
-    name: "Cool", px: [
-      N,N,N,N,N,N,N,N, N,K,K,K,N,K,K,K, N,K,N,K,N,K,N,K, N,K,K,K,N,K,K,K,
-      N,N,N,N,N,N,N,N, N,N,N,N,N,N,N,N, N,N,K,K,K,K,N,N, N,N,N,N,N,N,N,N,
-    ]
-  },
+  { name: "Noob", px: [N,N,N,N,N,N,N,N,N,N,K,K,N,K,K,N,N,N,K,W,N,K,W,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,K,N,N,N,N,N,K,N,N,K,K,K,K,N,N,N,N,N,N,N,N,N,N] },
+  { name: "Grin", px: [N,N,N,N,N,N,N,N,N,K,K,N,N,K,K,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,K,N,N,N,N,N,K,N,K,K,K,K,K,K,K,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N] },
+  { name: "Stern", px: [N,N,N,N,N,N,N,N,N,K,K,K,N,K,K,K,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,K,K,K,K,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N] },
+  { name: "Wink", px: [N,N,N,N,N,N,N,N,N,N,K,N,N,K,K,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,K,N,N,N,N,N,K,N,N,K,K,K,K,N,N,N,N,N,N,N,N,N,N] },
+  { name: "Sad", px: [N,N,N,N,N,N,N,N,N,N,K,K,N,K,K,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,K,K,K,K,N,N,N,K,N,N,N,N,N,K,N,N,N,N,N,N,N,N] },
+  { name: "Cool", px: [N,N,N,N,N,N,N,N,N,K,K,K,N,K,K,K,N,K,N,K,N,K,N,K,N,K,K,K,N,K,K,K,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,N,K,K,K,K,N,N,N,N,N,N,N,N,N,N] },
 ];
 
 interface InventoryItem {
@@ -78,6 +48,7 @@ interface Props {
 export function SkinEditor({ userId, inventoryItems }: Props) {
   const router = useRouter();
   const [skinColor, setSkinColor] = useState("#f5c918");
+  const [hexDraft, setHexDraft] = useState("#f5c918");
   const [activeTab, setActiveTab] = useState("Faces");
   const [equippedItems, setEquippedItems] = useState<Record<string, string>>(
     () => {
@@ -92,12 +63,25 @@ export function SkinEditor({ userId, inventoryItems }: Props) {
 
   const tabItems = inventoryItems.filter(i => i.category === activeTab.toUpperCase());
 
+  const applyHexDraft = () => {
+    if (/^#[0-9a-f]{6}$/i.test(hexDraft)) {
+      setSkinColor(hexDraft);
+    } else {
+      setHexDraft(skinColor);
+    }
+  };
+
+  const handleColorChange = (hex: string) => {
+    setSkinColor(hex);
+    setHexDraft(hex);
+  };
+
   const handleSave = async () => {
     setSaving(true);
     await fetch("/api/avatar/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ skinColor }),
+      body: JSON.stringify({ skinColor, faceIndex: equippedFace }),
     });
     setSaving(false);
     setSaved(true);
@@ -145,9 +129,9 @@ export function SkinEditor({ userId, inventoryItems }: Props) {
           {SKIN_TONES.map(tone => (
             <button
               key={tone.hex}
-              onClick={() => setSkinColor(tone.hex)}
+              onClick={() => handleColorChange(tone.hex)}
               title={tone.name}
-              className={`h-9 rounded-lg border-2 transition-colors ${
+              className={`h-9 rounded-lg border-2 transition-all ${
                 skinColor === tone.hex
                   ? "border-[#f97316] scale-110"
                   : "border-transparent hover:border-[#4a4860]"
@@ -160,14 +144,16 @@ export function SkinEditor({ userId, inventoryItems }: Props) {
           <input
             type="color"
             value={skinColor}
-            onChange={e => setSkinColor(e.target.value)}
+            onChange={e => handleColorChange(e.target.value)}
             className="w-9 h-9 rounded-lg border border-[#2d2b3e] cursor-pointer bg-transparent p-0.5"
           />
           <span className="text-[11px] text-[#9490b0]">Custom color</span>
           <input
             type="text"
-            value={skinColor}
-            onChange={e => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) setSkinColor(e.target.value); }}
+            value={hexDraft}
+            onChange={e => setHexDraft(e.target.value)}
+            onBlur={applyHexDraft}
+            onKeyDown={e => { if (e.key === "Enter") applyHexDraft(); }}
             className="bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-2 py-1.5 text-[12px] text-[#e8e6f0] outline-none font-mono w-24 focus:border-[#f9731688]"
             maxLength={7}
           />
