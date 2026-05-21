@@ -26,6 +26,14 @@ export async function Navbar() {
       })
     : 0;
 
+  // Use skinData length as cache buster -- changes whenever avatar is saved
+  const skinVersion = session?.user?.id
+    ? (await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { skinData: true },
+      }))?.skinData?.length ?? 0
+    : 0;
+
   return (
     <nav className="bg-[#16151f] border-b border-[#2d2b3e] h-[50px] flex items-center px-4 gap-1">
       <Link
@@ -94,7 +102,7 @@ export async function Navbar() {
             className="w-7 h-7 rounded-full overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center ml-1 flex-shrink-0"
           >
             <img
-              src={`/api/skins/${session.user.id}?view=head`}
+              src={`/api/skins/${session.user.id}?view=head&v=${skinVersion}`}
               alt="Your avatar"
               className="w-full h-full object-cover"
             />
