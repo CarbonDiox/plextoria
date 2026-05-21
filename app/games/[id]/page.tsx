@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ReportGameButton } from "@/components/ReportGameButton";
 import { PlayButton } from "@/components/PlayButton";
+import { PlayersOnline } from "@/components/PlayersOnline";
 
 const categoryEmoji: Record<string, string> = {
   SANDBOX: "🟫", BUILDING: "🏗️", ADVENTURE: "🗺️", SURVIVAL: "🌲",
@@ -78,6 +79,27 @@ export default async function GamePage({
 
   if (!game || game.status !== "LIVE") return notFound();
 
+  const onlineSessions = await prisma.gameSession.findMany({
+    where: { gameId: id, endedAt: null },
+    take: 10,
+    orderBy: { joinedAt: "asc" },
+    include: {
+      user: {
+        select: {
+          username: true,
+          avatarData: true,
+          badges: { include: { badge: true } },
+        },
+      },
+    },
+  });
+
+  const onlinePlayers = onlineSessions.map((s) => ({
+    username: s.user.username,
+    avatarData: s.user.avatarData,
+    badgeColor: getHighestBadgeColor(s.user.badges),
+  }));
+
   const theme = categoryColors[game.category] ?? { bg: "#16151f", color: "#9490b0" };
   const emoji = categoryEmoji[game.category] ?? "🎮";
   const ownerUser = game.developers[0]?.user;
@@ -85,7 +107,6 @@ export default async function GamePage({
   const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
   const playingNow = game._count.sessions;
   const canPlay = !!session?.user?.id;
-
   const isOwner = session?.user?.id === ownerUser?.id;
 
   return (
@@ -158,6 +179,14 @@ export default async function GamePage({
             ✦ This game contains optional in-game Plexstar purchases
           </div>
         )}
+      </div>
+
+      {/* Players online */}
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Now playing ({playingNow})
+        </div>
+        <PlayersOnline players={onlinePlayers} totalCount={playingNow} />
       </div>
 
       {/* Reviews */}
