@@ -68,7 +68,7 @@ export async function GET(
   return new NextResponse(new Uint8Array(finalBuffer), {
     headers: {
       "Content-Type": "image/png",
-      "Cache-Control": "public, max-age=60, stale-while-revalidate=300",
+      "Cache-Control": "public, max-age=5, stale-while-revalidate=10",
     },
   });
 }
