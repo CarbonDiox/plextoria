@@ -189,6 +189,7 @@ model Game {
   category        GameCategory
   thumbnailUrl    String?          @map("thumbnail_url")
   status          GameStatus       @default(DRAFT)
+  isFeatured      Boolean          @default(false) @map("is_featured")
   hasPlexstarShop Boolean          @default(false) @map("has_plexstar_shop")
   totalPlays      Int              @default(0) @map("total_plays")
   ratingAvg       Decimal          @default(0) @map("rating_avg") @db.Decimal(3, 2)
