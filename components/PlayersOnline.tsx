@@ -9,6 +9,8 @@ type Player = {
   badgeColor: string | null;
 };
 
+const GRID_CAP = 10;
+
 export function PlayersOnline({
   players,
   totalCount,
@@ -16,7 +18,8 @@ export function PlayersOnline({
   players: Player[];
   totalCount: number;
 }) {
-  const overflow = totalCount - players.length;
+  const visible = players.slice(0, GRID_CAP);
+  const overflow = players.length - visible.length;
 
   if (totalCount === 0) {
     return (
@@ -24,9 +27,15 @@ export function PlayersOnline({
     );
   }
 
+  if (visible.length === 0) {
+    return (
+      <div className="text-[12px] text-[#6a6780]">No registered players online right now.</div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {players.map((player) => (
+      {visible.map((player) => (
         <Link
           key={player.username}
           href={`/users/${player.username}`}
