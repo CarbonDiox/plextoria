@@ -29,12 +29,13 @@ export default async function WorldsPage() {
 
   const totalWorlds = await prisma.game.count({ where: { status: "LIVE" } });
 
-  // Fetch the current user's own non-LIVE worlds to pin at top
+  // Fetch the current user's own worlds to pin at top -- LIVE, DRAFT, and PENDING_REVIEW only
+  // REJECTED and SUSPENDED are shown on the user profile instead
   const ownWorlds = session?.user?.id
     ? await prisma.game.findMany({
         where: {
           ownerId: session.user.id,
-          status: { in: ["DRAFT", "PENDING_REVIEW", "REJECTED", "SUSPENDED"] },
+          status: { in: ["DRAFT", "PENDING_REVIEW", "LIVE"] },
         },
         orderBy: { createdAt: "desc" },
         include: {
