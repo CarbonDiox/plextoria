@@ -114,7 +114,7 @@ export function SkinEditor({ userId, initialSkinColor, inventoryItems }: Props) 
           <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#0d0d12] border border-[#2d2b3e] flex-shrink-0">
             <img
               key={previewKey}
-              src={`/api/skins/${userId}?view=head&t=${previewKey}`}
+              src={`/api/skins/${userId}?view=body&t=${previewKey}`}
               alt="Avatar preview"
               className="w-full h-full object-cover"
               style={{ imageRendering: "pixelated" }}

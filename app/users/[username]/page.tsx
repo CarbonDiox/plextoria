@@ -142,10 +142,10 @@ export default async function UserProfilePage({
       {/* Profile card */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="flex gap-3 items-start">
-          <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl overflow-hidden flex-shrink-0 w-20 h-[105px] flex items-center justify-center">
+          <div className="bg-[#1e1c2a] border border-[#2d2b3e] rounded-xl overflow-hidden flex-shrink-0 w-20 h-40 flex items-center justify-center">
             {/* TODO: replace with SkinAvatar component */}
             <img
-              src={`/api/skins/${user.id}?view=head`}
+              src={`/api/skins/${user.id}?view=body`}
               alt={user.username}
               className="w-full h-full object-cover"
             />
