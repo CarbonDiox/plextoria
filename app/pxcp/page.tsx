@@ -9,6 +9,7 @@ import { BadgeManagerForm } from "@/components/admin/BadgeManagerForm";
 import { PlexstarForm } from "@/components/admin/PlexstarForm";
 import { SupportTicketList } from "@/components/admin/SupportTicketList";
 import { RestartAllGames } from "@/components/admin/RestartAllGames";
+import { ShopItemForm } from "@/components/admin/ShopItemForm";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -56,6 +57,10 @@ export default async function AdminPage() {
     include: {
       user: { select: { id: true, username: true } },
     },
+  });
+
+  const shopItems = await prisma.shopItem.findMany({
+    orderBy: { createdAt: "desc" },
   });
 
   return (
@@ -170,6 +175,14 @@ export default async function AdminPage() {
           Manage worlds
         </div>
         <AdminGameList games={allGames} />
+      </div>
+
+      {/* Shop items */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Shop items
+        </div>
+        <ShopItemForm items={shopItems} />
       </div>
 
       {/* Manage badges */}
