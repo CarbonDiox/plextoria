@@ -106,108 +106,165 @@ export function SkinEditor({ userId, initialSkinColor, inventoryItems }: Props) 
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Preview */}
-      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
-        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">Preview</div>
-        <div className="flex items-center gap-4">
-          <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#0d0d12] border border-[#2d2b3e] flex-shrink-0">
-            <img
-              key={previewKey}
-              src={`/api/skins/${userId}?view=body&t=${previewKey}`}
-              alt="Avatar preview"
-              className="w-full h-full object-cover"
-              style={{ imageRendering: "pixelated" }}
-            />
-          </div>
-          <div className="text-[12px] text-[#9490b0] leading-relaxed">
-            Save your avatar to see your changes reflected here and across the site.
-          </div>
-        </div>
-      </div>
+    <div className="flex gap-4 items-start">
 
-      {/* Skin color */}
-      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
-        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">Skin color</div>
-        <div className="grid grid-cols-6 gap-2 mb-3">
-          {SKIN_TONES.map(tone => (
-            <button
-              key={tone.hex}
-              onClick={() => handleColorChange(tone.hex)}
-              title={tone.name}
-              className={`h-9 rounded-lg border-2 transition-all ${
-                skinColor === tone.hex
-                  ? "border-[#f97316] scale-110"
-                  : "border-transparent hover:border-[#4a4860]"
-              }`}
-              style={{ background: tone.hex }}
-            />
-          ))}
-        </div>
-        <div className="flex items-center gap-3">
-          <input
-            type="color"
-            value={skinColor}
-            onChange={e => handleColorChange(e.target.value)}
-            className="w-9 h-9 rounded-lg border border-[#2d2b3e] cursor-pointer bg-transparent p-0.5"
-          />
-          <span className="text-[11px] text-[#9490b0]">Custom color</span>
-          <input
-            type="text"
-            value={hexDraft}
-            onChange={e => setHexDraft(e.target.value)}
-            onBlur={applyHexDraft}
-            onKeyDown={e => { if (e.key === "Enter") applyHexDraft(); }}
-            className="bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-2 py-1.5 text-[12px] text-[#e8e6f0] outline-none font-mono w-24 focus:border-[#f9731688]"
-            maxLength={7}
+      {/* Left panel -- full body render */}
+      <div className="flex-shrink-0 bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 flex flex-col items-center gap-3">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest">Character</div>
+        <div
+          className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl overflow-hidden"
+          style={{ width: 128, height: 256 }}
+        >
+          <img
+            key={previewKey}
+            src={`/api/skins/${userId}?view=body&t=${previewKey}`}
+            alt="Character preview"
+            className="w-full h-full"
+            style={{ imageRendering: "pixelated" }}
           />
         </div>
+        <div className="text-[10px] text-[#6a6780] text-center">Updates on save</div>
       </div>
 
-      {/* Cosmetics */}
-      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
-        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">Cosmetics</div>
+      {/* Right panel -- controls */}
+      <div className="flex-1 flex flex-col gap-3 min-w-0">
 
-        <div className="flex flex-wrap gap-1 mb-4">
-          {CATEGORIES.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveTab(cat)}
-              className={`text-[11px] px-3 py-1.5 rounded-lg border transition-colors ${
-                activeTab === cat
-                  ? "bg-[#f97316] border-[#f97316] text-white"
-                  : "bg-[#1e1c2a] border-[#2d2b3e] text-[#9490b0] hover:border-[#4a4860]"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {activeTab === "Faces" && (
-          <div className="flex flex-col gap-3">
-            <div className="text-[11px] text-[#9490b0]">Default faces</div>
-            <div className="grid grid-cols-3 gap-2">
-              {FACES.map((face, i) => (
-                <button
-                  key={face.name}
-                  onClick={() => setEquippedFace(i)}
-                  className={`bg-[#0d0d12] border rounded-lg px-3 py-2.5 text-center transition-colors ${
-                    equippedFace === i
-                      ? "border-[#f97316] bg-[#2d1a0a]"
-                      : "border-[#2d2b3e] hover:border-[#f97316]"
-                  }`}
-                >
-                  <div className="text-[12px] text-[#e8e6f0]">{face.name}</div>
-                  {equippedFace === i && (
-                    <div className="text-[9px] text-[#f97316] mt-0.5">Equipped</div>
-                  )}
-                </button>
-              ))}
+        {/* Head preview */}
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">Preview</div>
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#0d0d12] border border-[#2d2b3e] flex-shrink-0">
+              <img
+                key={previewKey}
+                src={`/api/skins/${userId}?view=head&t=${previewKey}`}
+                alt="Face preview"
+                className="w-full h-full object-cover"
+                style={{ imageRendering: "pixelated" }}
+              />
             </div>
-            {tabItems.length > 0 && (
-              <>
-                <div className="text-[11px] text-[#9490b0] mt-1">Owned faces</div>
+            <div className="text-[11px] text-[#9490b0] leading-relaxed">
+              How your avatar appears in the navbar and user lists.
+            </div>
+          </div>
+        </div>
+
+        {/* Skin color */}
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">Skin color</div>
+          <div className="grid grid-cols-6 gap-2 mb-3">
+            {SKIN_TONES.map(tone => (
+              <button
+                key={tone.hex}
+                onClick={() => handleColorChange(tone.hex)}
+                title={tone.name}
+                className={`h-9 rounded-lg border-2 transition-all ${
+                  skinColor === tone.hex
+                    ? "border-[#f97316] scale-110"
+                    : "border-transparent hover:border-[#4a4860]"
+                }`}
+                style={{ background: tone.hex }}
+              />
+            ))}
+          </div>
+          <div className="flex items-center gap-3">
+            <input
+              type="color"
+              value={skinColor}
+              onChange={e => handleColorChange(e.target.value)}
+              className="w-9 h-9 rounded-lg border border-[#2d2b3e] cursor-pointer bg-transparent p-0.5"
+            />
+            <span className="text-[11px] text-[#9490b0]">Custom color</span>
+            <input
+              type="text"
+              value={hexDraft}
+              onChange={e => setHexDraft(e.target.value)}
+              onBlur={applyHexDraft}
+              onKeyDown={e => { if (e.key === "Enter") applyHexDraft(); }}
+              className="bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-2 py-1.5 text-[12px] text-[#e8e6f0] outline-none font-mono w-24 focus:border-[#f9731688]"
+              maxLength={7}
+            />
+          </div>
+        </div>
+
+        {/* Cosmetics */}
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">Cosmetics</div>
+
+          <div className="flex flex-wrap gap-1 mb-4">
+            {CATEGORIES.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveTab(cat)}
+                className={`text-[11px] px-3 py-1.5 rounded-lg border transition-colors ${
+                  activeTab === cat
+                    ? "bg-[#f97316] border-[#f97316] text-white"
+                    : "bg-[#1e1c2a] border-[#2d2b3e] text-[#9490b0] hover:border-[#4a4860]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {activeTab === "Faces" && (
+            <div className="flex flex-col gap-3">
+              <div className="text-[11px] text-[#9490b0]">Default faces</div>
+              <div className="grid grid-cols-3 gap-2">
+                {FACES.map((face, i) => (
+                  <button
+                    key={face.name}
+                    onClick={() => setEquippedFace(i)}
+                    className={`bg-[#0d0d12] border rounded-lg px-3 py-2.5 text-center transition-colors ${
+                      equippedFace === i
+                        ? "border-[#f97316] bg-[#2d1a0a]"
+                        : "border-[#2d2b3e] hover:border-[#f97316]"
+                    }`}
+                  >
+                    <div className="text-[12px] text-[#e8e6f0]">{face.name}</div>
+                    {equippedFace === i && (
+                      <div className="text-[9px] text-[#f97316] mt-0.5">Equipped</div>
+                    )}
+                  </button>
+                ))}
+              </div>
+              {tabItems.length > 0 && (
+                <>
+                  <div className="text-[11px] text-[#9490b0] mt-1">Owned faces</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {tabItems.map(item => (
+                      <button
+                        key={item.id}
+                        onClick={() => handleEquipItem(item)}
+                        className={`bg-[#0d0d12] border rounded-lg px-3 py-2.5 text-center transition-colors ${
+                          equippedItems[item.category] === item.id
+                            ? "border-[#f97316] bg-[#2d1a0a]"
+                            : "border-[#2d2b3e] hover:border-[#f97316]"
+                        }`}
+                      >
+                        <div className="text-[12px] text-[#e8e6f0]">{item.name}</div>
+                        {equippedItems[item.category] === item.id && (
+                          <div className="text-[9px] text-[#f97316] mt-0.5">Equipped</div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTab !== "Faces" && (
+            <div>
+              {tabItems.length === 0 ? (
+                <div className="text-center py-8">
+                  <div className="text-[12px] text-[#6a6780] mb-2">
+                    No {activeTab.toLowerCase()} owned yet.
+                  </div>
+                  <a href="/shop" className="text-[11px] text-[#f97316] hover:underline">
+                    Visit the shop
+                  </a>
+                </div>
+              ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {tabItems.map(item => (
                     <button
@@ -226,54 +283,20 @@ export function SkinEditor({ userId, initialSkinColor, inventoryItems }: Props) 
                     </button>
                   ))}
                 </div>
-              </>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+        </div>
 
-        {activeTab !== "Faces" && (
-          <div>
-            {tabItems.length === 0 ? (
-              <div className="text-center py-8">
-                <div className="text-[12px] text-[#6a6780] mb-2">
-                  No {activeTab.toLowerCase()} owned yet.
-                </div>
-                <a href="/shop" className="text-[11px] text-[#f97316] hover:underline">
-                  Visit the shop
-                </a>
-              </div>
-            ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {tabItems.map(item => (
-                  <button
-                    key={item.id}
-                    onClick={() => handleEquipItem(item)}
-                    className={`bg-[#0d0d12] border rounded-lg px-3 py-2.5 text-center transition-colors ${
-                      equippedItems[item.category] === item.id
-                        ? "border-[#f97316] bg-[#2d1a0a]"
-                        : "border-[#2d2b3e] hover:border-[#f97316]"
-                    }`}
-                  >
-                    <div className="text-[12px] text-[#e8e6f0]">{item.name}</div>
-                    {equippedItems[item.category] === item.id && (
-                      <div className="text-[9px] text-[#f97316] mt-0.5">Equipped</div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        {/* Save */}
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="w-full bg-[#f97316] text-white text-[13px] font-medium py-2.5 rounded-xl disabled:opacity-50 hover:bg-[#ea6c0e] transition-colors"
+        >
+          {saving ? "Saving..." : saved ? "✓ Saved!" : "Save Avatar"}
+        </button>
       </div>
-
-      {/* Save */}
-      <button
-        onClick={handleSave}
-        disabled={saving}
-        className="w-full bg-[#f97316] text-white text-[13px] font-medium py-2.5 rounded-xl disabled:opacity-50 hover:bg-[#ea6c0e] transition-colors"
-      >
-        {saving ? "Saving..." : saved ? "✓ Saved!" : "Save Avatar"}
-      </button>
     </div>
   );
 }
