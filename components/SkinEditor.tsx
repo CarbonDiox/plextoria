@@ -63,7 +63,8 @@ export function SkinEditor({ userId, initialSkinColor, inventoryItems }: Props) 
   const [saved, setSaved] = useState(false);
   const [previewKey, setPreviewKey] = useState(() => Date.now());
 
-  const tabItems = inventoryItems.filter(i => i.category === activeTab.toUpperCase());
+  const TAB_TO_CATEGORY: Record<string, string> = { Faces: "FACE", Shirts: "SHIRT", Pants: "PANTS", Shoes: "SHOES", Hats: "HAT", Capes: "CAPE", Gear: "GEAR" };
+  const tabItems = inventoryItems.filter(i => i.category === TAB_TO_CATEGORY[activeTab]);
 
   const applyHexDraft = () => {
     if (/^#[0-9a-f]{6}$/i.test(hexDraft)) {
