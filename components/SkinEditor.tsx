@@ -43,10 +43,11 @@ interface InventoryItem {
 interface Props {
   userId: string;
   initialSkinColor: string;
+  initialFaceIndex: number;
   inventoryItems: InventoryItem[];
 }
 
-export function SkinEditor({ userId, initialSkinColor, inventoryItems }: Props) {
+export function SkinEditor({ userId, initialSkinColor, initialFaceIndex, inventoryItems }: Props) {
   const router = useRouter();
   const [skinColor, setSkinColor] = useState(initialSkinColor);
   const [hexDraft, setHexDraft] = useState(initialSkinColor);
@@ -58,7 +59,7 @@ export function SkinEditor({ userId, initialSkinColor, inventoryItems }: Props) 
       return e;
     }
   );
-  const [equippedFace, setEquippedFace] = useState<number>(0);
+  const [equippedFace, setEquippedFace] = useState<number>(initialFaceIndex);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [previewKey, setPreviewKey] = useState(() => Date.now());
