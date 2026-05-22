@@ -7,6 +7,9 @@ import crypto from "crypto";
 const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
 const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
 
+// A session is considered active if it has no endedAt and heartbeated within the last 90 seconds
+const ACTIVE_HEARTBEAT_THRESHOLD_MS = 90 * 1000;
+
 export async function POST(req: Request) {
   const session = await auth();
 
@@ -51,51 +54,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Account not fully set up" }, { status: 400 });
   }
 
-  let serverHost: string;
-  let port: number;
-
+  // Push the skin to the game server. We await this so the file is on disk
+  // before we start or restart the server. If it fails, log and continue --
+  // the player will join with the default skin rather than being blocked.
   try {
-    // Check if server is already running
-    const statusRes = await fetch(`${ORCHESTRATOR_URL}/status`, {
-      headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
-    });
-
-    if (!statusRes.ok) {
-      return NextResponse.json({ error: "Game server unavailable" }, { status: 503 });
-    }
-
-    const servers: { gameId: string; vip: string; port: number }[] = await statusRes.json();
-    let entry = servers.find((s) => s.gameId === gameId);
-
-    // If server is not running and world is non-LIVE, start it on-demand
-    if (!entry && game.status !== "LIVE") {
-      const startRes = await fetch(`${ORCHESTRATOR_URL}/start?gameId=${gameId}`, {
-        method: "POST",
-        headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
-      });
-
-      if (!startRes.ok) {
-        return NextResponse.json({ error: "Could not start world server" }, { status: 503 });
-      }
-
-      const startData = await startRes.json();
-      entry = { gameId, vip: startData.vip, port: startData.port };
-    }
-
-    if (!entry) {
-      return NextResponse.json({ error: "World server not running" }, { status: 503 });
-    }
-
-    serverHost = entry.vip;
-    port = entry.port;
-  } catch {
-    return NextResponse.json({ error: "Could not reach game server" }, { status: 503 });
-  }
-
-  // Pre-fetch skin to the game server so it's available when the player joins
-  // Don't block token generation if this fails
-  try {
-    await fetch(`${ORCHESTRATOR_URL}/skin`, {
+    const skinRes = await fetch(`${ORCHESTRATOR_URL}/skin`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -103,8 +66,80 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({ userId: user.id, username: user.username }),
     });
+    if (!skinRes.ok) {
+      console.error("Skin pre-fetch returned non-OK:", skinRes.status);
+    }
   } catch (err) {
     console.error("Skin pre-fetch failed:", err);
+  }
+
+  let serverHost: string;
+  let port: number;
+
+  try {
+    // Count sessions active within the last 90 seconds for this world
+    const activeSessions = await prisma.gameSession.count({
+      where: {
+        gameId: game.id,
+        endedAt: null,
+        lastHeartbeat: {
+          gte: new Date(Date.now() - ACTIVE_HEARTBEAT_THRESHOLD_MS),
+        },
+      },
+    });
+
+    if (activeSessions === 0) {
+      // World is empty -- restart so Luanti picks up the skin texture at startup
+      const restartRes = await fetch(
+        `${ORCHESTRATOR_URL}/restart?gameId=${gameId}`,
+        {
+          method: "POST",
+          headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+        }
+      );
+
+      if (!restartRes.ok) {
+        return NextResponse.json(
+          { error: "Could not start world server" },
+          { status: 503 }
+        );
+      }
+
+      const restartData = await restartRes.json();
+      serverHost = restartData.vip;
+      port = restartData.port;
+    } else {
+      // Players are online -- join without restarting, skin falls back to default this session
+      const statusRes = await fetch(`${ORCHESTRATOR_URL}/status`, {
+        headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+      });
+
+      if (!statusRes.ok) {
+        return NextResponse.json(
+          { error: "Game server unavailable" },
+          { status: 503 }
+        );
+      }
+
+      const servers: { gameId: string; vip: string; port: number }[] =
+        await statusRes.json();
+      const entry = servers.find((s) => s.gameId === gameId);
+
+      if (!entry) {
+        return NextResponse.json(
+          { error: "World server not running" },
+          { status: 503 }
+        );
+      }
+
+      serverHost = entry.vip;
+      port = entry.port;
+    }
+  } catch {
+    return NextResponse.json(
+      { error: "Could not reach game server" },
+      { status: 503 }
+    );
   }
 
   const token = "pxt_" + crypto.randomBytes(64).toString("hex");
