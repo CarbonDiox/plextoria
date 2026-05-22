@@ -9,7 +9,7 @@ export async function GET(
 ) {
   const { userId } = await params;
   const url = new URL(req.url);
-  const view = url.searchParams.get("view"); // "head" | "body" | null (full skin)
+  const view = url.searchParams.get("view");
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -56,7 +56,6 @@ export async function GET(
       .toBuffer();
   }
 
-  // Head view: crop the front face region (x=8, y=8, 8x8) and scale up
   if (view === "head") {
     finalBuffer = await sharp(finalBuffer)
       .extract({ left: 8, top: 8, width: 8, height: 8 })
@@ -65,38 +64,36 @@ export async function GET(
       .toBuffer();
   }
 
-  // Body view: composite body parts into a front-facing paper-doll render
   if (view === "body") {
     const extract = async (left: number, top: number, width: number, height: number) =>
       sharp(finalBuffer).extract({ left, top, width, height }).png().toBuffer();
 
-    const [headBuf, torsoBuf, rArmBuf, lArmBuf, rLegBuf, lLegBuf] = await Promise.all([
-      extract(8, 8, 8, 8),   // head front
-      extract(20, 20, 8, 12), // torso front
-      extract(44, 20, 4, 12), // right arm front (appears on left side)
-      extract(36, 52, 4, 12), // left arm front (appears on right side)
-      extract(4, 20, 4, 12),  // right leg front (appears on left side)
-      extract(20, 52, 4, 12), // left leg front (appears on right side)
+    const [headBuf, torsoBuf, rArmBuf, rLegBuf] = await Promise.all([
+      extract(8,  8,  8, 8),
+      extract(20, 20, 8, 12),
+      extract(44, 20, 4, 12),
+      extract(4,  20, 4, 12),
     ]);
 
-    // Build 16x32 transparent canvas and composite parts
+    const lArmBuf = rArmBuf;
+    const lLegBuf = rLegBuf;
+
     const canvas = await sharp({
       create: { width: 16, height: 32, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
     }).png().toBuffer();
 
     const bodyBuf = await sharp(canvas)
       .composite([
-        { input: headBuf, top: 0, left: 4 },   // head centered
-        { input: torsoBuf, top: 8, left: 4 },  // torso
-        { input: rArmBuf, top: 8, left: 0 },   // right arm (left side)
-        { input: lArmBuf, top: 8, left: 12 },  // left arm (right side)
-        { input: rLegBuf, top: 20, left: 4 },  // right leg (left side)
-        { input: lLegBuf, top: 20, left: 8 },  // left leg (right side)
+        { input: headBuf,  top: 0,  left: 4  },
+        { input: torsoBuf, top: 8,  left: 4  },
+        { input: rArmBuf,  top: 8,  left: 0  },
+        { input: lArmBuf,  top: 8,  left: 12 },
+        { input: rLegBuf,  top: 20, left: 4  },
+        { input: lLegBuf,  top: 20, left: 8  },
       ])
       .png()
       .toBuffer();
 
-    // Scale up 8x with nearest-neighbor to preserve pixels
     finalBuffer = await sharp(bodyBuf)
       .resize(128, 256, { kernel: sharp.kernel.nearest })
       .png()
