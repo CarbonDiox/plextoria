@@ -92,6 +92,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Could not reach game server" }, { status: 503 });
   }
 
+  // Pre-fetch skin to the game server so it's available when the player joins
+  // Don't block token generation if this fails
+  try {
+    await fetch(`${ORCHESTRATOR_URL}/skin`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-orchestrator-secret": ORCHESTRATOR_SECRET,
+      },
+      body: JSON.stringify({ userId: user.id, username: user.username }),
+    });
+  } catch (err) {
+    console.error("Skin pre-fetch failed:", err);
+  }
+
   const token = "pxt_" + crypto.randomBytes(64).toString("hex");
   const expiresAt = new Date(Date.now() + 60 * 1000);
 
