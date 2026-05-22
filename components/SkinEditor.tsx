@@ -44,6 +44,7 @@ interface Props {
   userId: string;
   initialSkinColor: string;
   initialFaceIndex: number;
+  initialFaceIndex: number;
   inventoryItems: InventoryItem[];
 }
 
