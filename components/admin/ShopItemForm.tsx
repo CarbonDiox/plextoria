@@ -387,6 +387,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
   const [error, setError]             = useState<string | null>(null);
   const [success, setSuccess]         = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const skinOverlayRef = useRef<string | null>(null);
   const formRef = useRef(form);
   formRef.current = form;
 
@@ -396,6 +397,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
     setOverlayFilename(null);
     setShowDesigner(false);
     setDesignerInitial(null);
+    skinOverlayRef.current = null;
     setError(null);
     setSuccess(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -414,6 +416,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
     setOverlayFilename(item.skinOverlay ? "existing overlay" : null);
     setShowDesigner(false);
     setDesignerInitial(null);
+    skinOverlayRef.current = null;
     setError(null);
     setSuccess(null);
   }
@@ -433,6 +436,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
     const reader = new FileReader();
     reader.onload = () => {
       setForm((f) => ({ ...f, skinOverlay: reader.result as string }));
+      skinOverlayRef.current = reader.result as string;
       setOverlayFilename(file.name);
       setShowDesigner(false);
     };
@@ -458,9 +462,9 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
 
       if (editingId) {
         body.id = editingId;
-        if (formRef.current.skinOverlay !== null) body.skinOverlay = formRef.current.skinOverlay;
+        if (skinOverlayRef.current !== null) body.skinOverlay = skinOverlayRef.current;
       } else {
-        body.skinOverlay = formRef.current.skinOverlay;
+        body.skinOverlay = skinOverlayRef.current;
       }
 
       const res  = await fetch(url, {
@@ -611,6 +615,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
             category={form.category}
             onUse={(dataUrl) => {
               setForm((f) => ({ ...f, skinOverlay: dataUrl }));
+              skinOverlayRef.current = dataUrl;
               setOverlayFilename("drawn image");
               setShowDesigner(false);
             }}
