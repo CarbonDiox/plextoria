@@ -10,7 +10,16 @@ import { WorldPrivacyToggle } from "@/components/WorldPrivacyToggle";
 const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
 const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
 
-async function getCreativeMode(gameId: string): Promise<boolean> {
+interface WorldConfig {
+  creativeMode: boolean;
+  pvp: boolean;
+  damage: boolean;
+  timeSpeed: number;
+  maxUsers: number;
+}
+
+async function getWorldConfig(gameId: string): Promise<WorldConfig> {
+  const defaults: WorldConfig = { creativeMode: false, pvp: true, damage: true, timeSpeed: 72, maxUsers: 15 };
   try {
     const res = await fetch(
       `${ORCHESTRATOR_URL}/world/config/get?gameId=${gameId}`,
@@ -19,11 +28,17 @@ async function getCreativeMode(gameId: string): Promise<boolean> {
         cache: "no-store",
       }
     );
-    if (!res.ok) return false;
+    if (!res.ok) return defaults;
     const data = await res.json();
-    return data.creativeMode ?? false;
+    return {
+      creativeMode: data.creativeMode ?? defaults.creativeMode,
+      pvp: data.pvp ?? defaults.pvp,
+      damage: data.damage ?? defaults.damage,
+      timeSpeed: typeof data.timeSpeed === "number" ? data.timeSpeed : defaults.timeSpeed,
+      maxUsers: typeof data.maxUsers === "number" ? data.maxUsers : defaults.maxUsers,
+    };
   } catch {
-    return false;
+    return defaults;
   }
 }
 
@@ -48,8 +63,8 @@ export default async function CreatorPage() {
     orderBy: { createdAt: "desc" },
   });
 
-  const creativeModes = await Promise.all(
-    worlds.map((w) => getCreativeMode(w.id))
+  const worldConfigs = await Promise.all(
+    worlds.map((w) => getWorldConfig(w.id))
   );
 
   const statusBadge = (status: string) => {
@@ -104,7 +119,7 @@ export default async function CreatorPage() {
           {worlds.map((world, i) => {
             const isOwner = world.developers[0]?.userId === session.user.id;
             const canPlay = world.status !== "SUSPENDED";
-            const creativeMode = creativeModes[i];
+            const config = worldConfigs[i];
             return (
               <div
                 key={world.id}
@@ -198,7 +213,11 @@ export default async function CreatorPage() {
                   <div className="flex flex-col gap-2">
                     <WorldSettings
                       gameId={world.id}
-                      initialCreativeMode={creativeMode}
+                      initialCreativeMode={config.creativeMode}
+                      initialPvp={config.pvp}
+                      initialDamage={config.damage}
+                      initialTimeSpeed={config.timeSpeed}
+                      initialMaxUsers={config.maxUsers}
                       disabled={world.status === "SUSPENDED"}
                     />
                     {world.status === "LIVE" && (
