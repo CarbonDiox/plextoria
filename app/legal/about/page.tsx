@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "About Us - Plextoria",
@@ -18,7 +19,6 @@ export default async function AboutPage() {
     select: {
       id: true,
       username: true,
-      skinData: true,
       badges: {
         include: {
           badge: true,
@@ -38,7 +38,7 @@ export default async function AboutPage() {
 
         <p>We built Plextoria because we believe the early days of online gaming had something special: small communities, creative freedom, and games made by real people for real people. Plextoria is our attempt to bring that back.</p>
 
-        <p>Games on Plextoria are built on Luanti, an open-source voxel game engine, and run entirely in your browser. Anyone can publish a game. Anyone can play.</p>
+        <p>Games on Plextoria are built on a voxel game engine and run entirely in your browser. Anyone can publish a game. Anyone can play.</p>
 
         <p>We're a small, independent team and we're just getting started. If you want to get involved, follow us, play some games, and share what you build.</p>
 
@@ -52,9 +52,15 @@ export default async function AboutPage() {
                   href={`/users/${admin.username}`}
                   className="flex items-center gap-3 bg-[#16151f] border border-[#2d2b3e] rounded-xl px-4 py-3 hover:border-[#f9731655] transition-colors"
                 >
-                  <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex items-center justify-center flex-shrink-0">
-                    {/* TODO: replace with SkinHead component */}
-                    <span className="text-[16px]">👤</span>
+                  <div className="w-8 h-8 rounded-lg overflow-hidden bg-[#1e1c2a] border border-[#2d2b3e] flex-shrink-0">
+                    <Image
+                      src={`/api/skins/${admin.id}?view=head`}
+                      alt={admin.username}
+                      width={32}
+                      height={32}
+                      className="w-full h-full"
+                      unoptimized
+                    />
                   </div>
                   <span className="text-[13px] font-medium text-[#e8e6f0]">{admin.username}</span>
                 </Link>
