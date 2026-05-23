@@ -99,8 +99,10 @@ function PixelEditor({
   function getPixelCoords(e: React.MouseEvent<HTMLCanvasElement>): [number, number] {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
-    const x = Math.floor((e.clientX - rect.left) / PIXEL_SIZE);
-    const y = Math.floor((e.clientY - rect.top) / PIXEL_SIZE);
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const x = Math.floor(((e.clientX - rect.left) * scaleX) / PIXEL_SIZE);
+    const y = Math.floor(((e.clientY - rect.top) * scaleY) / PIXEL_SIZE);
     return [
       Math.max(0, Math.min(CANVAS_W - 1, x)),
       Math.max(0, Math.min(CANVAS_H - 1, y)),
