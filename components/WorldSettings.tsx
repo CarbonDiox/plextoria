@@ -2,6 +2,17 @@
 
 import { useState } from "react";
 
+const ALLOWED_PRIVS = ["interact", "shout", "fly", "fast", "noclip"] as const;
+type Priv = (typeof ALLOWED_PRIVS)[number];
+
+const PRIV_LABELS: Record<Priv, { label: string; description: string }> = {
+  interact: { label: "Interact", description: "Place and break nodes, use items." },
+  shout:    { label: "Chat", description: "Send messages in chat." },
+  fly:      { label: "Fly", description: "Move freely through the air." },
+  fast:     { label: "Fast", description: "Move at increased speed." },
+  noclip:   { label: "Noclip", description: "Pass through solid nodes." },
+};
+
 interface Props {
   gameId: string;
   initialCreativeMode: boolean;
@@ -9,6 +20,7 @@ interface Props {
   initialDamage: boolean;
   initialTimeSpeed: number;
   initialMaxUsers: number;
+  initialDefaultPrivs: string;
   disabled?: boolean;
 }
 
@@ -48,6 +60,18 @@ function Toggle({
   );
 }
 
+function parsePrivs(str: string): Set<Priv> {
+  const set = new Set<Priv>();
+  for (const p of str.split(",").map((s) => s.trim())) {
+    if (ALLOWED_PRIVS.includes(p as Priv)) set.add(p as Priv);
+  }
+  return set;
+}
+
+function serializePrivs(set: Set<Priv>): string {
+  return ALLOWED_PRIVS.filter((p) => set.has(p)).join(", ");
+}
+
 export function WorldSettings({
   gameId,
   initialCreativeMode,
@@ -55,6 +79,7 @@ export function WorldSettings({
   initialDamage,
   initialTimeSpeed,
   initialMaxUsers,
+  initialDefaultPrivs,
   disabled,
 }: Props) {
   const [creativeMode, setCreativeMode] = useState(initialCreativeMode);
@@ -62,6 +87,7 @@ export function WorldSettings({
   const [damage, setDamage] = useState(initialDamage);
   const [timeSpeed, setTimeSpeed] = useState(initialTimeSpeed);
   const [maxUsers, setMaxUsers] = useState(initialMaxUsers);
+  const [privs, setPrivs] = useState<Set<Priv>>(() => parsePrivs(initialDefaultPrivs));
 
   const [timeSpeedInput, setTimeSpeedInput] = useState(String(initialTimeSpeed));
   const [maxUsersInput, setMaxUsersInput] = useState(String(initialMaxUsers));
@@ -70,7 +96,7 @@ export function WorldSettings({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  async function save(payload: Record<string, boolean | number>, key: string) {
+  async function save(payload: Record<string, boolean | number | string>, key: string) {
     setLoading(key);
     setError(null);
     setSuccess(null);
@@ -129,6 +155,20 @@ export function WorldSettings({
     }
     const ok = await save({ maxUsers: parsed }, "maxUsers");
     if (ok) setMaxUsers(parsed);
+  }
+
+  async function handlePrivToggle(priv: Priv, checked: boolean) {
+    if (priv === "interact") return; // always required, cannot be unchecked
+    const next = new Set(privs);
+    if (checked) {
+      next.add(priv);
+    } else {
+      next.delete(priv);
+    }
+    next.add("interact"); // always ensure interact is present
+    const serialized = serializePrivs(next);
+    const ok = await save({ defaultPrivs: serialized }, `priv_${priv}`);
+    if (ok) setPrivs(next);
   }
 
   const busy = loading !== null || disabled;
@@ -212,7 +252,42 @@ export function WorldSettings({
         </div>
       </div>
 
-      {loading && loading !== "timeSpeed" && loading !== "maxUsers" && (
+      <div className="flex flex-col gap-2">
+        <div className="text-[12px] font-medium text-[#e8e6f0]">Default player permissions</div>
+        <div className="text-[10px] text-[#9490b0]">
+          Permissions granted to players when they first join. Interact is always required.
+        </div>
+        <div className="flex flex-col gap-2 mt-1">
+          {ALLOWED_PRIVS.map((priv) => {
+            const isInteract = priv === "interact";
+            const checked = isInteract || privs.has(priv);
+            const saving = loading === `priv_${priv}`;
+            return (
+              <label
+                key={priv}
+                className={`flex items-start gap-3 cursor-pointer ${isInteract || busy ? "opacity-50 cursor-not-allowed" : ""}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={isInteract || busy}
+                  onChange={(e) => handlePrivToggle(priv, e.target.checked)}
+                  className="mt-0.5 accent-[#f97316]"
+                />
+                <div>
+                  <div className="text-[12px] font-medium text-[#e8e6f0]">
+                    {PRIV_LABELS[priv].label}
+                    {saving && <span className="text-[#9490b0] font-normal ml-2">Saving...</span>}
+                  </div>
+                  <div className="text-[10px] text-[#9490b0]">{PRIV_LABELS[priv].description}</div>
+                </div>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {loading && !loading.startsWith("priv_") && loading !== "timeSpeed" && loading !== "maxUsers" && (
         <div className="text-[10px] text-[#9490b0]">Applying... server is restarting.</div>
       )}
       {error && <div className="text-[10px] text-[#e24b4a]">{error}</div>}

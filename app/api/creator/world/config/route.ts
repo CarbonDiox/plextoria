@@ -5,24 +5,26 @@ import { NextResponse } from "next/server";
 const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
 const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
 
+const ALLOWED_PRIVS = new Set(["interact", "shout", "fly", "fast", "noclip"]);
+
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id)
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
   const body = await req.json();
-  const { gameId, creativeMode, pvp, damage, timeSpeed, maxUsers } = body;
+  const { gameId, creativeMode, pvp, damage, timeSpeed, maxUsers, defaultPrivs } = body;
 
   if (!gameId) return NextResponse.json({ error: "Missing gameId." }, { status: 400 });
 
-  // At least one setting must be provided
   const hasCreativeMode = creativeMode !== undefined;
   const hasPvp = pvp !== undefined;
   const hasDamage = damage !== undefined;
   const hasTimeSpeed = timeSpeed !== undefined;
   const hasMaxUsers = maxUsers !== undefined;
+  const hasDefaultPrivs = defaultPrivs !== undefined;
 
-  if (!hasCreativeMode && !hasPvp && !hasDamage && !hasTimeSpeed && !hasMaxUsers)
+  if (!hasCreativeMode && !hasPvp && !hasDamage && !hasTimeSpeed && !hasMaxUsers && !hasDefaultPrivs)
     return NextResponse.json({ error: "No settings provided." }, { status: 400 });
 
   if (hasCreativeMode && typeof creativeMode !== "boolean")
@@ -35,8 +37,16 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "timeSpeed must be a non-negative integer." }, { status: 400 });
   if (hasMaxUsers && (!Number.isInteger(maxUsers) || maxUsers < 1 || maxUsers > 100))
     return NextResponse.json({ error: "maxUsers must be between 1 and 100." }, { status: 400 });
+  if (hasDefaultPrivs) {
+    if (typeof defaultPrivs !== "string")
+      return NextResponse.json({ error: "defaultPrivs must be a string." }, { status: 400 });
+    const privList = defaultPrivs.split(",").map((p) => p.trim()).filter(Boolean);
+    if (!privList.includes("interact"))
+      return NextResponse.json({ error: "interact priv is required." }, { status: 400 });
+    if (!privList.every((p) => ALLOWED_PRIVS.has(p)))
+      return NextResponse.json({ error: "Invalid priv in defaultPrivs." }, { status: 400 });
+  }
 
-  // Verify ownership
   const world = await prisma.game.findFirst({
     where: {
       id: gameId,
@@ -53,12 +63,13 @@ export async function POST(req: Request) {
   if (world.status === "SUSPENDED")
     return NextResponse.json({ error: "Cannot configure a suspended world." }, { status: 403 });
 
-  const payload: Record<string, boolean | number> = {};
+  const payload: Record<string, boolean | number | string> = {};
   if (hasCreativeMode) payload.creativeMode = creativeMode;
   if (hasPvp) payload.pvp = pvp;
   if (hasDamage) payload.damage = damage;
   if (hasTimeSpeed) payload.timeSpeed = timeSpeed;
   if (hasMaxUsers) payload.maxUsers = maxUsers;
+  if (hasDefaultPrivs) payload.defaultPrivs = defaultPrivs;
 
   const res = await fetch(
     `${ORCHESTRATOR_URL}/world/config/set?gameId=${gameId}`,

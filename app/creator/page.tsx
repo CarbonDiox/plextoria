@@ -16,10 +16,18 @@ interface WorldConfig {
   damage: boolean;
   timeSpeed: number;
   maxUsers: number;
+  defaultPrivs: string;
 }
 
 async function getWorldConfig(gameId: string): Promise<WorldConfig> {
-  const defaults: WorldConfig = { creativeMode: false, pvp: true, damage: true, timeSpeed: 72, maxUsers: 15 };
+  const defaults: WorldConfig = {
+    creativeMode: false,
+    pvp: true,
+    damage: true,
+    timeSpeed: 72,
+    maxUsers: 15,
+    defaultPrivs: "interact, shout",
+  };
   try {
     const res = await fetch(
       `${ORCHESTRATOR_URL}/world/config/get?gameId=${gameId}`,
@@ -36,6 +44,7 @@ async function getWorldConfig(gameId: string): Promise<WorldConfig> {
       damage: data.damage ?? defaults.damage,
       timeSpeed: typeof data.timeSpeed === "number" ? data.timeSpeed : defaults.timeSpeed,
       maxUsers: typeof data.maxUsers === "number" ? data.maxUsers : defaults.maxUsers,
+      defaultPrivs: typeof data.defaultPrivs === "string" ? data.defaultPrivs : defaults.defaultPrivs,
     };
   } catch {
     return defaults;
@@ -218,6 +227,7 @@ export default async function CreatorPage() {
                       initialDamage={config.damage}
                       initialTimeSpeed={config.timeSpeed}
                       initialMaxUsers={config.maxUsers}
+                      initialDefaultPrivs={config.defaultPrivs}
                       disabled={world.status === "SUSPENDED"}
                     />
                     {world.status === "LIVE" && (
