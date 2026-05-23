@@ -2,6 +2,9 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
+const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
+
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user?.id)
@@ -12,7 +15,6 @@ export async function POST(req: Request) {
   if (!itemId || !category || typeof equip !== "boolean")
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
 
-  // Verify the user owns this item
   const owned = await prisma.userInventory.findUnique({
     where: { userId_itemId: { userId: session.user.id, itemId } },
   });
@@ -21,7 +23,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Item not owned." }, { status: 403 });
 
   if (equip) {
-    // Unequip any other item in the same category first
     await prisma.userInventory.updateMany({
       where: {
         userId: session.user.id,
@@ -31,7 +32,6 @@ export async function POST(req: Request) {
       data: { isEquipped: false },
     });
 
-    // Equip this item
     await prisma.userInventory.update({
       where: { userId_itemId: { userId: session.user.id, itemId } },
       data: { isEquipped: true },
@@ -41,6 +41,22 @@ export async function POST(req: Request) {
       where: { userId_itemId: { userId: session.user.id, itemId } },
       data: { isEquipped: false },
     });
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { username: true },
+  });
+
+  if (user) {
+    fetch(`${ORCHESTRATOR_URL}/skin`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-orchestrator-secret": ORCHESTRATOR_SECRET,
+      },
+      body: JSON.stringify({ userId: session.user.id, username: user.username }),
+    }).catch((err) => console.error("Skin push after equip failed:", err));
   }
 
   return NextResponse.json({ ok: true });
