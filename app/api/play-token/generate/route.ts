@@ -24,7 +24,15 @@ export async function POST(req: Request) {
 
   const game = await prisma.game.findUnique({
     where: { id: gameId },
-    select: { id: true, status: true, ownerId: true, isPrivate: true },
+    select: {
+      id: true,
+      status: true,
+      isPrivate: true,
+      developers: {
+        where: { role: "OWNER" },
+        select: { userId: true },
+      },
+    },
   });
 
   if (!game) {
@@ -36,7 +44,7 @@ export async function POST(req: Request) {
   }
 
   const admin = await isAdmin(session.user.id);
-  const isOwner = game.ownerId === session.user.id;
+  const isOwner = game.developers.some((d) => d.userId === session.user.id);
 
   // Non-LIVE worlds are owner or admin only
   if (game.status !== "LIVE" && !isOwner && !admin) {
