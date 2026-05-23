@@ -34,13 +34,23 @@ export default async function AboutPage() {
       <p className="text-[12px] text-[#6a6780] mb-8">Last updated: May 20, 2026</p>
 
       <div className="flex flex-col gap-6 text-[13px] text-[#9490b0] leading-relaxed">
-        <p>Plextoria is a browser-based multiplayer gaming platform where players can create, share, and play games together - no downloads required.</p>
+        <p>Plextoria is a browser-based multiplayer gaming platform where players can create, share, and play worlds together - no downloads required.</p>
 
-        <p>We built Plextoria because we believe the early days of online gaming had something special: small communities, creative freedom, and games made by real people for real people. Plextoria is our attempt to bring that back.</p>
+        <p>We built Plextoria because we believe the early days of online gaming had something special: small communities, creative freedom, and worlds made by real people for real people. Plextoria is our attempt to bring that back.</p>
 
-        <p>Games on Plextoria are built on a voxel game engine and run entirely in your browser. Anyone can publish a game. Anyone can play.</p>
+        <p>Worlds on Plextoria are built on a voxel game engine and run entirely in your browser. Anyone can publish a world. Anyone can play.</p>
 
-        <p>We're a small, independent team and we're just getting started. If you want to get involved, follow us, play some games, and share what you build.</p>
+        <p>We're a small, independent team and we're just getting started. If you want to get involved,{" "}
+          
+            href="https://discord.gg/873DdKfc9p"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#f97316] hover:underline"
+          >
+            join our Discord
+          </a>
+          , play some worlds, and share what you build.
+        </p>
 
         {admins.length > 0 && (
           <div>
