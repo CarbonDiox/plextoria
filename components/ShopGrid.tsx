@@ -106,14 +106,14 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
             return (
               <div
                 key={item.id}
-                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 flex flex-col gap-3"
+                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-3 flex flex-col gap-3"
               >
-                <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-lg h-24 flex items-center justify-center overflow-hidden">
+                <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-lg aspect-square flex items-center justify-center overflow-hidden">
                   {item.skinOverlay ? (
                     <img
                       src={item.skinOverlay}
                       alt={item.name}
-                      className="w-16 h-16 object-contain"
+                      className="w-full h-full object-contain"
                       style={{ imageRendering: "pixelated" }}
                     />
                   ) : (
