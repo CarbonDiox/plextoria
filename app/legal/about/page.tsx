@@ -40,17 +40,7 @@ export default async function AboutPage() {
 
         <p>Worlds on Plextoria are built on a voxel game engine and run entirely in your browser. Anyone can publish a world. Anyone can play.</p>
 
-        <p>We're a small, independent team and we're just getting started. If you want to get involved,{" "}
-          
-            href="https://discord.gg/873DdKfc9p"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[#f97316] hover:underline"
-          >
-            join our Discord
-          </a>
-          , play some worlds, and share what you build.
-        </p>
+        <p>We&apos;re a small, independent team and we&apos;re just getting started. If you want to get involved, <a href="https://discord.gg/873DdKfc9p" target="_blank" rel="noopener noreferrer" className="text-[#f97316] hover:underline">join our Discord</a>, play some worlds, and share what you build.</p>
 
         {admins.length > 0 && (
           <div>
