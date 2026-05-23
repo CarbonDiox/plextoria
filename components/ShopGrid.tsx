@@ -24,6 +24,11 @@ const CATEGORY_LABELS: Record<string, string> = {
   FACE: "Faces", CAPE: "Capes", GEAR: "Gear", BUNDLE: "Bundles",
 };
 
+const CATEGORY_ICONS: Record<string, string> = {
+  HAT: "🎩", SHIRT: "👕", PANTS: "👖", SHOES: "👟", FACE: "😶",
+  CAPE: "🦸", GEAR: "⚙️", BUNDLE: "📦",
+};
+
 export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: initialBalance }: Props) {
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [ownedItemIds, setOwnedItemIds] = useState<Set<string>>(initialOwned);
@@ -95,56 +100,48 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
           No items in this category yet.
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {filtered.map((item) => {
             const owned = ownedItemIds.has(item.id);
             const isLoading = loadingId === item.id;
             const hasError = errorId === item.id;
             const free = item.price === null || item.price === 0;
             const canAfford = free || balance >= (item.price ?? 0);
+            const icon = CATEGORY_ICONS[item.category] ?? "🎮";
 
             return (
               <div
                 key={item.id}
-                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-3 flex flex-col gap-3"
+                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-3 flex flex-col gap-2"
               >
-                <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-lg aspect-square flex items-center justify-center overflow-hidden">
-                  {item.skinOverlay ? (
-                    <img
-                      src={item.skinOverlay}
-                      alt={item.name}
-                      className="w-full h-full object-contain"
-                      style={{ imageRendering: "pixelated" }}
-                    />
-                  ) : (
-                    <span className="text-[10px] text-[#6a6780]">No preview</span>
-                  )}
+                <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-lg h-14 flex items-center justify-center">
+                  <span className="text-2xl">{icon}</span>
                 </div>
 
                 <div>
-                  <div className="text-[13px] font-medium text-[#e8e6f0] mb-0.5">
+                  <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
                     {item.name}
                   </div>
-                  <div className="text-[10px] text-[#9490b0] leading-relaxed">
+                  <div className="text-[10px] text-[#9490b0] leading-relaxed line-clamp-2">
                     {item.description}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 mt-auto">
-                  <div className="text-[12px] font-medium text-[#f97316]">
+                <div className="flex items-center justify-between gap-1 mt-auto">
+                  <div className="text-[11px] font-medium text-[#f97316]">
                     {free ? "Free" : `✦ ${item.price}`}
                   </div>
                   {owned ? (
-                    <div className="text-[11px] text-[#22c55e] px-3 py-1.5">
+                    <div className="text-[10px] text-[#22c55e]">
                       Owned
                     </div>
                   ) : (
                     <button
                       onClick={() => handleBuy(item)}
                       disabled={isLoading || !canAfford}
-                      className="bg-[#f97316] text-white text-[11px] font-medium px-3 py-1.5 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="bg-[#f97316] text-white text-[10px] font-medium px-2 py-1 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {isLoading ? "Buying..." : !canAfford ? "Can't afford" : "Buy"}
+                      {isLoading ? "..." : !canAfford ? "Can't afford" : "Buy"}
                     </button>
                   )}
                 </div>
