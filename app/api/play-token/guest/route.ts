@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
+const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
+
 function generateGuestUsername(): string {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let suffix = "";
@@ -20,23 +23,23 @@ export async function POST(req: Request) {
 
   const game = await prisma.game.findUnique({
     where: { id: gameId },
-    select: { id: true, status: true },
+    select: { id: true, status: true, isPrivate: true },
   });
 
   if (!game || game.status !== "LIVE") {
     return NextResponse.json({ error: "Game not available" }, { status: 404 });
   }
 
-  // Fetch current VIP and port from orchestrator
-  const orchestratorUrl = process.env.ORCHESTRATOR_URL;
-  const orchestratorSecret = process.env.ORCHESTRATOR_SECRET;
+  if (game.isPrivate) {
+    return NextResponse.json({ error: "This world is currently private." }, { status: 403 });
+  }
 
   let serverHost: string;
   let port: number;
 
   try {
-    const statusRes = await fetch(`${orchestratorUrl}/status`, {
-      headers: { "x-orchestrator-secret": orchestratorSecret! },
+    const statusRes = await fetch(`${ORCHESTRATOR_URL}/status`, {
+      headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
     });
 
     if (!statusRes.ok) {

@@ -85,7 +85,6 @@ export default async function WorldPage({
   const isOwner = session?.user?.id === ownerUser?.id;
   const admin = session?.user?.id ? await isAdmin(session.user.id) : false;
 
-  // Non-LIVE worlds are only visible to the owner or admins
   if (world.status !== "LIVE" && !isOwner && !admin) return notFound();
 
   const onlineSessions = await prisma.gameSession.findMany({
@@ -117,17 +116,18 @@ export default async function WorldPage({
   const ownerBadgeColor = ownerUser ? getHighestBadgeColor(ownerUser.badges) : null;
   const playingNow = world._count.sessions;
 
-  // LIVE: any logged-in user can play
-  // DRAFT, PENDING_REVIEW, REJECTED: owner or admin only
-  // SUSPENDED: no one can play
+  const canAccessPrivate = isOwner || admin;
+
   const canPlay =
     world.status === "SUSPENDED"
       ? false
       : world.status === "LIVE"
-      ? !!session?.user?.id
+      ? world.isPrivate
+        ? canAccessPrivate
+        : !!session?.user?.id
       : isOwner || admin;
 
-  const showGuestPlay = world.status === "LIVE";
+  const showGuestPlay = world.status === "LIVE" && !world.isPrivate;
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
@@ -138,7 +138,6 @@ export default async function WorldPage({
         ← Back to worlds
       </Link>
 
-      {/* Status banner for owner or admin on non-LIVE worlds */}
       {world.status !== "LIVE" && (isOwner || admin) && (
         <div className={`rounded-lg px-3 py-2 text-[11px] mb-4 ${
           world.status === "PENDING_REVIEW"
@@ -156,7 +155,14 @@ export default async function WorldPage({
         </div>
       )}
 
-      {/* Banner */}
+      {world.isPrivate && world.status === "LIVE" && (
+        <div className="bg-[#2d1a0a] border border-[#f9731630] rounded-lg px-3 py-2 text-[11px] text-[#f97316] mb-4">
+          {canAccessPrivate
+            ? "This world is set to private. Only you can join it."
+            : "This world is currently private and not accepting visitors."}
+        </div>
+      )}
+
       <div
         className="h-36 rounded-xl flex items-center justify-center text-5xl mb-4"
         style={{ background: theme.bg, color: theme.color }}
@@ -169,7 +175,6 @@ export default async function WorldPage({
         )}
       </div>
 
-      {/* Header */}
       <div className="flex items-start gap-3 mb-4">
         <div className="flex-1">
           <h1 className="text-[20px] font-medium text-[#e8e6f0] mb-1">{world.title}</h1>
@@ -202,14 +207,19 @@ export default async function WorldPage({
               disabled
               className="bg-[#2d2b3e] text-[#6a6780] text-[14px] font-medium px-6 py-2.5 rounded-xl cursor-not-allowed"
             >
-              {world.status === "SUSPENDED" ? "Suspended" : !session ? "Sign in to play" : "Unavailable"}
+              {world.status === "SUSPENDED"
+                ? "Suspended"
+                : world.isPrivate
+                ? "Private"
+                : !session
+                ? "Sign in to play"
+                : "Unavailable"}
             </button>
           )}
           {showGuestPlay && <GuestPlayButton gameId={world.id} />}
         </div>
       </div>
 
-      {/* Description */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
           About
@@ -222,7 +232,6 @@ export default async function WorldPage({
         )}
       </div>
 
-      {/* Players online */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
           Now playing ({playingNow})
@@ -230,7 +239,6 @@ export default async function WorldPage({
         <PlayersOnline players={onlinePlayers} totalCount={playingNow} />
       </div>
 
-      {/* Reviews */}
       <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-3">
         <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
           Reviews ({world._count.reviews})
@@ -266,7 +274,6 @@ export default async function WorldPage({
         )}
       </div>
 
-      {/* Report link - only for logged-in non-owners on LIVE worlds */}
       {session?.user?.id && !isOwner && world.status === "LIVE" && (
         <div className="text-center mt-2">
           <ReportGameButton gameId={world.id} />
