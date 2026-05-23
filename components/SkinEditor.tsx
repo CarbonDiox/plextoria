@@ -44,8 +44,6 @@ interface Props {
   userId: string;
   initialSkinColor: string;
   initialFaceIndex: number;
-  initialFaceIndex: number;
-  inventoryItems: InventoryItem[];
 }
 
 export function SkinEditor({ userId, initialSkinColor, initialFaceIndex, inventoryItems }: Props) {
