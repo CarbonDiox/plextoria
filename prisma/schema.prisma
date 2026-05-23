@@ -541,3 +541,12 @@ enum SupportStatus {
   OPEN
   CLOSED
 }
+
+model SiteAnnouncement {
+  id        String   @id @default(cuid())
+  message   String
+  type      String   @default("info") // info | warning | maintenance
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
