@@ -10,6 +10,7 @@ import { PlexstarForm } from "@/components/admin/PlexstarForm";
 import { SupportTicketList } from "@/components/admin/SupportTicketList";
 import { RestartAllGames } from "@/components/admin/RestartAllGames";
 import { ShopItemForm } from "@/components/admin/ShopItemForm";
+import { AnnouncementForm } from "@/components/admin/AnnouncementForm";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -59,6 +60,11 @@ export default async function AdminPage() {
     },
   });
 
+  const activeAnnouncement = await prisma.siteAnnouncement.findFirst({
+    where: { isActive: true },
+    orderBy: { createdAt: "desc" },
+  });
+
   const shopItems = await prisma.shopItem.findMany({
     orderBy: { createdAt: "desc" },
   });
@@ -105,6 +111,20 @@ export default async function AdminPage() {
             <div className="text-[10px] text-[#9490b0] mt-0.5">{stat.label}</div>
           </div>
         ))}
+      </div>
+
+      {/* Announcement */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Site announcement
+        </div>
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4">
+          <AnnouncementForm
+            currentMessage={activeAnnouncement?.message ?? null}
+            currentType={activeAnnouncement?.type ?? null}
+            isActive={!!activeAnnouncement}
+          />
+        </div>
       </div>
 
       {/* Server management */}

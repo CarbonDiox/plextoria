@@ -3,7 +3,10 @@ import { Geist } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { BanOverlay } from "@/components/BanOverlay";
+import { AnnouncementBanner } from "@/components/AnnouncementBanner";
+import { CookieNotice } from "@/components/CookieNotice";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 
 const geist = Geist({
@@ -24,9 +27,20 @@ export default async function RootLayout({
   const session = await auth();
   const banned = session?.user?.isBanned === true;
 
+  const announcement = await prisma.siteAnnouncement.findFirst({
+    where: { isActive: true },
+    orderBy: { createdAt: "desc" },
+  });
+
   return (
     <html lang="en" className={`${geist.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[#0d0d12] text-[#e8e6f0]">
+        {announcement && (
+          <AnnouncementBanner
+            message={announcement.message}
+            type={announcement.type as "info" | "warning" | "maintenance"}
+          />
+        )}
         <Navbar />
         <main className="flex flex-col flex-1">{children}</main>
 
@@ -44,6 +58,8 @@ export default async function RootLayout({
             </div>
           </div>
         </footer>
+
+        <CookieNotice />
 
         {banned && (
           <BanOverlay
