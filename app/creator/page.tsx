@@ -5,6 +5,7 @@ import Link from "next/link";
 import SubmitWorldButton from "@/components/SubmitWorldButton";
 import { PlayButton } from "@/app/components/PlayButton";
 import { WorldSettings } from "@/components/WorldSettings";
+import { WorldPrivacyToggle } from "@/components/WorldPrivacyToggle";
 
 const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
 const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
@@ -194,11 +195,19 @@ export default async function CreatorPage() {
                 </div>
 
                 {isOwner && (
-                  <WorldSettings
-                    gameId={world.id}
-                    initialCreativeMode={creativeMode}
-                    disabled={world.status === "SUSPENDED"}
-                  />
+                  <div className="flex flex-col gap-2">
+                    <WorldSettings
+                      gameId={world.id}
+                      initialCreativeMode={creativeMode}
+                      disabled={world.status === "SUSPENDED"}
+                    />
+                    {world.status === "LIVE" && (
+                      <WorldPrivacyToggle
+                        gameId={world.id}
+                        initialIsPrivate={world.isPrivate}
+                      />
+                    )}
+                  </div>
                 )}
               </div>
             );

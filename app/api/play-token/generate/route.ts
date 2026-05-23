@@ -7,7 +7,6 @@ import crypto from "crypto";
 const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
 const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
 
-// A session is considered active if it has no endedAt and heartbeated within the last 90 seconds
 const ACTIVE_HEARTBEAT_THRESHOLD_MS = 90 * 1000;
 
 export async function POST(req: Request) {
@@ -25,24 +24,28 @@ export async function POST(req: Request) {
 
   const game = await prisma.game.findUnique({
     where: { id: gameId },
-    select: { id: true, status: true, ownerId: true },
+    select: { id: true, status: true, ownerId: true, isPrivate: true },
   });
 
   if (!game) {
     return NextResponse.json({ error: "World not found" }, { status: 404 });
   }
 
-  // Suspended worlds cannot be joined by anyone
   if (game.status === "SUSPENDED") {
     return NextResponse.json({ error: "World not available" }, { status: 403 });
   }
 
+  const admin = await isAdmin(session.user.id);
+  const isOwner = game.ownerId === session.user.id;
+
   // Non-LIVE worlds are owner or admin only
-  if (game.status !== "LIVE" && game.ownerId !== session.user.id) {
-    const admin = await isAdmin(session.user.id);
-    if (!admin) {
-      return NextResponse.json({ error: "World not available" }, { status: 403 });
-    }
+  if (game.status !== "LIVE" && !isOwner && !admin) {
+    return NextResponse.json({ error: "World not available" }, { status: 403 });
+  }
+
+  // Private LIVE worlds are owner or admin only
+  if (game.isPrivate && !isOwner && !admin) {
+    return NextResponse.json({ error: "This world is currently private." }, { status: 403 });
   }
 
   const user = await prisma.user.findUnique({
@@ -54,9 +57,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Account not fully set up" }, { status: 400 });
   }
 
-  // Push the skin to the game server. We await this so the file is on disk
-  // before we start or restart the server. If it fails, log and continue --
-  // the player will join with the default skin rather than being blocked.
   try {
     const skinRes = await fetch(`${ORCHESTRATOR_URL}/skin`, {
       method: "POST",
@@ -77,7 +77,6 @@ export async function POST(req: Request) {
   let port: number;
 
   try {
-    // Count sessions active within the last 90 seconds for this world
     const activeSessions = await prisma.gameSession.count({
       where: {
         gameId: game.id,
@@ -89,7 +88,6 @@ export async function POST(req: Request) {
     });
 
     if (activeSessions === 0) {
-      // World is empty -- restart so Luanti picks up the skin texture at startup
       const restartRes = await fetch(
         `${ORCHESTRATOR_URL}/restart?gameId=${gameId}`,
         {
@@ -109,7 +107,6 @@ export async function POST(req: Request) {
       serverHost = restartData.vip;
       port = restartData.port;
     } else {
-      // Players are online -- join without restarting, skin falls back to default this session
       const statusRes = await fetch(`${ORCHESTRATOR_URL}/status`, {
         headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
       });
