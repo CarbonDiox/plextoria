@@ -43,6 +43,38 @@ const PALETTE = [
 
 type Tool = "pencil" | "eraser" | "fill";
 
+type Region = {
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+};
+
+const CATEGORY_REGIONS: Record<string, Region[]> = {
+  HAT: [
+    { label: "Top",   x: 8,  y: 0, w: 8, h: 8, color: "#44ddff" },
+    { label: "Front", x: 8,  y: 8, w: 8, h: 8, color: "#44ff44" },
+    { label: "Right", x: 0,  y: 8, w: 8, h: 8, color: "#ff8800" },
+    { label: "Left",  x: 16, y: 8, w: 8, h: 8, color: "#ff44cc" },
+    { label: "Back",  x: 24, y: 8, w: 8, h: 8, color: "#cc66ff" },
+  ],
+  SHIRT: [
+    { label: "Torso", x: 20, y: 20, w: 8,  h: 12, color: "#44ff44" },
+    { label: "R.Arm", x: 44, y: 20, w: 4,  h: 12, color: "#ff8800" },
+    { label: "L.Arm", x: 44, y: 20, w: 4,  h: 12, color: "#ff44cc" },
+  ],
+  PANTS: [
+    { label: "R.Leg", x: 4, y: 20, w: 4, h: 12, color: "#ff8800" },
+    { label: "L.Leg", x: 4, y: 20, w: 4, h: 12, color: "#ff44cc" },
+  ],
+  SHOES: [
+    { label: "R.Sole", x: 4, y: 28, w: 4, h: 4, color: "#ff8800" },
+    { label: "L.Sole", x: 4, y: 28, w: 4, h: 4, color: "#ff44cc" },
+  ],
+};
+
 function hexToRgba(hex: string): [number, number, number, number] {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -50,27 +82,72 @@ function hexToRgba(hex: string): [number, number, number, number] {
   return [r, g, b, 255];
 }
 
+function drawOverlay(overlayCanvas: HTMLCanvasElement, category: string) {
+  const ctx = overlayCanvas.getContext("2d")!;
+  ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+  // Pixel grid
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= CANVAS_W; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * PIXEL_SIZE, 0);
+    ctx.lineTo(x * PIXEL_SIZE, CANVAS_H * PIXEL_SIZE);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= CANVAS_H; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * PIXEL_SIZE);
+    ctx.lineTo(CANVAS_W * PIXEL_SIZE, y * PIXEL_SIZE);
+    ctx.stroke();
+  }
+
+  // Region outlines + labels
+  const regions = CATEGORY_REGIONS[category] ?? [];
+  for (const region of regions) {
+    const rx = region.x * PIXEL_SIZE;
+    const ry = region.y * PIXEL_SIZE;
+    const rw = region.w * PIXEL_SIZE;
+    const rh = region.h * PIXEL_SIZE;
+
+    // Tinted fill
+    ctx.fillStyle = region.color + "22";
+    ctx.fillRect(rx, ry, rw, rh);
+
+    // Border
+    ctx.strokeStyle = region.color;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(rx + 0.75, ry + 0.75, rw - 1.5, rh - 1.5);
+
+    // Label
+    ctx.fillStyle = region.color;
+    ctx.font = "bold 8px monospace";
+    ctx.fillText(region.label, rx + 2, ry + 9);
+  }
+}
+
 function PixelEditor({
   initialDataUrl,
+  category,
   onUse,
   onCancel,
 }: {
   initialDataUrl: string | null;
+  category: string;
   onUse: (dataUrl: string) => void;
   onCancel: () => void;
 }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [tool, setTool] = useState<Tool>("pencil");
-  const [color, setColor] = useState("#ff4444");
+  const canvasRef    = useRef<HTMLCanvasElement>(null);
+  const overlayRef   = useRef<HTMLCanvasElement>(null);
+  const [tool, setTool]       = useState<Tool>("pencil");
+  const [color, setColor]     = useState("#ff4444");
   const [isDrawing, setIsDrawing] = useState(false);
 
   const getCtx = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return null;
-    return canvas.getContext("2d");
+    return canvasRef.current?.getContext("2d") ?? null;
   }, []);
 
-  // Initialize canvas
+  // Initialize drawing canvas
   useEffect(() => {
     const ctx = getCtx();
     if (!ctx) return;
@@ -86,18 +163,15 @@ function PixelEditor({
     }
   }, [initialDataUrl, getCtx]);
 
-  function drawCheckerboard(ctx: CanvasRenderingContext2D) {
-    const size = PIXEL_SIZE;
-    for (let y = 0; y < CANVAS_H; y++) {
-      for (let x = 0; x < CANVAS_W; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#2d2b3e" : "#1a1825";
-        ctx.fillRect(x * size, y * size, size, size);
-      }
+  // Draw overlay whenever category changes
+  useEffect(() => {
+    if (overlayRef.current) {
+      drawOverlay(overlayRef.current, category);
     }
-  }
+  }, [category]);
 
   function getPixelCoords(e: React.MouseEvent<HTMLCanvasElement>): [number, number] {
-    const canvas = canvasRef.current!;
+    const canvas = overlayRef.current!;
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
@@ -114,9 +188,6 @@ function PixelEditor({
     if (!ctx) return;
     if (tool === "eraser") {
       ctx.clearRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
-      // Redraw checkerboard for this pixel
-      ctx.fillStyle = (x + y) % 2 === 0 ? "#2d2b3e" : "#1a1825";
-      ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
     } else {
       ctx.fillStyle = color;
       ctx.fillRect(x * PIXEL_SIZE, y * PIXEL_SIZE, PIXEL_SIZE, PIXEL_SIZE);
@@ -129,8 +200,8 @@ function PixelEditor({
     const imageData = ctx.getImageData(0, 0, CANVAS_W * PIXEL_SIZE, CANVAS_H * PIXEL_SIZE);
     const data = imageData.data;
 
-    const px = (startX * PIXEL_SIZE) + Math.floor(PIXEL_SIZE / 2);
-    const py = (startY * PIXEL_SIZE) + Math.floor(PIXEL_SIZE / 2);
+    const px = startX * PIXEL_SIZE + Math.floor(PIXEL_SIZE / 2);
+    const py = startY * PIXEL_SIZE + Math.floor(PIXEL_SIZE / 2);
     const idx = (py * CANVAS_W * PIXEL_SIZE + px) * 4;
 
     const targetR = data[idx];
@@ -160,11 +231,10 @@ function PixelEditor({
       const sidx = (spy * CANVAS_W * PIXEL_SIZE + spx) * 4;
 
       if (
-        data[sidx] !== targetR || data[sidx + 1] !== targetG ||
+        data[sidx]     !== targetR || data[sidx + 1] !== targetG ||
         data[sidx + 2] !== targetB || data[sidx + 3] !== targetA
       ) continue;
 
-      // Fill this pixel
       for (let dy = 0; dy < PIXEL_SIZE; dy++) {
         for (let dx = 0; dx < PIXEL_SIZE; dx++) {
           const fidx = ((cy * PIXEL_SIZE + dy) * CANVAS_W * PIXEL_SIZE + (cx * PIXEL_SIZE + dx)) * 4;
@@ -197,23 +267,19 @@ function PixelEditor({
     paintPixel(x, y);
   }
 
-  function handleMouseUp() {
-    setIsDrawing(false);
-  }
+  function handleMouseUp() { setIsDrawing(false); }
 
   function handleClear() {
     const ctx = getCtx();
     if (!ctx) return;
     ctx.clearRect(0, 0, CANVAS_W * PIXEL_SIZE, CANVAS_H * PIXEL_SIZE);
-    drawCheckerboard(ctx);
   }
 
   function handleUse() {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    // Export at 64x32
     const offscreen = document.createElement("canvas");
-    offscreen.width = CANVAS_W;
+    offscreen.width  = CANVAS_W;
     offscreen.height = CANVAS_H;
     const offCtx = offscreen.getContext("2d")!;
     offCtx.imageSmoothingEnabled = false;
@@ -228,12 +294,15 @@ function PixelEditor({
         : "bg-[#0a0a0a] text-[#9490b0] border-[#2d2b3e] hover:text-[#e8e6f0]"
     }`;
 
+  const W = CANVAS_W * PIXEL_SIZE;
+  const H = CANVAS_H * PIXEL_SIZE;
+
   return (
     <div className="flex flex-col gap-3 mt-2">
       <div className="flex items-center gap-2 flex-wrap">
         <button className={toolClass("pencil")} onClick={() => setTool("pencil")}>Pencil</button>
         <button className={toolClass("eraser")} onClick={() => setTool("eraser")}>Eraser</button>
-        <button className={toolClass("fill")} onClick={() => setTool("fill")}>Fill</button>
+        <button className={toolClass("fill")}   onClick={() => setTool("fill")}>Fill</button>
         <div className="flex items-center gap-2 ml-2">
           <span className="text-[10px] text-[#6a6780]">Color</span>
           <input
@@ -266,17 +335,27 @@ function PixelEditor({
       </div>
 
       <div className="overflow-x-auto">
-        <canvas
-          ref={canvasRef}
-          width={CANVAS_W * PIXEL_SIZE}
-          height={CANVAS_H * PIXEL_SIZE}
-          className="border border-[#2d2b3e] rounded-lg cursor-crosshair"
-          style={{ imageRendering: "pixelated" }}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-        />
+        {/* Stack drawing canvas and overlay canvas on top of each other */}
+        <div className="relative inline-block" style={{ width: W, height: H }}>
+          <canvas
+            ref={canvasRef}
+            width={W}
+            height={H}
+            className="absolute top-0 left-0 border border-[#2d2b3e] rounded-lg"
+            style={{ imageRendering: "pixelated" }}
+          />
+          <canvas
+            ref={overlayRef}
+            width={W}
+            height={H}
+            className="absolute top-0 left-0 rounded-lg cursor-crosshair"
+            style={{ imageRendering: "pixelated" }}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={handleMouseUp}
+          />
+        </div>
       </div>
 
       <div className="flex gap-2">
@@ -298,15 +377,15 @@ function PixelEditor({
 }
 
 export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
-  const [items, setItems] = useState<ShopItem[]>(initialItems);
-  const [form, setForm] = useState(emptyForm);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [items, setItems]             = useState<ShopItem[]>(initialItems);
+  const [form, setForm]               = useState(emptyForm);
+  const [editingId, setEditingId]     = useState<string | null>(null);
   const [overlayFilename, setOverlayFilename] = useState<string | null>(null);
-  const [showDesigner, setShowDesigner] = useState(false);
+  const [showDesigner, setShowDesigner]       = useState(false);
   const [designerInitial, setDesignerInitial] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [loading, setLoading]         = useState(false);
+  const [error, setError]             = useState<string | null>(null);
+  const [success, setSuccess]         = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function resetForm() {
@@ -365,9 +444,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
 
     setLoading(true);
     try {
-      const url = editingId
-        ? "/api/admin/shop/update"
-        : "/api/admin/shop/create";
+      const url = editingId ? "/api/admin/shop/update" : "/api/admin/shop/create";
 
       const body: Record<string, unknown> = {
         name: form.name.trim(),
@@ -379,19 +456,16 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
 
       if (editingId) {
         body.id = editingId;
-        if (form.skinOverlay !== null) {
-          body.skinOverlay = form.skinOverlay;
-        }
+        if (form.skinOverlay !== null) body.skinOverlay = form.skinOverlay;
       } else {
         body.skinOverlay = form.skinOverlay;
       }
 
-      const res = await fetch(url, {
+      const res  = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Something went wrong."); return; }
 
@@ -415,7 +489,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin/shop/delete", {
+      const res  = await fetch("/api/admin/shop/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
@@ -434,7 +508,6 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
   const inputClass =
     "w-full bg-[#0a0a0a] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] placeholder-[#6a6780] focus:outline-none focus:border-[#f97316]";
 
-  // Find existing overlay for current editing item
   const existingOverlay = editingId
     ? (items.find((i) => i.id === editingId)?.skinOverlay ?? null)
     : null;
@@ -456,7 +529,6 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
               placeholder="e.g. Cowboy Hat"
             />
           </div>
-
           <div className="flex flex-col gap-1.5">
             <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">Category</label>
             <select
@@ -495,7 +567,6 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
               placeholder="Leave blank for free"
             />
           </div>
-
           <div className="flex flex-col gap-1.5">
             <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
               Skin overlay PNG
@@ -535,6 +606,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
         {showDesigner && (
           <PixelEditor
             initialDataUrl={designerInitial}
+            category={form.category}
             onUse={(dataUrl) => {
               setForm((f) => ({ ...f, skinOverlay: dataUrl }));
               setOverlayFilename("drawn image");
@@ -557,7 +629,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
           </label>
         </div>
 
-        {error && <div className="text-[11px] text-[#e24b4a]">{error}</div>}
+        {error   && <div className="text-[11px] text-[#e24b4a]">{error}</div>}
         {success && <div className="text-[11px] text-[#22c55e]">{success}</div>}
 
         <div className="flex gap-2">
