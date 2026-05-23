@@ -16,7 +16,7 @@ export default function MembersPage() {
     },
     {
       name: "Turbo Builders Club",
-      price: "#11.99",
+      price: "$11.99",
       color: "#ba7517",
       bg: "#2a1a00",
       border: "#ba751755",
