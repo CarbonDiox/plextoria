@@ -45,7 +45,7 @@ export async function POST(req: Request) {
       badges: {
         select: {
           badge: {
-            select: { slug: true },
+            select: { slug: true, color: true },
           },
         },
       },
@@ -76,14 +76,17 @@ export async function POST(req: Request) {
     select: { id: true },
   });
 
-  const badgeSlugs = user.badges.map((b) => b.badge.slug);
+  const badges = user.badges.map((b) => ({
+    slug: b.badge.slug,
+    color: b.badge.color,
+  }));
 
   return NextResponse.json({
     id: user.id,
     username: user.username,
     plexstarBalance: user.plexstarBalance,
     sessionId: session.id,
-    badges: badgeSlugs,
+    badges,
     isGuest: false,
   });
 }
