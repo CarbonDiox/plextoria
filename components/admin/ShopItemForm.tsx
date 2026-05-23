@@ -387,6 +387,8 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
   const [error, setError]             = useState<string | null>(null);
   const [success, setSuccess]         = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef(form);
+  formRef.current = form;
 
   function resetForm() {
     setForm(emptyForm);
@@ -456,9 +458,9 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
 
       if (editingId) {
         body.id = editingId;
-        if (form.skinOverlay !== null) body.skinOverlay = form.skinOverlay;
+        if (formRef.current.skinOverlay !== null) body.skinOverlay = formRef.current.skinOverlay;
       } else {
-        body.skinOverlay = form.skinOverlay;
+        body.skinOverlay = formRef.current.skinOverlay;
       }
 
       const res  = await fetch(url, {
