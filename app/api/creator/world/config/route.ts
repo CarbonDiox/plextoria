@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
   const body = await req.json();
-  const { gameId, creativeMode, pvp, damage, timeSpeed, maxUsers, defaultPrivs } = body;
+  const { gameId, creativeMode, pvp, damage, timeSpeed, maxUsers, defaultPrivs, visitorInteract } = body;
 
   if (!gameId) return NextResponse.json({ error: "Missing gameId." }, { status: 400 });
 
@@ -23,8 +23,9 @@ export async function POST(req: Request) {
   const hasTimeSpeed = timeSpeed !== undefined;
   const hasMaxUsers = maxUsers !== undefined;
   const hasDefaultPrivs = defaultPrivs !== undefined;
+  const hasVisitorInteract = visitorInteract !== undefined;
 
-  if (!hasCreativeMode && !hasPvp && !hasDamage && !hasTimeSpeed && !hasMaxUsers && !hasDefaultPrivs)
+  if (!hasCreativeMode && !hasPvp && !hasDamage && !hasTimeSpeed && !hasMaxUsers && !hasDefaultPrivs && !hasVisitorInteract)
     return NextResponse.json({ error: "No settings provided." }, { status: 400 });
 
   if (hasCreativeMode && typeof creativeMode !== "boolean")
@@ -37,6 +38,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "timeSpeed must be a non-negative integer." }, { status: 400 });
   if (hasMaxUsers && (!Number.isInteger(maxUsers) || maxUsers < 1 || maxUsers > 100))
     return NextResponse.json({ error: "maxUsers must be between 1 and 100." }, { status: 400 });
+  if (hasVisitorInteract && typeof visitorInteract !== "boolean")
+    return NextResponse.json({ error: "visitorInteract must be a boolean." }, { status: 400 });
   if (hasDefaultPrivs) {
     if (typeof defaultPrivs !== "string")
       return NextResponse.json({ error: "defaultPrivs must be a string." }, { status: 400 });
@@ -70,6 +73,7 @@ export async function POST(req: Request) {
   if (hasTimeSpeed) payload.timeSpeed = timeSpeed;
   if (hasMaxUsers) payload.maxUsers = maxUsers;
   if (hasDefaultPrivs) payload.defaultPrivs = defaultPrivs;
+  if (hasVisitorInteract) payload.visitorInteract = visitorInteract;
 
   const res = await fetch(
     `${ORCHESTRATOR_URL}/world/config/set?gameId=${gameId}`,

@@ -21,6 +21,7 @@ interface Props {
   initialTimeSpeed: number;
   initialMaxUsers: number;
   initialDefaultPrivs: string;
+  initialVisitorInteract: boolean;
   disabled?: boolean;
 }
 
@@ -80,6 +81,7 @@ export function WorldSettings({
   initialTimeSpeed,
   initialMaxUsers,
   initialDefaultPrivs,
+  initialVisitorInteract,
   disabled,
 }: Props) {
   const [creativeMode, setCreativeMode] = useState(initialCreativeMode);
@@ -88,6 +90,7 @@ export function WorldSettings({
   const [timeSpeed, setTimeSpeed] = useState(initialTimeSpeed);
   const [maxUsers, setMaxUsers] = useState(initialMaxUsers);
   const [privs, setPrivs] = useState<Set<Priv>>(() => parsePrivs(initialDefaultPrivs));
+  const [visitorInteract, setVisitorInteract] = useState(initialVisitorInteract);
 
   const [timeSpeedInput, setTimeSpeedInput] = useState(String(initialTimeSpeed));
   const [maxUsersInput, setMaxUsersInput] = useState(String(initialMaxUsers));
@@ -157,6 +160,11 @@ export function WorldSettings({
     if (ok) setMaxUsers(parsed);
   }
 
+  async function handleVisitorInteract(value: boolean) {
+    const ok = await save({ visitorInteract: value }, "visitorInteract");
+    if (ok) setVisitorInteract(value);
+  }
+
   async function handlePrivToggle(priv: Priv, checked: boolean) {
     if (priv === "interact") return; // always required, cannot be unchecked
     const next = new Set(privs);
@@ -200,6 +208,14 @@ export function WorldSettings({
         description="Players take damage from the environment and falls."
         value={damage}
         onChange={handleDamage}
+        disabled={busy}
+      />
+
+      <Toggle
+        label="Visitor building"
+        description="Allow visitors to place and break blocks. The world creator and Plextoria staff can always build regardless of this setting."
+        value={visitorInteract}
+        onChange={handleVisitorInteract}
         disabled={busy}
       />
 

@@ -17,6 +17,7 @@ interface WorldConfig {
   timeSpeed: number;
   maxUsers: number;
   defaultPrivs: string;
+  visitorInteract: boolean;
 }
 
 async function getWorldConfig(gameId: string): Promise<WorldConfig> {
@@ -27,6 +28,7 @@ async function getWorldConfig(gameId: string): Promise<WorldConfig> {
     timeSpeed: 72,
     maxUsers: 15,
     defaultPrivs: "interact, shout",
+    visitorInteract: true,
   };
   try {
     const res = await fetch(
@@ -45,6 +47,7 @@ async function getWorldConfig(gameId: string): Promise<WorldConfig> {
       timeSpeed: typeof data.timeSpeed === "number" ? data.timeSpeed : defaults.timeSpeed,
       maxUsers: typeof data.maxUsers === "number" ? data.maxUsers : defaults.maxUsers,
       defaultPrivs: typeof data.defaultPrivs === "string" ? data.defaultPrivs : defaults.defaultPrivs,
+      visitorInteract: typeof data.visitorInteract === "boolean" ? data.visitorInteract : defaults.visitorInteract,
     };
   } catch {
     return defaults;
@@ -228,6 +231,7 @@ export default async function CreatorPage() {
                       initialTimeSpeed={config.timeSpeed}
                       initialMaxUsers={config.maxUsers}
                       initialDefaultPrivs={config.defaultPrivs}
+                      initialVisitorInteract={config.visitorInteract}
                       disabled={world.status === "SUSPENDED"}
                     />
                     {world.status === "LIVE" && (
