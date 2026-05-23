@@ -2,7 +2,7 @@ export default function MembersPage() {
   const tiers = [
     {
       name: "Builders Club",
-      price: "$5.99",
+      price: "$2.99",
       color: "#378add",
       bg: "#0c1c34",
       border: "#378add55",
@@ -16,7 +16,7 @@ export default function MembersPage() {
     },
     {
       name: "Turbo Builders Club",
-      price: "$11.99",
+      price: "$5.99",
       color: "#ba7517",
       bg: "#2a1a00",
       border: "#ba751755",
@@ -30,7 +30,7 @@ export default function MembersPage() {
     },
     {
       name: "Outrageous Builders Club",
-      price: "$19.99",
+      price: "$9.99",
       color: "#7f77dd",
       bg: "#0e0c20",
       border: "#534ab755",
