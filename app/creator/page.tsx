@@ -4,6 +4,27 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import SubmitWorldButton from "@/components/SubmitWorldButton";
 import { PlayButton } from "@/app/components/PlayButton";
+import { WorldSettings } from "@/components/WorldSettings";
+
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
+const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
+
+async function getCreativeMode(gameId: string): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `${ORCHESTRATOR_URL}/world/config/get?gameId=${gameId}`,
+      {
+        headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
+        cache: "no-store",
+      }
+    );
+    if (!res.ok) return false;
+    const data = await res.json();
+    return data.creativeMode ?? false;
+  } catch {
+    return false;
+  }
+}
 
 export default async function CreatorPage() {
   const session = await auth();
@@ -25,6 +46,10 @@ export default async function CreatorPage() {
     },
     orderBy: { createdAt: "desc" },
   });
+
+  const creativeModes = await Promise.all(
+    worlds.map((w) => getCreativeMode(w.id))
+  );
 
   const statusBadge = (status: string) => {
     switch (status) {
@@ -75,9 +100,10 @@ export default async function CreatorPage() {
         </div>
       ) : (
         <div className="flex flex-col gap-4">
-          {worlds.map((world) => {
+          {worlds.map((world, i) => {
             const isOwner = world.developers[0]?.userId === session.user.id;
             const canPlay = world.status !== "SUSPENDED";
+            const creativeMode = creativeModes[i];
             return (
               <div
                 key={world.id}
@@ -97,35 +123,30 @@ export default async function CreatorPage() {
                   {canPlay && <PlayButton gameId={world.id} />}
                 </div>
 
-                {/* Suspended notice */}
                 {world.status === "SUSPENDED" && (
                   <div className="bg-[#200e0e] border border-[#e24b4a28] rounded-lg px-3 py-2 text-[11px] text-[#e24b4a] mb-4">
                     This world has been suspended by staff. Contact support if you believe this is a mistake.
                   </div>
                 )}
 
-                {/* Rejected notice */}
                 {world.status === "REJECTED" && (
                   <div className="bg-[#200e0e] border border-[#e24b4a28] rounded-lg px-3 py-2 text-[11px] text-[#e24b4a] mb-4">
                     This world was not approved for public listing. You can still play it privately, or re-submit after making changes.
                   </div>
                 )}
 
-                {/* Pending review notice */}
                 {world.status === "PENDING_REVIEW" && (
                   <div className="bg-[#1a1c0a] border border-[#3b6d1128] rounded-lg px-3 py-2 text-[11px] text-[#639922] mb-4">
                     This world is under review by staff. You can still play it privately while you wait.
                   </div>
                 )}
 
-                {/* Draft notice */}
                 {world.status === "DRAFT" && (
                   <div className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[11px] text-[#9490b0] mb-4">
                     This world is private. Only you can join it. Submit it for review when you&apos;re ready to go public.
                   </div>
                 )}
 
-                {/* Stats */}
                 <div className="grid grid-cols-3 gap-2 mb-4">
                   {[
                     { value: world.totalPlays.toString(), label: "Total plays" },
@@ -146,8 +167,7 @@ export default async function CreatorPage() {
                   ))}
                 </div>
 
-                {/* Actions */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 mb-4">
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       { label: "Edit listing", icon: "✏️" },
@@ -164,7 +184,6 @@ export default async function CreatorPage() {
                     ))}
                   </div>
 
-                  {/* Submit for review -- owner only, DRAFT or REJECTED */}
                   {isOwner && (world.status === "DRAFT" || world.status === "REJECTED") && (
                     <SubmitWorldButton
                       gameId={world.id}
@@ -173,6 +192,14 @@ export default async function CreatorPage() {
                     />
                   )}
                 </div>
+
+                {isOwner && (
+                  <WorldSettings
+                    gameId={world.id}
+                    initialCreativeMode={creativeMode}
+                    disabled={world.status === "SUSPENDED"}
+                  />
+                )}
               </div>
             );
           })}
