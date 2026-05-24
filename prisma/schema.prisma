@@ -498,14 +498,8 @@ enum ReportStatus {
 }
 
 enum ShopItemCategory {
-  HAT
-  SHIRT
-  PANTS
-  SHOES
+  SKIN
   FACE
-  CAPE
-  GEAR
-  BUNDLE
 }
 
 enum TransactionType {
