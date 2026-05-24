@@ -17,26 +17,24 @@ type Props = {
   plexstarBalance: number;
 };
 
-const CATEGORIES = ["ALL", "HAT", "SHIRT", "PANTS", "SHOES", "FACE", "CAPE", "GEAR", "BUNDLE"];
+const CATEGORIES = ["ALL", "SKIN", "FACE"];
 
 const CATEGORY_LABELS: Record<string, string> = {
-  ALL: "All", HAT: "Hats", SHIRT: "Shirts", PANTS: "Pants", SHOES: "Shoes",
-  FACE: "Faces", CAPE: "Capes", GEAR: "Gear", BUNDLE: "Bundles",
+  ALL: "All", SKIN: "Skins", FACE: "Faces",
 };
 
 const CATEGORY_ICONS: Record<string, string> = {
-  HAT: "🎩", SHIRT: "👕", PANTS: "👖", SHOES: "👟", FACE: "😶",
-  CAPE: "🦸", GEAR: "⚙️", BUNDLE: "📦",
+  SKIN: "🧍", FACE: "😶",
 };
 
 export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: initialBalance }: Props) {
   const [activeCategory, setActiveCategory] = useState("ALL");
-  const [ownedItemIds, setOwnedItemIds] = useState<Set<string>>(initialOwned);
-  const [balance, setBalance] = useState(initialBalance);
-  const [loadingId, setLoadingId] = useState<string | null>(null);
-  const [errorId, setErrorId] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [selectedItem, setSelectedItem] = useState<ShopItem | null>(null);
+  const [ownedItemIds, setOwnedItemIds]     = useState<Set<string>>(initialOwned);
+  const [balance, setBalance]               = useState(initialBalance);
+  const [loadingId, setLoadingId]           = useState<string | null>(null);
+  const [errorId, setErrorId]               = useState<string | null>(null);
+  const [errorMsg, setErrorMsg]             = useState<string | null>(null);
+  const [selectedItem, setSelectedItem]     = useState<ShopItem | null>(null);
 
   const filtered = activeCategory === "ALL"
     ? items
@@ -51,7 +49,7 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
     setErrorId(null);
     setErrorMsg(null);
     try {
-      const res = await fetch("/api/shop/buy", {
+      const res  = await fetch("/api/shop/buy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ itemId: item.id }),
@@ -64,9 +62,6 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
       }
       setOwnedItemIds((prev) => new Set([...prev, item.id]));
       setBalance((prev) => prev - (item.price ?? 0));
-      if (selectedItem?.id === item.id) {
-        setSelectedItem({ ...item });
-      }
     } catch {
       setErrorId(item.id);
       setErrorMsg("Something went wrong.");
@@ -77,7 +72,6 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
 
   return (
     <div>
-      {/* Modal */}
       {selectedItem && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
@@ -91,7 +85,7 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
               <div>
                 <div className="text-[15px] font-medium text-[#e8e6f0]">{selectedItem.name}</div>
                 <div className="text-[11px] text-[#9490b0] mt-0.5">
-                  {CATEGORY_LABELS[selectedItem.category]}
+                  {CATEGORY_LABELS[selectedItem.category] ?? selectedItem.category}
                 </div>
               </div>
               <button
@@ -115,15 +109,11 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
               )}
             </div>
 
-            <div className="text-[12px] text-[#9490b0] leading-relaxed">
-              {selectedItem.description}
-            </div>
+            <div className="text-[12px] text-[#9490b0] leading-relaxed">{selectedItem.description}</div>
 
             <div className="flex items-center justify-between gap-3">
               <div className="text-[14px] font-medium text-[#f97316]">
-                {selectedItem.price === null || selectedItem.price === 0
-                  ? "Free"
-                  : `✦ ${selectedItem.price}`}
+                {selectedItem.price === null || selectedItem.price === 0 ? "Free" : `✦ ${selectedItem.price}`}
               </div>
               {ownedItemIds.has(selectedItem.id) ? (
                 <div className="text-[12px] text-[#22c55e]">Owned</div>
@@ -132,19 +122,13 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
                   onClick={() => handleBuy(selectedItem)}
                   disabled={
                     loadingId === selectedItem.id ||
-                    (selectedItem.price !== null &&
-                      selectedItem.price > 0 &&
-                      balance < selectedItem.price)
+                    (selectedItem.price !== null && selectedItem.price > 0 && balance < selectedItem.price)
                   }
                   className="bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {loadingId === selectedItem.id
-                    ? "Buying..."
-                    : selectedItem.price !== null &&
-                      selectedItem.price > 0 &&
-                      balance < selectedItem.price
-                    ? "Can't afford"
-                    : "Buy"}
+                  {loadingId === selectedItem.id ? "Buying..." :
+                    selectedItem.price !== null && selectedItem.price > 0 && balance < selectedItem.price
+                    ? "Can't afford" : "Buy"}
                 </button>
               )}
             </div>
@@ -179,16 +163,14 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
       </div>
 
       {filtered.length === 0 ? (
-        <div className="text-center text-[12px] text-[#6a6780] py-12">
-          No items in this category yet.
-        </div>
+        <div className="text-center text-[12px] text-[#6a6780] py-12">No items in this category yet.</div>
       ) : (
         <div className="grid grid-cols-3 gap-2">
           {filtered.map((item) => {
-            const owned = ownedItemIds.has(item.id);
-            const free = item.price === null || item.price === 0;
+            const owned    = ownedItemIds.has(item.id);
+            const free     = item.price === null || item.price === 0;
             const canAfford = free || balance >= (item.price ?? 0);
-            const icon = CATEGORY_ICONS[item.category] ?? "🎮";
+            const icon     = CATEGORY_ICONS[item.category] ?? "🎮";
 
             return (
               <div
@@ -199,16 +181,10 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
                 <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-lg h-14 flex items-center justify-center">
                   <span className="text-2xl">{icon}</span>
                 </div>
-
                 <div>
-                  <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">
-                    {item.name}
-                  </div>
-                  <div className="text-[10px] text-[#9490b0] leading-relaxed line-clamp-2">
-                    {item.description}
-                  </div>
+                  <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">{item.name}</div>
+                  <div className="text-[10px] text-[#9490b0] leading-relaxed line-clamp-2">{item.description}</div>
                 </div>
-
                 <div className="flex items-center justify-between gap-1 mt-auto">
                   <div className="text-[11px] font-medium text-[#f97316]">
                     {free ? "Free" : `✦ ${item.price}`}
