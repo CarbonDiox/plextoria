@@ -1,5 +1,5 @@
 -- Delete all inventory records for items with old categories
-DELETE FROM "user_inventory" WHERE "itemId" IN (
+DELETE FROM "user_inventory" WHERE "item_id" IN (
   SELECT id FROM "shop_items" WHERE category != 'FACE'
 );
 
