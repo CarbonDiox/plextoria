@@ -104,6 +104,10 @@ export async function POST(req: Request) {
         const r = presetData[i], g = presetData[i+1], b = presetData[i+2], a = presetData[i+3];
         if (a === 0) continue; // transparent -- skip
         if (r === presetSkinR && g === presetSkinG && b === presetSkinB) continue; // skin tone -- skip
+        // Skip face region so user's chosen face preset always wins
+        const pixelX = (i / 4) % presetInfo.width;
+        const pixelY = Math.floor((i / 4) / presetInfo.width);
+        if (pixelX >= 8 && pixelX < 16 && pixelY >= 8 && pixelY < 16) continue;
         maskData[i] = r; maskData[i+1] = g; maskData[i+2] = b; maskData[i+3] = a;
       }
 
