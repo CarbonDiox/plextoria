@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import sharp from "sharp";
 import defaultSkin from "@/lib/defaultSkin";
 
-const DEFAULT_SKIN_COLOR = [0xf5, 0xc9, 0x18];
+const DEFAULT_SKIN_COLOR: [number, number, number] = [0xf5, 0xc9, 0x18];
 
 const N = null, K = "#1a1a1a", W = "#ffffff";
 type FP = string | null;
@@ -27,8 +27,7 @@ function hexToRgb(hex: string): [number, number, number] {
 }
 
 function base64ToBuffer(dataUrl: string): Buffer {
-  const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
-  return Buffer.from(base64, "base64");
+  return Buffer.from(dataUrl.replace(/^data:image\/png;base64,/, ""), "base64");
 }
 
 export async function POST(req: Request) {
@@ -43,47 +42,23 @@ export async function POST(req: Request) {
 
   const [newR, newG, newB] = hexToRgb(skinColor);
 
-  // Use equipped skin as base if provided, otherwise use default skin
-  let baseBuffer: Buffer;
-  let skinColorToReplace = DEFAULT_SKIN_COLOR;
-
-  if (equippedSkinId) {
-    const skinItem = await prisma.shopItem.findUnique({
-      where: { id: equippedSkinId },
-      select: { skinOverlay: true },
-    });
-    if (skinItem?.skinOverlay) {
-      baseBuffer = base64ToBuffer(skinItem.skinOverlay);
-      // Detect the skin color from the preset skin (x=0, y=8)
-      const { data: skinData } = await sharp(baseBuffer).raw().toBuffer({ resolveWithObject: true });
-      const idx = (8 * 64 + 0) * 4;
-      skinColorToReplace = [skinData[idx], skinData[idx + 1], skinData[idx + 2]];
-    } else {
-      baseBuffer = base64ToBuffer(defaultSkin);
-    }
-  } else {
-    baseBuffer = base64ToBuffer(defaultSkin);
-  }
-
-  const { data, info } = await sharp(baseBuffer)
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
+  // Step 1: always start from defaultSkin and recolor skin tone
+  const baseBuffer = base64ToBuffer(defaultSkin);
+  const { data, info } = await sharp(baseBuffer).raw().toBuffer({ resolveWithObject: true });
   const W64 = info.width;
 
-  // Replace skin color pixels
   for (let i = 0; i < data.length; i += 4) {
     if (
-      data[i]     === skinColorToReplace[0] &&
-      data[i + 1] === skinColorToReplace[1] &&
-      data[i + 2] === skinColorToReplace[2] &&
+      data[i]     === DEFAULT_SKIN_COLOR[0] &&
+      data[i + 1] === DEFAULT_SKIN_COLOR[1] &&
+      data[i + 2] === DEFAULT_SKIN_COLOR[2] &&
       data[i + 3] === 255
     ) {
       data[i] = newR; data[i + 1] = newG; data[i + 2] = newB;
     }
   }
 
-  // Apply face preset to face region (x=8-15, y=8-15)
+  // Step 2: apply face preset
   const face = FACES[faceIndex ?? 0] ?? FACES[0];
   face.px.forEach((px, i) => {
     const fx = 8 + (i % 8);
@@ -97,9 +72,49 @@ export async function POST(req: Request) {
     }
   });
 
-  const recoloredBuffer = await sharp(data, {
+  let recoloredBuffer = await sharp(data, {
     raw: { width: info.width, height: info.height, channels: 4 },
   }).png().toBuffer();
+
+  // Step 3: if a preset skin is equipped, composite its non-skin-tone pixels on top
+  if (equippedSkinId) {
+    const skinItem = await prisma.shopItem.findUnique({
+      where: { id: equippedSkinId },
+      select: { skinOverlay: true },
+    });
+
+    if (skinItem?.skinOverlay) {
+      const presetBuffer = base64ToBuffer(skinItem.skinOverlay);
+      const { data: presetData, info: presetInfo } = await sharp(presetBuffer)
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+
+      // Sample the preset skin's skin tone color at x=0,y=8
+      const sampleIdx = (8 * presetInfo.width + 0) * 4;
+      const presetSkinR = presetData[sampleIdx];
+      const presetSkinG = presetData[sampleIdx + 1];
+      const presetSkinB = presetData[sampleIdx + 2];
+
+      // Build a mask image: only pixels that are NOT the preset skin tone
+      // and NOT transparent are kept -- these are the clothing/hair pixels
+      const maskData = Buffer.alloc(presetData.length, 0);
+      for (let i = 0; i < presetData.length; i += 4) {
+        const r = presetData[i], g = presetData[i+1], b = presetData[i+2], a = presetData[i+3];
+        if (a === 0) continue; // transparent -- skip
+        if (r === presetSkinR && g === presetSkinG && b === presetSkinB) continue; // skin tone -- skip
+        maskData[i] = r; maskData[i+1] = g; maskData[i+2] = b; maskData[i+3] = a;
+      }
+
+      const maskBuffer = await sharp(maskData, {
+        raw: { width: presetInfo.width, height: presetInfo.height, channels: 4 },
+      }).png().toBuffer();
+
+      recoloredBuffer = await sharp(recoloredBuffer)
+        .composite([{ input: maskBuffer, top: 0, left: 0 }])
+        .png()
+        .toBuffer();
+    }
+  }
 
   const skinData = `data:image/png;base64,${recoloredBuffer.toString("base64")}`;
 
