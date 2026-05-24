@@ -36,11 +36,8 @@ export async function Navbar() {
 
   return (
     <nav className="bg-[#16151f] border-b border-[#2d2b3e] h-[50px] flex items-center px-4 gap-1">
-      <Link
-        href="/"
-        className="text-[#f97316] font-medium text-[15px] tracking-tight mr-2 flex-shrink-0"
-      >
-        Plextoria
+      <Link href="/" className="flex-shrink-0 mr-2">
+        <img src="/plextoria-logo.png" alt="Plextoria" className="h-[32px] w-auto" />
       </Link>
 
       <Link href="/" className="nav-link">Home</Link>
