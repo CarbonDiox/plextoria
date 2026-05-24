@@ -35,7 +35,9 @@ export async function POST(req: Request) {
   if (!session?.user?.id)
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
-  const { skinColor, faceIndex, equippedSkinId } = await req.json();
+  const body = await req.json();
+  console.log("[generate] body:", JSON.stringify(body));
+  const { skinColor, faceIndex, equippedSkinId } = body;
 
   if (!skinColor || !/^#[0-9a-f]{6}$/i.test(skinColor))
     return NextResponse.json({ error: "Invalid skin color." }, { status: 400 });
