@@ -19,7 +19,7 @@ export async function GET(
         where: { isEquipped: true },
         include: {
           item: {
-            select: { skinOverlay: true },
+            select: { skinOverlay: true, category: true },
           },
         },
       },
@@ -35,7 +35,9 @@ export async function GET(
 
   const baseBuffer = base64ToBuffer(baseSkinData);
 
+  // SKIN items are already baked into skinData by the generate route -- exclude them here
   const overlays = (user?.inventory ?? [])
+    .filter((inv) => (inv.item.category as string) !== "SKIN")
     .map((inv) => inv.item.skinOverlay)
     .filter((o): o is string => o !== null && o !== undefined);
 
