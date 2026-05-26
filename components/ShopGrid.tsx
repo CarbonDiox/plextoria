@@ -194,7 +194,7 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
                 onClick={() => setSelectedItem(item)}
               >
                 {/* overflow-hidden clips any image that would otherwise break the aspect-square constraint */}
-                <div className="bg-[#0a0a0a] w-full aspect-square flex items-center justify-center overflow-hidden">
+                <div className="bg-[#0a0a0a] w-full aspect-[3/4] flex items-center justify-center overflow-hidden">
                   {item.previewImage ? (
                     <img
                       src={item.previewImage}
