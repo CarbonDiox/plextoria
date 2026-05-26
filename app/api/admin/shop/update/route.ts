@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { id, name, description, category, price, skinOverlay, previewImage, isAvailable } = await req.json();
+  const { id, name, description, category, price, skinOverlay, previewImage, isAvailable, releasedAt } = await req.json();
 
   if (!id) return NextResponse.json({ error: "Missing item id." }, { status: 400 });
   if (!name || !category) return NextResponse.json({ error: "Name and category are required." }, { status: 400 });
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
       ...(skinOverlay !== undefined && { skinOverlay: skinOverlay || null }),
       ...(previewImage !== undefined && { previewImage: previewImage || null }),
       isAvailable: isAvailable ?? true,
+      releasedAt: releasedAt ? new Date(releasedAt) : null,
     },
   });
 

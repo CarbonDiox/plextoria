@@ -10,6 +10,7 @@ type ShopItem = {
   price: number | null;
   skinOverlay: string | null;
   previewImage: string | null;
+  releasedAt: string | null;
 };
 
 type Props = {
@@ -27,6 +28,14 @@ const CATEGORY_LABELS: Record<string, string> = {
 const CATEGORY_ICONS: Record<string, string> = {
   SKIN: "🧍", FACE: "😶",
 };
+
+function formatReleasedAt(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: initialBalance }: Props) {
   const [activeCategory, setActiveCategory] = useState("ALL");
@@ -97,7 +106,7 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
               </button>
             </div>
 
-            <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl flex items-center justify-center">
+            <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl flex items-center justify-center overflow-hidden">
               {selectedItem.previewImage ? (
                 <img
                   src={selectedItem.previewImage}
@@ -105,11 +114,17 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
                   className="w-full h-auto object-contain"
                 />
               ) : (
-                <span className="text-4xl">{CATEGORY_ICONS[selectedItem.category] ?? "🎮"}</span>
+                <span className="text-4xl p-6">{CATEGORY_ICONS[selectedItem.category] ?? "🎮"}</span>
               )}
             </div>
 
             <div className="text-[12px] text-[#9490b0] leading-relaxed">{selectedItem.description}</div>
+
+            {selectedItem.releasedAt && (
+              <div className="text-[11px] text-[#6a6780]">
+                Added {formatReleasedAt(selectedItem.releasedAt)}
+              </div>
+            )}
 
             <div className="flex items-center justify-between gap-3">
               <div className="text-[14px] font-medium text-[#f97316]">
@@ -178,7 +193,8 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
                 className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden flex flex-col cursor-pointer hover:border-[#9490b0] transition-colors"
                 onClick={() => setSelectedItem(item)}
               >
-                <div className="bg-[#0a0a0a] w-full aspect-square flex items-center justify-center">
+                {/* overflow-hidden clips any image that would otherwise break the aspect-square constraint */}
+                <div className="bg-[#0a0a0a] w-full aspect-square flex items-center justify-center overflow-hidden">
                   {item.previewImage ? (
                     <img
                       src={item.previewImage}
@@ -203,6 +219,11 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
                       </div>
                     )}
                   </div>
+                  {item.releasedAt && (
+                    <div className="text-[10px] text-[#6a6780]">
+                      {formatReleasedAt(item.releasedAt)}
+                    </div>
+                  )}
                 </div>
               </div>
             );

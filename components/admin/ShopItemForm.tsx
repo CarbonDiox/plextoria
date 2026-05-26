@@ -11,6 +11,7 @@ type ShopItem = {
   skinOverlay: string | null;
   previewImage: string | null;
   isAvailable: boolean;
+  releasedAt: Date | string | null;
   createdAt: Date;
 };
 
@@ -21,12 +22,22 @@ const CATEGORY_LABELS: Record<string, string> = {
   FACE: "Face",
 };
 
+function todayIso(): string {
+  return new Date().toISOString().split("T")[0];
+}
+
+function toDateInput(val: Date | string | null): string {
+  if (!val) return "";
+  return new Date(val).toISOString().split("T")[0];
+}
+
 const emptyForm = {
   name: "",
   description: "",
   category: "SKIN",
   price: "",
   isAvailable: true,
+  releasedAt: todayIso(),
   skinOverlay: null as string | null,
   previewImage: null as string | null,
 };
@@ -352,6 +363,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
       category: item.category,
       price: item.price !== null ? String(item.price) : "",
       isAvailable: item.isAvailable,
+      releasedAt: toDateInput(item.releasedAt),
       skinOverlay: null,
       previewImage: null,
     });
@@ -420,6 +432,7 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
         category: form.category,
         price: form.price !== "" ? parseInt(form.price, 10) : null,
         isAvailable: form.isAvailable,
+        releasedAt: form.releasedAt ? new Date(form.releasedAt).toISOString() : null,
       };
 
       if (editingId) {
@@ -523,18 +536,29 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
-            Price (Plexstars)
-          </label>
-          <input
-            className={inputClass}
-            type="number"
-            min={0}
-            value={form.price}
-            onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-            placeholder="Leave blank for free"
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
+              Price (Plexstars)
+            </label>
+            <input
+              className={inputClass}
+              type="number"
+              min={0}
+              value={form.price}
+              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+              placeholder="Leave blank for free"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">Date added</label>
+            <input
+              className={inputClass}
+              type="date"
+              value={form.releasedAt}
+              onChange={(e) => setForm((f) => ({ ...f, releasedAt: e.target.value }))}
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -685,10 +709,13 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
                 ) : null}
                 <div className="min-w-0">
                   <div className="text-[13px] font-medium text-[#e8e6f0] truncate">{item.name}</div>
-                  <div className="text-[10px] text-[#9490b0] flex items-center gap-2 mt-0.5">
+                  <div className="text-[10px] text-[#9490b0] flex items-center gap-2 mt-0.5 flex-wrap">
                     <span>{CATEGORY_LABELS[item.category] ?? item.category}</span>
                     <span>·</span>
                     <span>{item.price !== null ? `✦ ${item.price}` : "Free"}</span>
+                    {item.releasedAt && (
+                      <><span>·</span><span>{new Date(item.releasedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span></>
+                    )}
                     {!item.isAvailable && (
                       <><span>·</span><span className="text-[#e24b4a]">Unavailable</span></>
                     )}

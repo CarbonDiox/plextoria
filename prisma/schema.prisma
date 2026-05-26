@@ -350,20 +350,21 @@ model PlexstarTransaction {
 }
 
 model ShopItem {
-  id          String           @id @default(uuid())
-  name        String           @db.VarChar(100)
-  description String
-  category    ShopItemCategory
-  skinOverlay String?          @map("skin_overlay")
+  id           String           @id @default(uuid())
+  name         String           @db.VarChar(100)
+  description  String
+  category     ShopItemCategory
+  skinOverlay  String?          @map("skin_overlay")
   previewImage String?          @map("preview_image")
-  price       Int?
-  isLimited   Boolean          @default(false) @map("is_limited")
-  isBundle    Boolean          @default(false) @map("is_bundle")
-  isAvailable Boolean          @default(true) @map("is_available")
-  createdAt   DateTime         @default(now()) @map("created_at")
-  auctions    Auction[]
-  orders      ShopOrder[]
-  inventory   UserInventory[]
+  price        Int?
+  isLimited    Boolean          @default(false) @map("is_limited")
+  isBundle     Boolean          @default(false) @map("is_bundle")
+  isAvailable  Boolean          @default(true) @map("is_available")
+  releasedAt   DateTime?        @map("released_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  auctions     Auction[]
+  orders       ShopOrder[]
+  inventory    UserInventory[]
 
   @@map("shop_items")
 }
