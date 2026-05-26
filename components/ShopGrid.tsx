@@ -10,7 +10,7 @@ type ShopItem = {
   price: number | null;
   skinOverlay: string | null;
   previewImage: string | null;
-  releasedAt: string | null;
+  releasedAt: Date | string | null;
 };
 
 type Props = {
@@ -29,7 +29,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   SKIN: "🧍", FACE: "😶",
 };
 
-function formatReleasedAt(dateStr: string): string {
+function formatReleasedAt(dateStr: Date | string): string {
   return new Date(dateStr).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
