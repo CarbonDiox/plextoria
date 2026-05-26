@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 
@@ -23,17 +23,18 @@ export default function PublishPage() {
     hasPlexstarShop: false,
   });
 
-  if (status === "loading") {
+  useEffect(() => {
+    if (status !== "loading" && !session) {
+      router.replace("/api/auth/signin");
+    }
+  }, [status, session, router]);
+
+  if (status === "loading" || !session) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-6 w-full flex items-center justify-center min-h-[200px]">
         <div className="text-[12px] text-[#9490b0]">Loading...</div>
       </div>
     );
-  }
-
-  if (!session) {
-    router.replace("/api/auth/signin");
-    return null;
   }
 
   const handleSubmit = async () => {
