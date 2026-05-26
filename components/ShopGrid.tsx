@@ -97,12 +97,12 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
               </button>
             </div>
 
-            <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl overflow-hidden aspect-square flex items-center justify-center">
+            <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl flex items-center justify-center">
               {selectedItem.previewImage ? (
                 <img
                   src={selectedItem.previewImage}
                   alt={selectedItem.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-auto object-contain"
                 />
               ) : (
                 <span className="text-4xl">{CATEGORY_ICONS[selectedItem.category] ?? "🎮"}</span>
