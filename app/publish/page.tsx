@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 const categories = [
   "Sandbox", "Building", "Adventure", "Survival",
@@ -11,6 +12,7 @@ const categories = [
 
 export default function PublishPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -20,6 +22,19 @@ export default function PublishPage() {
     category: "",
     hasPlexstarShop: false,
   });
+
+  if (status === "loading") {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-6 w-full flex items-center justify-center min-h-[200px]">
+        <div className="text-[12px] text-[#9490b0]">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!session) {
+    router.replace("/api/auth/signin");
+    return null;
+  }
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -56,7 +71,7 @@ export default function PublishPage() {
           onClick={() => step > 1 ? setStep(step - 1) : router.back()}
           className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[11px] px-3 py-1.5 rounded-lg"
         >
-          ← Back
+          &larr; Back
         </button>
         <div>
           <h1 className="text-[15px] font-medium text-[#e8e6f0]">Create a world</h1>
@@ -182,7 +197,7 @@ export default function PublishPage() {
               disabled={!form.title || !form.category}
               className="bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              Next →
+              Next &rarr;
             </button>
           </div>
         </div>
@@ -225,7 +240,7 @@ export default function PublishPage() {
               onClick={() => setStep(1)}
               className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[12px] px-4 py-2 rounded-lg"
             >
-              ← Back
+              &larr; Back
             </button>
             <button
               onClick={handleSubmit}
