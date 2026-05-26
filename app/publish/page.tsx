@@ -12,7 +12,7 @@ const categories = [
 
 export default function PublishPage() {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { data: session, status } = useSession({ required: true });
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -22,12 +22,6 @@ export default function PublishPage() {
     category: "",
     hasPlexstarShop: false,
   });
-
-  useEffect(() => {
-    if (status !== "loading" && !session) {
-      router.replace("/api/auth/signin");
-    }
-  }, [status, session, router]);
 
   if (status === "loading" || !session) {
     return (
