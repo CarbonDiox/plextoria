@@ -9,6 +9,7 @@ type ShopItem = {
   category: string;
   price: number | null;
   skinOverlay: string | null;
+  previewImage: string | null;
 };
 
 type Props = {
@@ -96,13 +97,12 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
               </button>
             </div>
 
-            <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl flex items-center justify-center p-6">
-              {selectedItem.skinOverlay ? (
+            <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl overflow-hidden aspect-square flex items-center justify-center">
+              {selectedItem.previewImage ? (
                 <img
-                  src={selectedItem.skinOverlay}
+                  src={selectedItem.previewImage}
                   alt={selectedItem.name}
-                  className="w-48 h-24 object-contain"
-                  style={{ imageRendering: "pixelated" }}
+                  className="w-full h-full object-cover"
                 />
               ) : (
                 <span className="text-4xl">{CATEGORY_ICONS[selectedItem.category] ?? "🎮"}</span>
@@ -167,35 +167,42 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
       ) : (
         <div className="grid grid-cols-3 gap-2">
           {filtered.map((item) => {
-            const owned    = ownedItemIds.has(item.id);
-            const free     = item.price === null || item.price === 0;
+            const owned     = ownedItemIds.has(item.id);
+            const free      = item.price === null || item.price === 0;
             const canAfford = free || balance >= (item.price ?? 0);
-            const icon     = CATEGORY_ICONS[item.category] ?? "🎮";
+            const icon      = CATEGORY_ICONS[item.category] ?? "🎮";
 
             return (
               <div
                 key={item.id}
-                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-3 flex flex-col gap-2 cursor-pointer hover:border-[#9490b0] transition-colors"
+                className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden flex flex-col cursor-pointer hover:border-[#9490b0] transition-colors"
                 onClick={() => setSelectedItem(item)}
               >
-                <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-lg h-14 flex items-center justify-center">
-                  <span className="text-2xl">{icon}</span>
-                </div>
-                <div>
-                  <div className="text-[12px] font-medium text-[#e8e6f0] mb-0.5 truncate">{item.name}</div>
-                  <div className="text-[10px] text-[#9490b0] leading-relaxed line-clamp-2">{item.description}</div>
-                </div>
-                <div className="flex items-center justify-between gap-1 mt-auto">
-                  <div className="text-[11px] font-medium text-[#f97316]">
-                    {free ? "Free" : `✦ ${item.price}`}
-                  </div>
-                  {owned ? (
-                    <div className="text-[10px] text-[#22c55e]">Owned</div>
+                <div className="bg-[#0a0a0a] w-full aspect-square flex items-center justify-center">
+                  {item.previewImage ? (
+                    <img
+                      src={item.previewImage}
+                      alt={item.name}
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
-                    <div className={`text-[10px] font-medium ${canAfford ? "text-[#9490b0]" : "text-[#6a6780]"}`}>
-                      {canAfford ? "Tap to view" : "Can't afford"}
-                    </div>
+                    <span className="text-2xl">{icon}</span>
                   )}
+                </div>
+                <div className="p-2 flex flex-col gap-1">
+                  <div className="text-[12px] font-medium text-[#e8e6f0] truncate">{item.name}</div>
+                  <div className="flex items-center justify-between gap-1">
+                    <div className="text-[11px] font-medium text-[#f97316]">
+                      {free ? "Free" : `✦ ${item.price}`}
+                    </div>
+                    {owned ? (
+                      <div className="text-[10px] text-[#22c55e]">Owned</div>
+                    ) : (
+                      <div className={`text-[10px] font-medium ${canAfford ? "text-[#9490b0]" : "text-[#6a6780]"}`}>
+                        {canAfford ? "Tap to view" : "Can't afford"}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             );

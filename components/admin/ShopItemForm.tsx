@@ -9,6 +9,7 @@ type ShopItem = {
   category: string;
   price: number | null;
   skinOverlay: string | null;
+  previewImage: string | null;
   isAvailable: boolean;
   createdAt: Date;
 };
@@ -27,6 +28,7 @@ const emptyForm = {
   price: "",
   isAvailable: true,
   skinOverlay: null as string | null,
+  previewImage: null as string | null,
 };
 
 const CANVAS_W = 64;
@@ -67,7 +69,6 @@ function drawOverlay(overlayCanvas: HTMLCanvasElement, category: string) {
   const ctx = overlayCanvas.getContext("2d")!;
   ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
 
-  // Pixel grid
   ctx.strokeStyle = "rgba(255,255,255,0.08)";
   ctx.lineWidth = 0.5;
   for (let x = 0; x <= CANVAS_W; x++) {
@@ -83,7 +84,6 @@ function drawOverlay(overlayCanvas: HTMLCanvasElement, category: string) {
     ctx.stroke();
   }
 
-  // Region outlines + labels
   const regions = CATEGORY_REGIONS[category] ?? [];
   for (const region of regions) {
     const rx = region.x * PIXEL_SIZE;
@@ -317,25 +317,31 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
   const [items, setItems]         = useState<ShopItem[]>(initialItems);
   const [form, setForm]           = useState(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [overlayFilename, setOverlayFilename] = useState<string | null>(null);
-  const [showDesigner, setShowDesigner]       = useState(false);
-  const [designerInitial, setDesignerInitial] = useState<string | null>(null);
+  const [overlayFilename, setOverlayFilename]       = useState<string | null>(null);
+  const [previewFilename, setPreviewFilename]       = useState<string | null>(null);
+  const [showDesigner, setShowDesigner]             = useState(false);
+  const [designerInitial, setDesignerInitial]       = useState<string | null>(null);
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState<string | null>(null);
   const [success, setSuccess]     = useState<string | null>(null);
-  const fileInputRef   = useRef<HTMLInputElement>(null);
-  const skinOverlayRef = useRef<string | null>(null);
+  const fileInputRef      = useRef<HTMLInputElement>(null);
+  const previewInputRef   = useRef<HTMLInputElement>(null);
+  const skinOverlayRef    = useRef<string | null>(null);
+  const previewImageRef   = useRef<string | null>(null);
 
   function resetForm() {
     setForm(emptyForm);
     setEditingId(null);
     setOverlayFilename(null);
+    setPreviewFilename(null);
     setShowDesigner(false);
     setDesignerInitial(null);
     setError(null);
     setSuccess(null);
     skinOverlayRef.current = null;
+    previewImageRef.current = null;
     if (fileInputRef.current) fileInputRef.current.value = "";
+    if (previewInputRef.current) previewInputRef.current.value = "";
   }
 
   function startEdit(item: ShopItem) {
@@ -347,11 +353,14 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
       price: item.price !== null ? String(item.price) : "",
       isAvailable: item.isAvailable,
       skinOverlay: null,
+      previewImage: null,
     });
     setOverlayFilename(item.skinOverlay ? "existing overlay" : null);
+    setPreviewFilename(item.previewImage ? "existing preview" : null);
     setShowDesigner(false);
     setDesignerInitial(null);
     skinOverlayRef.current = null;
+    previewImageRef.current = null;
     setError(null);
     setSuccess(null);
   }
@@ -379,6 +388,23 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
     reader.readAsDataURL(file);
   }
 
+  function handlePreviewFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Preview must be an image file.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      setForm((f) => ({ ...f, previewImage: result }));
+      previewImageRef.current = result;
+      setPreviewFilename(file.name);
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function handleSubmit() {
     setError(null);
     setSuccess(null);
@@ -399,8 +425,10 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
       if (editingId) {
         body.id = editingId;
         if (skinOverlayRef.current !== null) body.skinOverlay = skinOverlayRef.current;
+        if (previewImageRef.current !== null) body.previewImage = previewImageRef.current;
       } else {
         body.skinOverlay = skinOverlayRef.current;
+        body.previewImage = previewImageRef.current;
       }
 
       const res  = await fetch(url, {
@@ -495,55 +523,88 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
-              Price (Plexstars)
-            </label>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
+            Price (Plexstars)
+          </label>
+          <input
+            className={inputClass}
+            type="number"
+            min={0}
+            value={form.price}
+            onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+            placeholder="Leave blank for free"
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
+            Preview image <span className="text-[#6a6780] normal-case">(shown in shop -- use an in-game screenshot)</span>
+          </label>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={() => previewInputRef.current?.click()}
+              className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[11px] text-[#9490b0] hover:border-[#f97316] hover:text-[#e8e6f0] transition-colors"
+            >
+              {previewFilename ? "Replace preview" : "Upload preview"}
+            </button>
+            {previewFilename && (
+              <span className="text-[10px] text-[#9490b0] truncate max-w-[160px]">{previewFilename}</span>
+            )}
+            {previewImageRef.current && (
+              <span className="text-[10px] text-[#22c55e]">Image set</span>
+            )}
             <input
-              className={inputClass}
-              type="number"
-              min={0}
-              value={form.price}
-              onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-              placeholder="Leave blank for free"
+              ref={previewInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handlePreviewFileChange}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
-              {form.category === "FACE" ? "Face overlay PNG" : "Skin PNG"}
-            </label>
-            <div className="flex items-center gap-2 flex-wrap">
+          {(previewImageRef.current ?? (editingId ? items.find((i) => i.id === editingId)?.previewImage : null)) && (
+            <img
+              src={previewImageRef.current ?? items.find((i) => i.id === editingId)?.previewImage ?? ""}
+              alt="Preview"
+              className="mt-1 rounded-lg border border-[#2d2b3e] w-full max-w-xs object-cover"
+            />
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[10px] text-[#6a6780] uppercase tracking-widest">
+            {form.category === "FACE" ? "Face overlay PNG" : "Skin PNG"} <span className="text-[#6a6780] normal-case">(the actual skin data)</span>
+          </label>
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[11px] text-[#9490b0] hover:border-[#f97316] hover:text-[#e8e6f0] transition-colors"
+            >
+              {overlayFilename ? "Replace PNG" : "Upload PNG"}
+            </button>
+            {form.category === "FACE" && (
               <button
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => openDesigner(skinOverlayRef.current ?? existingOverlay)}
                 className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[11px] text-[#9490b0] hover:border-[#f97316] hover:text-[#e8e6f0] transition-colors"
               >
-                {overlayFilename ? "Replace PNG" : "Upload PNG"}
+                {showDesigner ? "Hide designer" : "Draw"}
               </button>
-              {form.category === "FACE" && (
-                <button
-                  onClick={() => openDesigner(skinOverlayRef.current ?? existingOverlay)}
-                  className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[11px] text-[#9490b0] hover:border-[#f97316] hover:text-[#e8e6f0] transition-colors"
-                >
-                  {showDesigner ? "Hide designer" : "Draw"}
-                </button>
-              )}
-              {overlayFilename && !showDesigner && (
-                <span className="text-[10px] text-[#9490b0] truncate max-w-[120px]">
-                  {overlayFilename}
-                </span>
-              )}
-              {skinOverlayRef.current && !showDesigner && (
-                <span className="text-[10px] text-[#22c55e]">Image set</span>
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png"
-                className="hidden"
-                onChange={handleFileChange}
-              />
-            </div>
+            )}
+            {overlayFilename && !showDesigner && (
+              <span className="text-[10px] text-[#9490b0] truncate max-w-[120px]">
+                {overlayFilename}
+              </span>
+            )}
+            {skinOverlayRef.current && !showDesigner && (
+              <span className="text-[10px] text-[#22c55e]">Image set</span>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png"
+              className="hidden"
+              onChange={handleFileChange}
+            />
           </div>
         </div>
 
@@ -608,14 +669,20 @@ export function ShopItemForm({ items: initialItems }: { items: ShopItem[] }) {
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                {item.skinOverlay && (
+                {item.previewImage ? (
+                  <img
+                    src={item.previewImage}
+                    alt=""
+                    className="w-10 h-10 rounded border border-[#2d2b3e] object-cover flex-shrink-0"
+                  />
+                ) : item.skinOverlay ? (
                   <img
                     src={item.skinOverlay}
                     alt=""
-                    className="w-8 h-8 rounded border border-[#2d2b3e]"
+                    className="w-10 h-8 rounded border border-[#2d2b3e] flex-shrink-0"
                     style={{ imageRendering: "pixelated" }}
                   />
-                )}
+                ) : null}
                 <div className="min-w-0">
                   <div className="text-[13px] font-medium text-[#e8e6f0] truncate">{item.name}</div>
                   <div className="text-[10px] text-[#9490b0] flex items-center gap-2 mt-0.5">

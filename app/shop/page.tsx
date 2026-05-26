@@ -25,6 +25,7 @@ export default async function ShopPage() {
       category: true,
       price: true,
       skinOverlay: true,
+      previewImage: true,
     },
   });
 

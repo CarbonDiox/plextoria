@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   if (!session?.user?.id) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!(await isAdmin(session.user.id))) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { name, description, category, price, skinOverlay, isAvailable } = await req.json();
+  const { name, description, category, price, skinOverlay, previewImage, isAvailable } = await req.json();
 
   if (!name || !category) {
     return NextResponse.json({ error: "Name and category are required." }, { status: 400 });
@@ -21,6 +21,7 @@ export async function POST(req: Request) {
       category,
       price: price ?? null,
       skinOverlay: skinOverlay ?? null,
+      previewImage: previewImage ?? null,
       isAvailable: isAvailable ?? true,
     },
   });

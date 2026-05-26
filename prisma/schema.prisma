@@ -355,6 +355,7 @@ model ShopItem {
   description String
   category    ShopItemCategory
   skinOverlay String?          @map("skin_overlay")
+  previewImage String?          @map("preview_image")
   price       Int?
   isLimited   Boolean          @default(false) @map("is_limited")
   isBundle    Boolean          @default(false) @map("is_bundle")
