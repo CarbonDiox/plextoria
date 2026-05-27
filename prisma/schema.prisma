@@ -166,6 +166,21 @@ model GuestPlayToken {
   @@map("guest_play_tokens")
 }
 
+model WorldMod {
+  id          String   @id @default(cuid())
+  gameId      String   @map("game_id")
+  game        Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  name        String   @db.VarChar(64)
+  displayName String   @db.VarChar(100) @map("display_name")
+  filePath    String   @map("file_path")
+  fileSize    Int      @map("file_size")
+  isEnabled   Boolean  @default(true) @map("is_enabled")
+  uploadedAt  DateTime @default(now()) @map("uploaded_at")
+
+  @@unique([gameId, name])
+  @@map("world_mods")
+}
+
 model GameSession {
   id              String    @id @default(uuid())
   userId          String?   @map("user_id")
@@ -204,6 +219,7 @@ model Game {
   reports         Report[]
   playTokens      PlayToken[]
   guestPlayTokens GuestPlayToken[]
+  mods            WorldMod[]
 
   @@map("games")
 }
