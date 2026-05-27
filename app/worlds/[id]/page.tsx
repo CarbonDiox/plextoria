@@ -135,7 +135,7 @@ export default async function WorldPage({
         href="/worlds"
         className="text-[11px] text-[#9490b0] hover:text-[#e8e6f0] transition-colors mb-4 inline-block"
       >
-        ← Back to worlds
+        &larr; Back to worlds
       </Link>
 
       {world.status !== "LIVE" && (isOwner || admin) && (
@@ -217,6 +217,14 @@ export default async function WorldPage({
             </button>
           )}
           {showGuestPlay && <GuestPlayButton gameId={world.id} />}
+          {(isOwner || admin) && (
+            <Link
+              href={`/worlds/${id}/manage`}
+              className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#9490b0] text-[11px] px-3 py-1.5 rounded-lg hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+            >
+              Manage
+            </Link>
+          )}
         </div>
       </div>
 
