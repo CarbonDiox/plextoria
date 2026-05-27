@@ -83,74 +83,78 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
   return (
     <div>
       {selectedItem && (
+        /* Backdrop: scrollable, closes on click */
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4"
+          className="fixed inset-0 z-50 bg-black/70 overflow-y-auto"
           onClick={() => setSelectedItem(null)}
         >
-          <div
-            className="bg-[#16151f] border border-[#2d2b3e] rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-[15px] font-medium text-[#e8e6f0]">{selectedItem.name}</div>
-                <div className="text-[11px] text-[#9490b0] mt-0.5">
-                  {CATEGORY_LABELS[selectedItem.category] ?? selectedItem.category}
+          {/* Inner wrapper: centers modal when viewport is tall, scrolls when short */}
+          <div className="flex min-h-full items-center justify-center px-4 py-6">
+            <div
+              className="bg-[#16151f] border border-[#2d2b3e] rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-[15px] font-medium text-[#e8e6f0]">{selectedItem.name}</div>
+                  <div className="text-[11px] text-[#9490b0] mt-0.5">
+                    {CATEGORY_LABELS[selectedItem.category] ?? selectedItem.category}
+                  </div>
                 </div>
-              </div>
-              <button
-                onClick={() => setSelectedItem(null)}
-                className="text-[#6a6780] hover:text-[#e8e6f0] text-[18px] leading-none mt-0.5"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl flex items-center justify-center overflow-hidden">
-              {selectedItem.previewImage ? (
-                <img
-                  src={selectedItem.previewImage}
-                  alt={selectedItem.name}
-                  className="w-full h-auto object-contain"
-                />
-              ) : (
-                <span className="text-4xl p-6">{CATEGORY_ICONS[selectedItem.category] ?? "🎮"}</span>
-              )}
-            </div>
-
-            <div className="text-[12px] text-[#9490b0] leading-relaxed">{selectedItem.description}</div>
-
-            {selectedItem.releasedAt && (
-              <div className="text-[11px] text-[#6a6780]">
-                Added {formatReleasedAt(selectedItem.releasedAt)}
-              </div>
-            )}
-
-            <div className="flex items-center justify-between gap-3">
-              <div className="text-[14px] font-medium text-[#f97316]">
-                {selectedItem.price === null || selectedItem.price === 0 ? "Free" : `✦ ${selectedItem.price}`}
-              </div>
-              {ownedItemIds.has(selectedItem.id) ? (
-                <div className="text-[12px] text-[#22c55e]">Owned</div>
-              ) : (
                 <button
-                  onClick={() => handleBuy(selectedItem)}
-                  disabled={
-                    loadingId === selectedItem.id ||
-                    (selectedItem.price !== null && selectedItem.price > 0 && balance < selectedItem.price)
-                  }
-                  className="bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={() => setSelectedItem(null)}
+                  className="text-[#6a6780] hover:text-[#e8e6f0] text-[18px] leading-none mt-0.5"
                 >
-                  {loadingId === selectedItem.id ? "Buying..." :
-                    selectedItem.price !== null && selectedItem.price > 0 && balance < selectedItem.price
-                    ? "Can't afford" : "Buy"}
+                  ×
                 </button>
+              </div>
+
+              <div className="bg-[#0a0a0a] border border-[#2d2b3e] rounded-xl flex items-center justify-center overflow-hidden">
+                {selectedItem.previewImage ? (
+                  <img
+                    src={selectedItem.previewImage}
+                    alt={selectedItem.name}
+                    className="w-full h-auto object-contain"
+                  />
+                ) : (
+                  <span className="text-4xl p-6">{CATEGORY_ICONS[selectedItem.category] ?? "🎮"}</span>
+                )}
+              </div>
+
+              <div className="text-[12px] text-[#9490b0] leading-relaxed">{selectedItem.description}</div>
+
+              {selectedItem.releasedAt && (
+                <div className="text-[11px] text-[#6a6780]">
+                  Added {formatReleasedAt(selectedItem.releasedAt)}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-[14px] font-medium text-[#f97316]">
+                  {selectedItem.price === null || selectedItem.price === 0 ? "Free" : `✦ ${selectedItem.price}`}
+                </div>
+                {ownedItemIds.has(selectedItem.id) ? (
+                  <div className="text-[12px] text-[#22c55e]">Owned</div>
+                ) : (
+                  <button
+                    onClick={() => handleBuy(selectedItem)}
+                    disabled={
+                      loadingId === selectedItem.id ||
+                      (selectedItem.price !== null && selectedItem.price > 0 && balance < selectedItem.price)
+                    }
+                    className="bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {loadingId === selectedItem.id ? "Buying..." :
+                      selectedItem.price !== null && selectedItem.price > 0 && balance < selectedItem.price
+                      ? "Can't afford" : "Buy"}
+                  </button>
+                )}
+              </div>
+
+              {errorId === selectedItem.id && errorMsg && (
+                <div className="text-[11px] text-[#e24b4a]">{errorMsg}</div>
               )}
             </div>
-
-            {errorId === selectedItem.id && errorMsg && (
-              <div className="text-[11px] text-[#e24b4a]">{errorMsg}</div>
-            )}
           </div>
         </div>
       )}
@@ -193,7 +197,6 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
                 className="bg-[#16151f] border border-[#2d2b3e] rounded-xl overflow-hidden flex flex-col cursor-pointer hover:border-[#9490b0] transition-colors"
                 onClick={() => setSelectedItem(item)}
               >
-                {/* overflow-hidden clips any image that would otherwise break the aspect-square constraint */}
                 <div className="bg-[#0a0a0a] w-full aspect-[3/4] flex items-center justify-center overflow-hidden">
                   {item.previewImage ? (
                     <img
