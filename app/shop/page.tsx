@@ -40,6 +40,10 @@ export default async function ShopPage() {
         <p className="text-[11px] text-[#9490b0]">Cosmetics only · Official Plextoria items</p>
       </div>
 
+      <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl px-4 py-3 mb-6 text-[11px] text-[#9490b0] leading-relaxed">
+        We&apos;re building Plextoria without profit in mind. All purchases are purely cosmetic and do not give any in-game advantage. If you enjoy Plextoria and want to support our development, any purchase is appreciated. ✦
+      </div>
+
       {items.length === 0 ? (
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-8 text-center text-[12px] text-[#6a6780]">
           No items in the shop yet. Check back soon.
