@@ -7,8 +7,8 @@ import fs from "fs";
 import path from "path";
 
 const MOD_STORAGE_ROOT = "/var/plextoria/mods";
-const MAX_MOD_ZIP_SIZE = 500 * 1024; // 500KB per upload
-const MAX_TOTAL_UNCOMPRESSED_PER_WORLD = 5 * 1024 * 1024; // 5MB total uncompressed across all mods
+const MAX_MOD_ZIP_SIZE = 500 * 1024;
+const MAX_TOTAL_UNCOMPRESSED_PER_WORLD = 5 * 1024 * 1024;
 const ADMIN_MOD_CAP = 30;
 
 const ALLOWED_EXTENSIONS = new Set([".lua", ".png", ".ogg", ".wav"]);
@@ -70,15 +70,17 @@ function detectZipPrefix(entries: AdmZip.IZipEntry[]): string {
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   const game = await prisma.game.findUnique({
-    where: { id: params.id },
+    where: { id },
     select: {
       id: true,
       developers: { where: { role: "OWNER" }, select: { userId: true } },
@@ -112,15 +114,17 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   const game = await prisma.game.findUnique({
-    where: { id: params.id },
+    where: { id },
     select: {
       id: true,
       status: true,
@@ -154,7 +158,7 @@ export async function POST(
 
   const modLimit = getModLimit(userBadges, admin);
   const currentModCount = await prisma.worldMod.count({
-    where: { gameId: params.id },
+    where: { gameId: id },
   });
 
   if (currentModCount >= modLimit) {
@@ -306,7 +310,7 @@ export async function POST(
   }
 
   const existing = await prisma.worldMod.findUnique({
-    where: { gameId_name: { gameId: params.id, name: modName } },
+    where: { gameId_name: { gameId: id, name: modName } },
   });
   if (existing) {
     return NextResponse.json(
@@ -315,7 +319,7 @@ export async function POST(
     );
   }
 
-  const modDir = path.join(MOD_STORAGE_ROOT, params.id, modName);
+  const modDir = path.join(MOD_STORAGE_ROOT, id, modName);
 
   try {
     fs.mkdirSync(modDir, { recursive: true });
@@ -350,11 +354,11 @@ export async function POST(
     );
   }
 
-  const filePath = path.join(params.id, modName);
+  const filePath = path.join(id, modName);
 
   const mod = await prisma.worldMod.create({
     data: {
-      gameId: params.id,
+      gameId: id,
       name: modName,
       displayName: trimmedDisplayName,
       filePath,

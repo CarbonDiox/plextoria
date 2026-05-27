@@ -7,16 +7,18 @@ const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET!;
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const secret = req.headers.get("x-plextoria-secret");
   if (!secret || secret !== INTERNAL_API_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { id } = await params;
+
   const mods = await prisma.worldMod.findMany({
     where: {
-      gameId: params.id,
+      gameId: id,
       isEnabled: true,
     },
     select: {
@@ -30,8 +32,7 @@ export async function GET(
   const result = mods.map((mod) => ({
     id: mod.id,
     name: mod.name,
-    // Prefixed folder name delivered into worldmods -- prevents collision with system mods
-    deliveredName: `user_${params.id.slice(0, 8)}_${mod.name}`,
+    deliveredName: `user_${id.slice(0, 8)}_${mod.name}`,
     absolutePath: path.join(MOD_STORAGE_ROOT, mod.filePath),
   }));
 

@@ -9,15 +9,17 @@ const MOD_STORAGE_ROOT = "/var/plextoria/mods";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string; modId: string } }
+  { params }: { params: Promise<{ id: string; modId: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { id, modId } = await params;
+
   const mod = await prisma.worldMod.findUnique({
-    where: { id: params.modId },
+    where: { id: modId },
     include: {
       game: {
         select: {
@@ -28,7 +30,7 @@ export async function PATCH(
     },
   });
 
-  if (!mod || mod.gameId !== params.id) {
+  if (!mod || mod.gameId !== id) {
     return NextResponse.json({ error: "Mod not found" }, { status: 404 });
   }
 
@@ -45,7 +47,7 @@ export async function PATCH(
   }
 
   const updated = await prisma.worldMod.update({
-    where: { id: params.modId },
+    where: { id: modId },
     data: { isEnabled: body.isEnabled },
     select: {
       id: true,
@@ -62,15 +64,17 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string; modId: string } }
+  { params }: { params: Promise<{ id: string; modId: string }> }
 ) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { id, modId } = await params;
+
   const mod = await prisma.worldMod.findUnique({
-    where: { id: params.modId },
+    where: { id: modId },
     include: {
       game: {
         select: {
@@ -81,7 +85,7 @@ export async function DELETE(
     },
   });
 
-  if (!mod || mod.gameId !== params.id) {
+  if (!mod || mod.gameId !== id) {
     return NextResponse.json({ error: "Mod not found" }, { status: 404 });
   }
 
@@ -92,16 +96,14 @@ export async function DELETE(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  // Delete files from disk first
-  const modDir = path.join(MOD_STORAGE_ROOT, params.id, mod.name);
+  const modDir = path.join(MOD_STORAGE_ROOT, id, mod.name);
   try {
     fs.rmSync(modDir, { recursive: true, force: true });
   } catch (err) {
     console.error("Failed to delete mod directory:", err);
-    // Don't block the DB delete if the directory is already gone
   }
 
-  await prisma.worldMod.delete({ where: { id: params.modId } });
+  await prisma.worldMod.delete({ where: { id: modId } });
 
   return NextResponse.json({ success: true });
 }

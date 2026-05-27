@@ -9,19 +9,21 @@ const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET!;
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string; modId: string } }
+  { params }: { params: Promise<{ id: string; modId: string }> }
 ) {
   const secret = req.headers.get("x-plextoria-secret");
   if (!secret || secret !== INTERNAL_API_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { id, modId } = await params;
+
   const mod = await prisma.worldMod.findUnique({
-    where: { id: params.modId },
+    where: { id: modId },
     select: { id: true, name: true, gameId: true, filePath: true, isEnabled: true },
   });
 
-  if (!mod || mod.gameId !== params.id) {
+  if (!mod || mod.gameId !== id) {
     return NextResponse.json({ error: "Mod not found" }, { status: 404 });
   }
 
