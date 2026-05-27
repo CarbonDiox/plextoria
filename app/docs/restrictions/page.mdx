@@ -1,35 +1,35 @@
+import { DocTable } from "@/components/DocTable";
+
 # Restrictions
 
 To keep the platform safe for all players, certain Lua functions and mod behaviors are blocked. Mods containing disallowed code will be rejected at upload time.
 
 ## Blocked Lua functions
 
-<table>
-  <thead>
-    <tr><th>Function</th><th>Reason</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>`os.execute`</td><td>Shell command execution</td></tr>
-    <tr><td>`os.exit`</td><td>Process termination</td></tr>
-    <tr><td>`os.rename`</td><td>Filesystem access</td></tr>
-    <tr><td>`os.remove`</td><td>Filesystem access</td></tr>
-    <tr><td>`io.open`</td><td>Filesystem access</td></tr>
-    <tr><td>`io.write`</td><td>Filesystem access</td></tr>
-    <tr><td>`io.read`</td><td>Filesystem access</td></tr>
-    <tr><td>`io.close`</td><td>Filesystem access</td></tr>
-    <tr><td>`io.lines`</td><td>Filesystem access</td></tr>
-    <tr><td>`io.popen`</td><td>Shell command execution</td></tr>
-    <tr><td>`loadstring`</td><td>Arbitrary code execution</td></tr>
-    <tr><td>`load()`</td><td>Arbitrary code execution</td></tr>
-    <tr><td>`rawset`</td><td>Sandbox bypass</td></tr>
-    <tr><td>`rawget`</td><td>Sandbox bypass</td></tr>
-    <tr><td>`debug.*`</td><td>Sandbox bypass</td></tr>
-    <tr><td>`package.*`</td><td>Module loading</td></tr>
-    <tr><td>`require()`</td><td>Module loading</td></tr>
-    <tr><td>`dofile()`</td><td>Filesystem access</td></tr>
-    <tr><td>`loadfile()`</td><td>Filesystem access</td></tr>
-  </tbody>
-</table>
+<DocTable
+  headers={["Function", "Reason"]}
+  rows={[
+    ["os.execute", "Shell command execution"],
+    ["os.exit", "Process termination"],
+    ["os.rename", "Filesystem access"],
+    ["os.remove", "Filesystem access"],
+    ["io.open", "Filesystem access"],
+    ["io.write", "Filesystem access"],
+    ["io.read", "Filesystem access"],
+    ["io.close", "Filesystem access"],
+    ["io.lines", "Filesystem access"],
+    ["io.popen", "Shell command execution"],
+    ["loadstring", "Arbitrary code execution"],
+    ["load()", "Arbitrary code execution"],
+    ["rawset", "Sandbox bypass"],
+    ["rawget", "Sandbox bypass"],
+    ["debug.*", "Sandbox bypass"],
+    ["package.*", "Module loading"],
+    ["require()", "Module loading"],
+    ["dofile()", "Filesystem access"],
+    ["loadfile()", "Filesystem access"],
+  ]}
+/>
 
 ## HTTP access
 

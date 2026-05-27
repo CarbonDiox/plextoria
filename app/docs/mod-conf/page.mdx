@@ -1,20 +1,20 @@
+import { DocTable } from "@/components/DocTable";
+
 # mod.conf format
 
 Every mod must include a `mod.conf` file at its root. This file tells the engine the mod's name and other metadata.
 
 ## Fields
 
-<table>
-  <thead>
-    <tr><th>Field</th><th>Required</th><th>Description</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>`name`</td><td>Yes</td><td>Internal mod name. Lowercase letters, numbers, and underscores only.</td></tr>
-    <tr><td>`description`</td><td>No</td><td>Short description of what the mod does.</td></tr>
-    <tr><td>`depends`</td><td>No</td><td>Comma-separated list of mod names this mod requires.</td></tr>
-    <tr><td>`optional_depends`</td><td>No</td><td>Comma-separated list of optional mod dependencies.</td></tr>
-  </tbody>
-</table>
+<DocTable
+  headers={["Field", "Required", "Description"]}
+  rows={[
+    ["name", "Yes", "Internal mod name. Lowercase letters, numbers, and underscores only."],
+    ["description", "No", "Short description of what the mod does."],
+    ["depends", "No", "Comma-separated list of mod names this mod requires."],
+    ["optional_depends", "No", "Comma-separated list of optional mod dependencies."],
+  ]}
+/>
 
 ## Example
 
