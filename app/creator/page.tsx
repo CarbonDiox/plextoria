@@ -210,6 +210,12 @@ export default async function CreatorPage() {
                         <span>{action.icon}</span> {action.label}
                       </button>
                     ))}
+                    <Link
+                      href={`/worlds/${world.id}/manage`}
+                      className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[12px] px-3 py-2.5 rounded-lg text-left flex items-center gap-2 hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                    >
+                      <span>🧩</span> Manage mods
+                    </Link>
                   </div>
 
                   {isOwner && (world.status === "DRAFT" || world.status === "REJECTED") && (
