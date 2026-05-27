@@ -88,7 +88,7 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="bg-[#16151f] border border-[#2d2b3e] rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4"
+            className="bg-[#16151f] border border-[#2d2b3e] rounded-2xl p-6 w-full max-w-sm flex flex-col gap-4 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
