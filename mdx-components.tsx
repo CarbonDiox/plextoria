@@ -29,34 +29,22 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     li: ({ children }) => (
       <li className="text-[13px] text-[#b0adc8] leading-relaxed">{children}</li>
     ),
-    code: ({ children, className }) => {
-      const isBlock = className !== undefined;
-      if (isBlock) {
-        return (
-          <code className="text-[12px] text-[#e8e6f0] font-mono leading-relaxed">
-            {children}
-          </code>
-        );
-      }
-      return (
-        <code className="bg-[#0d0d12] border border-[#2d2b3e] text-[#f97316] text-[12px] px-1.5 py-0.5 rounded font-mono">
-          {children}
-        </code>
-      );
-    },
+    code: ({ children }) => (
+      <code className="bg-[#0d0d12] border border-[#2d2b3e] text-[#f97316] text-[12px] px-1.5 py-0.5 rounded font-mono">
+        {children}
+      </code>
+    ),
     pre: ({ children }) => {
-      const patchedChildren = React.Children.map(children, (child) => {
-        if (React.isValidElement(child) && (child as React.ReactElement<{ className?: string }>).type === "code") {
-          const el = child as React.ReactElement<{ className?: string; children?: React.ReactNode }>;
-          return React.cloneElement(el, {
-            className: el.props.className ?? "__block__",
-          });
-        }
-        return child;
-      });
+      const codeChild = React.Children.toArray(children).find(
+        (child): child is React.ReactElement<{ children?: React.ReactNode }> =>
+          React.isValidElement(child)
+      );
+      const codeContent = codeChild ? codeChild.props.children : children;
       return (
-        <pre className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto text-[12px] font-mono leading-relaxed">
-          {patchedChildren}
+        <pre className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto leading-relaxed">
+          <code className="text-[12px] text-[#e8e6f0] font-mono leading-relaxed">
+            {codeContent}
+          </code>
         </pre>
       );
     },
