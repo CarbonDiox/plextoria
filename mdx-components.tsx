@@ -1,5 +1,15 @@
 import type { MDXComponents } from "mdx/types";
 import React from "react";
+import hljs from "highlight.js/lib/core";
+import lua from "highlight.js/lib/languages/lua";
+import bash from "highlight.js/lib/languages/bash";
+import ini from "highlight.js/lib/languages/ini";
+import plaintext from "highlight.js/lib/languages/plaintext";
+
+hljs.registerLanguage("lua", lua);
+hljs.registerLanguage("bash", bash);
+hljs.registerLanguage("ini", ini);
+hljs.registerLanguage("plaintext", plaintext);
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -36,15 +46,32 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     pre: ({ children }) => {
       const codeChild = React.Children.toArray(children).find(
-        (child): child is React.ReactElement<{ children?: React.ReactNode }> =>
+        (child): child is React.ReactElement<{ className?: string; children?: React.ReactNode }> =>
           React.isValidElement(child)
       );
-      const codeContent = codeChild ? codeChild.props.children : children;
+      const className = codeChild?.props?.className ?? "";
+      const lang = className.replace("language-", "") || "plaintext";
+      const codeContent = codeChild?.props?.children ?? children;
+      const codeString = typeof codeContent === "string" ? codeContent.trimEnd() : "";
+
+      let highlightedHtml = codeString;
+      if (codeString) {
+        try {
+          const result = hljs.getLanguage(lang)
+            ? hljs.highlight(codeString, { language: lang })
+            : hljs.highlightAuto(codeString);
+          highlightedHtml = result.value;
+        } catch {
+          highlightedHtml = codeString;
+        }
+      }
+
       return (
-        <pre className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto leading-relaxed">
-          <code className="text-[12px] text-[#e8e6f0] font-mono leading-relaxed">
-            {codeContent}
-          </code>
+        <pre className="hljs bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto leading-relaxed">
+          <code
+            className="text-[12px] font-mono leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+          />
         </pre>
       );
     },

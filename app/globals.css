@@ -20,3 +20,15 @@ body {
 .nav-link {
   @apply text-[#9490b0] text-[11px] px-[7px] py-[5px] rounded-md hover:text-[#e8e6f0] transition-colors bg-transparent border-none cursor-pointer;
 }
+/* highlight.js token colors */
+.hljs { color: #e8e6f0; }
+.hljs-comment, .hljs-quote { color: #6a6780; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag { color: #c792ea; }
+.hljs-string, .hljs-attr { color: #c3e88d; }
+.hljs-number, .hljs-literal { color: #f78c6c; }
+.hljs-built_in, .hljs-type { color: #82aaff; }
+.hljs-function, .hljs-title { color: #82aaff; }
+.hljs-params { color: #e8e6f0; }
+.hljs-variable { color: #f07178; }
+.hljs-meta { color: #f97316; }
+.hljs-operator, .hljs-punctuation { color: #89ddff; }
