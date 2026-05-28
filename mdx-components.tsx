@@ -1,4 +1,5 @@
 import type { MDXComponents } from "mdx/types";
+import React from "react";
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
@@ -29,26 +30,36 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       <li className="text-[13px] text-[#b0adc8] leading-relaxed">{children}</li>
     ),
     code: ({ children, className }) => {
-      if (className) {
-        // Block code inside a fenced code block -- render plainly, pre handles the container
+      const isBlock = className !== undefined;
+      if (isBlock) {
         return (
           <code className="text-[12px] text-[#e8e6f0] font-mono leading-relaxed">
             {children}
           </code>
         );
       }
-      // Inline code
       return (
         <code className="bg-[#0d0d12] border border-[#2d2b3e] text-[#f97316] text-[12px] px-1.5 py-0.5 rounded font-mono">
           {children}
         </code>
       );
     },
-    pre: ({ children }) => (
-      <pre className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto text-[12px] font-mono leading-relaxed">
-        {children}
-      </pre>
-    ),
+    pre: ({ children }) => {
+      const patchedChildren = React.Children.map(children, (child) => {
+        if (React.isValidElement(child) && (child as React.ReactElement<{ className?: string }>).type === "code") {
+          const el = child as React.ReactElement<{ className?: string; children?: React.ReactNode }>;
+          return React.cloneElement(el, {
+            className: el.props.className ?? "__block__",
+          });
+        }
+        return child;
+      });
+      return (
+        <pre className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto text-[12px] font-mono leading-relaxed">
+          {patchedChildren}
+        </pre>
+      );
+    },
     blockquote: ({ children }) => (
       <blockquote className="border-l-2 border-[#f97316] pl-4 mb-4 text-[#9490b0] italic">
         {children}
