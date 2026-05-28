@@ -1,15 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import React from "react";
-import hljs from "highlight.js/lib/core";
-import lua from "highlight.js/lib/languages/lua";
-import bash from "highlight.js/lib/languages/bash";
-import ini from "highlight.js/lib/languages/ini";
-import plaintext from "highlight.js/lib/languages/plaintext";
-
-hljs.registerLanguage("lua", lua);
-hljs.registerLanguage("bash", bash);
-hljs.registerLanguage("ini", ini);
-hljs.registerLanguage("plaintext", plaintext);
+import hljs from "highlight.js";
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
