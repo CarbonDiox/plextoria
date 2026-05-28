@@ -28,13 +28,24 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     li: ({ children }) => (
       <li className="text-[13px] text-[#b0adc8] leading-relaxed">{children}</li>
     ),
-    code: ({ children }) => (
-      <code className="bg-[#0d0d12] border border-[#2d2b3e] text-[#f97316] text-[12px] px-1.5 py-0.5 rounded font-mono">
-        {children}
-      </code>
-    ),
+    code: ({ children, className }) => {
+      if (className) {
+        // Block code inside a fenced code block -- render plainly, pre handles the container
+        return (
+          <code className="text-[12px] text-[#e8e6f0] font-mono leading-relaxed">
+            {children}
+          </code>
+        );
+      }
+      // Inline code
+      return (
+        <code className="bg-[#0d0d12] border border-[#2d2b3e] text-[#f97316] text-[12px] px-1.5 py-0.5 rounded font-mono">
+          {children}
+        </code>
+      );
+    },
     pre: ({ children }) => (
-      <pre className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto text-[12px] text-[#e8e6f0] font-mono leading-relaxed">
+      <pre className="bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto text-[12px] font-mono leading-relaxed">
         {children}
       </pre>
     ),
