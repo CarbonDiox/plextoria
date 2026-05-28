@@ -9,8 +9,8 @@ export default function MembersPage() {
       perks: [
         "✦ 50 Plexstars daily",
         "Publish up to 3 worlds",
+        "Upload up to 3 mods per world",
         "Builders Club badge on profile and in Discord",
-        "10% discount in the shop",
         "Blue username",
       ],
     },
@@ -23,9 +23,10 @@ export default function MembersPage() {
       perks: [
         "✦ 100 Plexstars daily",
         "Publish up to 5 worlds",
+        "Upload up to 5 mods per world",
         "Turbo Builders Club badge on profile and in Discord",
-        "20% discount in the shop",
         "Gold username",
+        "/sethome and /home commands",
       ],
     },
     {
@@ -38,11 +39,12 @@ export default function MembersPage() {
       perks: [
         "✦ 200 Plexstars daily",
         "Publish unlimited worlds",
+        "Upload up to 7 mods per world",
         "Outrageous Builders Club badge on profile and in Discord",
-        "30% discount in the shop",
         "Purple username",
         "Priority world review",
-        "Exclusive OBC cosmetic each month",
+        "/sethome and /home commands",
+        "Exclusive OBC skin each month",
       ],
     },
   ];
