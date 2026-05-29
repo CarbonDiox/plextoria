@@ -237,7 +237,7 @@ export function WorldSettings({
           disabled={busy}
         />
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[10px] text-[#9490b0]">
-          This setting only affects chunks that have not been generated yet. Areas your world has already loaded will keep their existing terrain.
+          This setting cannot be changed after your world has been created.
         </div>
       </div>
 
