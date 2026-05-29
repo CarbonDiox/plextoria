@@ -26,11 +26,11 @@ export function BadgeGrid({ badges }: { badges: Badge[] }) {
           onClick={() => setOpenId(openId === badge.id ? null : badge.id)}
         >
           <div
-            className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto border overflow-hidden cursor-pointer"
+            className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl mx-auto overflow-hidden cursor-pointer"
             style={
               badge.iconType === "IMAGE"
-                ? { borderColor: "#2d2b3e" }
-                : { background: badge.color + "22", borderColor: badge.color + "44", color: badge.color }
+                ? {}
+                : { background: badge.color + "22", color: badge.color }
             }
           >
             {badge.iconType === "IMAGE" && badge.iconImage ? (
