@@ -22,6 +22,7 @@ interface Props {
   initialMaxUsers: number;
   initialDefaultPrivs: string;
   initialVisitorInteract: boolean;
+  initialMapgen: "FLAT" | "TERRAIN";
   disabled?: boolean;
 }
 
@@ -82,6 +83,7 @@ export function WorldSettings({
   initialMaxUsers,
   initialDefaultPrivs,
   initialVisitorInteract,
+  initialMapgen,
   disabled,
 }: Props) {
   const [creativeMode, setCreativeMode] = useState(initialCreativeMode);
@@ -91,6 +93,7 @@ export function WorldSettings({
   const [maxUsers, setMaxUsers] = useState(initialMaxUsers);
   const [privs, setPrivs] = useState<Set<Priv>>(() => parsePrivs(initialDefaultPrivs));
   const [visitorInteract, setVisitorInteract] = useState(initialVisitorInteract);
+  const [mapgen, setMapgen] = useState<"FLAT" | "TERRAIN">(initialMapgen);
 
   const [timeSpeedInput, setTimeSpeedInput] = useState(String(initialTimeSpeed));
   const [maxUsersInput, setMaxUsersInput] = useState(String(initialMaxUsers));
@@ -140,6 +143,17 @@ export function WorldSettings({
     if (ok) setDamage(value);
   }
 
+  async function handleVisitorInteract(value: boolean) {
+    const ok = await save({ visitorInteract: value }, "visitorInteract");
+    if (ok) setVisitorInteract(value);
+  }
+
+  async function handleMapgen(value: boolean) {
+    const next: "FLAT" | "TERRAIN" = value ? "TERRAIN" : "FLAT";
+    const ok = await save({ mapgen: next }, "mapgen");
+    if (ok) setMapgen(next);
+  }
+
   async function handleTimeSpeed() {
     const parsed = parseInt(timeSpeedInput, 10);
     if (isNaN(parsed) || parsed < 0) {
@@ -160,20 +174,15 @@ export function WorldSettings({
     if (ok) setMaxUsers(parsed);
   }
 
-  async function handleVisitorInteract(value: boolean) {
-    const ok = await save({ visitorInteract: value }, "visitorInteract");
-    if (ok) setVisitorInteract(value);
-  }
-
   async function handlePrivToggle(priv: Priv, checked: boolean) {
-    if (priv === "interact") return; // always required, cannot be unchecked
+    if (priv === "interact") return;
     const next = new Set(privs);
     if (checked) {
       next.add(priv);
     } else {
       next.delete(priv);
     }
-    next.add("interact"); // always ensure interact is present
+    next.add("interact");
     const serialized = serializePrivs(next);
     const ok = await save({ defaultPrivs: serialized }, `priv_${priv}`);
     if (ok) setPrivs(next);
@@ -218,6 +227,19 @@ export function WorldSettings({
         onChange={handleVisitorInteract}
         disabled={busy}
       />
+
+      <div className="flex flex-col gap-2">
+        <Toggle
+          label="Terrain generation"
+          description="Generate natural terrain, caves, and biomes. Off by default for a clean flat world."
+          value={mapgen === "TERRAIN"}
+          onChange={handleMapgen}
+          disabled={busy}
+        />
+        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[10px] text-[#9490b0]">
+          This setting only affects chunks that have not been generated yet. Areas your world has already loaded will keep their existing terrain.
+        </div>
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <div className="text-[12px] font-medium text-[#e8e6f0]">Time speed</div>

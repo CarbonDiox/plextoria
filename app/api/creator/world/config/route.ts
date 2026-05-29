@@ -6,6 +6,7 @@ const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL!;
 const ORCHESTRATOR_SECRET = process.env.ORCHESTRATOR_SECRET!;
 
 const ALLOWED_PRIVS = new Set(["interact", "shout", "fly", "fast", "noclip"]);
+const ALLOWED_MAPGEN = new Set(["FLAT", "TERRAIN"]);
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
   const body = await req.json();
-  const { gameId, creativeMode, pvp, damage, timeSpeed, maxUsers, defaultPrivs, visitorInteract } = body;
+  const { gameId, creativeMode, pvp, damage, timeSpeed, maxUsers, defaultPrivs, visitorInteract, mapgen } = body;
 
   if (!gameId) return NextResponse.json({ error: "Missing gameId." }, { status: 400 });
 
@@ -24,8 +25,9 @@ export async function POST(req: Request) {
   const hasMaxUsers = maxUsers !== undefined;
   const hasDefaultPrivs = defaultPrivs !== undefined;
   const hasVisitorInteract = visitorInteract !== undefined;
+  const hasMapgen = mapgen !== undefined;
 
-  if (!hasCreativeMode && !hasPvp && !hasDamage && !hasTimeSpeed && !hasMaxUsers && !hasDefaultPrivs && !hasVisitorInteract)
+  if (!hasCreativeMode && !hasPvp && !hasDamage && !hasTimeSpeed && !hasMaxUsers && !hasDefaultPrivs && !hasVisitorInteract && !hasMapgen)
     return NextResponse.json({ error: "No settings provided." }, { status: 400 });
 
   if (hasCreativeMode && typeof creativeMode !== "boolean")
@@ -40,6 +42,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "maxUsers must be between 1 and 100." }, { status: 400 });
   if (hasVisitorInteract && typeof visitorInteract !== "boolean")
     return NextResponse.json({ error: "visitorInteract must be a boolean." }, { status: 400 });
+  if (hasMapgen && !ALLOWED_MAPGEN.has(mapgen))
+    return NextResponse.json({ error: "mapgen must be FLAT or TERRAIN." }, { status: 400 });
   if (hasDefaultPrivs) {
     if (typeof defaultPrivs !== "string")
       return NextResponse.json({ error: "defaultPrivs must be a string." }, { status: 400 });
@@ -74,6 +78,7 @@ export async function POST(req: Request) {
   if (hasMaxUsers) payload.maxUsers = maxUsers;
   if (hasDefaultPrivs) payload.defaultPrivs = defaultPrivs;
   if (hasVisitorInteract) payload.visitorInteract = visitorInteract;
+  if (hasMapgen) payload.mapgen = mapgen;
 
   const res = await fetch(
     `${ORCHESTRATOR_URL}/world/config/set?gameId=${gameId}`,

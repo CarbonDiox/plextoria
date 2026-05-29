@@ -18,6 +18,7 @@ interface WorldConfig {
   maxUsers: number;
   defaultPrivs: string;
   visitorInteract: boolean;
+  mapgen: "FLAT" | "TERRAIN";
 }
 
 async function getWorldConfig(gameId: string): Promise<WorldConfig> {
@@ -29,6 +30,7 @@ async function getWorldConfig(gameId: string): Promise<WorldConfig> {
     maxUsers: 15,
     defaultPrivs: "interact, shout",
     visitorInteract: true,
+    mapgen: "FLAT",
   };
   try {
     const res = await fetch(
@@ -48,6 +50,7 @@ async function getWorldConfig(gameId: string): Promise<WorldConfig> {
       maxUsers: typeof data.maxUsers === "number" ? data.maxUsers : defaults.maxUsers,
       defaultPrivs: typeof data.defaultPrivs === "string" ? data.defaultPrivs : defaults.defaultPrivs,
       visitorInteract: typeof data.visitorInteract === "boolean" ? data.visitorInteract : defaults.visitorInteract,
+      mapgen: data.mapgen === "TERRAIN" ? "TERRAIN" : "FLAT",
     };
   } catch {
     return defaults;
@@ -238,6 +241,7 @@ export default async function CreatorPage() {
                       initialMaxUsers={config.maxUsers}
                       initialDefaultPrivs={config.defaultPrivs}
                       initialVisitorInteract={config.visitorInteract}
+                      initialMapgen={config.mapgen}
                       disabled={world.status === "SUSPENDED"}
                     />
                     {world.status === "LIVE" && (
