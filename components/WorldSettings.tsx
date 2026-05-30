@@ -228,7 +228,7 @@ export function WorldSettings({
         disabled={busy}
       />
 
-      <div className="flex flex-col gap-2">
+{false && <div className="flex flex-col gap-2">
         <Toggle
           label="Terrain generation"
           description="Generate natural terrain, caves, and biomes. Off by default for a clean flat world."
@@ -239,7 +239,7 @@ export function WorldSettings({
         <div className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[10px] text-[#9490b0]">
           This setting cannot be changed after your world has been created.
         </div>
-      </div>
+      </div>}
 
       <div className="flex flex-col gap-1.5">
         <div className="text-[12px] font-medium text-[#e8e6f0]">Time speed</div>
