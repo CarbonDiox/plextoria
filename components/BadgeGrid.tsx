@@ -40,12 +40,6 @@ export function BadgeGrid({ badges }: { badges: Badge[] }) {
               badge.icon
             )}
           </div>
-          <div
-            className="text-[11px] font-bold uppercase mt-2 leading-tight tracking-wide"
-            style={{ color: badge.color }}
-          >
-            {badge.name}
-          </div>
 
           {/* Tooltip */}
           {openId === badge.id && (
