@@ -45,6 +45,15 @@ export async function POST(req: Request) {
       method: "POST",
       headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
     });
+
+    await fetch(`${ORCHESTRATOR_URL}/world/config/set?gameId=${game.id}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-orchestrator-secret": ORCHESTRATOR_SECRET,
+      },
+      body: JSON.stringify({ worldCreator: session.user.username }),
+    });
   } catch (err) {
     console.error("Orchestrator error:", err);
     // Don't fail the world creation if orchestrator is unreachable
