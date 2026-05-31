@@ -14,6 +14,7 @@ interface WorldConfig {
   creativeMode: boolean;
   pvp: boolean;
   damage: boolean;
+  fallDamage: boolean;
   timeSpeed: number;
   maxUsers: number;
   defaultPrivs: string;
@@ -26,6 +27,7 @@ async function getWorldConfig(gameId: string): Promise<WorldConfig> {
     creativeMode: false,
     pvp: true,
     damage: true,
+    fallDamage: true,
     timeSpeed: 72,
     maxUsers: 15,
     defaultPrivs: "interact, shout",
@@ -43,14 +45,15 @@ async function getWorldConfig(gameId: string): Promise<WorldConfig> {
     if (!res.ok) return defaults;
     const data = await res.json();
     return {
-      creativeMode: data.creativeMode ?? defaults.creativeMode,
-      pvp: data.pvp ?? defaults.pvp,
-      damage: data.damage ?? defaults.damage,
-      timeSpeed: typeof data.timeSpeed === "number" ? data.timeSpeed : defaults.timeSpeed,
-      maxUsers: typeof data.maxUsers === "number" ? data.maxUsers : defaults.maxUsers,
-      defaultPrivs: typeof data.defaultPrivs === "string" ? data.defaultPrivs : defaults.defaultPrivs,
+      creativeMode:   data.creativeMode ?? defaults.creativeMode,
+      pvp:            data.pvp ?? defaults.pvp,
+      damage:         data.damage ?? defaults.damage,
+      fallDamage:     typeof data.fallDamage === "boolean" ? data.fallDamage : defaults.fallDamage,
+      timeSpeed:      typeof data.timeSpeed === "number" ? data.timeSpeed : defaults.timeSpeed,
+      maxUsers:       typeof data.maxUsers === "number" ? data.maxUsers : defaults.maxUsers,
+      defaultPrivs:   typeof data.defaultPrivs === "string" ? data.defaultPrivs : defaults.defaultPrivs,
       visitorInteract: typeof data.visitorInteract === "boolean" ? data.visitorInteract : defaults.visitorInteract,
-      mapgen: data.mapgen === "TERRAIN" ? "TERRAIN" : "FLAT",
+      mapgen:         data.mapgen === "TERRAIN" ? "TERRAIN" : "FLAT",
     };
   } catch {
     return defaults;
@@ -237,6 +240,7 @@ export default async function CreatorPage() {
                       initialCreativeMode={config.creativeMode}
                       initialPvp={config.pvp}
                       initialDamage={config.damage}
+                      initialFallDamage={config.fallDamage}
                       initialTimeSpeed={config.timeSpeed}
                       initialMaxUsers={config.maxUsers}
                       initialDefaultPrivs={config.defaultPrivs}

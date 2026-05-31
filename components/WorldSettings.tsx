@@ -18,6 +18,7 @@ interface Props {
   initialCreativeMode: boolean;
   initialPvp: boolean;
   initialDamage: boolean;
+  initialFallDamage: boolean;
   initialTimeSpeed: number;
   initialMaxUsers: number;
   initialDefaultPrivs: string;
@@ -79,6 +80,7 @@ export function WorldSettings({
   initialCreativeMode,
   initialPvp,
   initialDamage,
+  initialFallDamage,
   initialTimeSpeed,
   initialMaxUsers,
   initialDefaultPrivs,
@@ -89,6 +91,7 @@ export function WorldSettings({
   const [creativeMode, setCreativeMode] = useState(initialCreativeMode);
   const [pvp, setPvp] = useState(initialPvp);
   const [damage, setDamage] = useState(initialDamage);
+  const [fallDamage, setFallDamage] = useState(initialFallDamage);
   const [timeSpeed, setTimeSpeed] = useState(initialTimeSpeed);
   const [maxUsers, setMaxUsers] = useState(initialMaxUsers);
   const [privs, setPrivs] = useState<Set<Priv>>(() => parsePrivs(initialDefaultPrivs));
@@ -141,6 +144,11 @@ export function WorldSettings({
   async function handleDamage(value: boolean) {
     const ok = await save({ damage: value }, "damage");
     if (ok) setDamage(value);
+  }
+
+  async function handleFallDamage(value: boolean) {
+    const ok = await save({ fallDamage: value }, "fallDamage");
+    if (ok) setFallDamage(value);
   }
 
   async function handleVisitorInteract(value: boolean) {
@@ -214,10 +222,18 @@ export function WorldSettings({
 
       <Toggle
         label="Damage"
-        description="Players take damage from the environment and falls."
+        description="Players take damage from the environment."
         value={damage}
         onChange={handleDamage}
         disabled={busy}
+      />
+
+      <Toggle
+        label="Fall damage"
+        description="Players take damage when falling from height."
+        value={fallDamage}
+        onChange={handleFallDamage}
+        disabled={busy || !damage}
       />
 
       <Toggle
