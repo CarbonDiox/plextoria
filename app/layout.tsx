@@ -52,6 +52,7 @@ export default async function RootLayout({
               <Link href="/legal/privacy" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Privacy Policy</Link>
               <Link href="/legal/guidelines" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Community Guidelines</Link>
               <Link href="/support" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Support</Link>
+              <Link href="/blog" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Blog</Link>
               <Link href="/docs" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Documentation</Link>
               <a href="https://discord.gg/873DdKfc9p" target="_blank" rel="noopener noreferrer" className="text-[12px] text-[#6a6780] hover:text-[#9490b0] transition-colors">Discord</a>
             </div>
