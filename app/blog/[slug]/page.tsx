@@ -2,6 +2,7 @@ import { getAllPosts, getPostBySlug } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { useMDXComponents } from "@/mdx-components";
 
 export async function generateStaticParams() {
   const posts = getAllPosts();
@@ -115,7 +116,7 @@ export default async function BlogPostPage({
         </div>
 
         <article className="prose-custom">
-          <MDXRemote source={post.content} />
+          <MDXRemote source={post.content} components={useMDXComponents({})} />
         </article>
 
         {post.tags.length > 0 && (
