@@ -1,95 +1,81 @@
 import type { MDXComponents } from "mdx/types";
-import React from "react";
-import hljs from "highlight.js";
+import type { AnchorHTMLAttributes } from "react";
+import Callout from "@/components/blog/Callout";
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h1: ({ children }) => (
-      <h1 className="text-[22px] font-semibold text-[#e8e6f0] mb-4 mt-0">{children}</h1>
+      <h1 className="text-3xl font-bold text-[#e8e6f0] mt-8 mb-4">{children}</h1>
     ),
     h2: ({ children }) => (
-      <h2 className="text-[16px] font-semibold text-[#e8e6f0] mb-3 mt-8 pb-2 border-b border-[#2d2b3e]">{children}</h2>
+      <h2 className="text-2xl font-bold text-[#e8e6f0] mt-8 mb-3 border-b border-[#2d2b3e] pb-2">
+        {children}
+      </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="text-[13px] font-semibold text-[#e8e6f0] mb-2 mt-6">{children}</h3>
+      <h3 className="text-xl font-semibold text-[#e8e6f0] mt-6 mb-2">{children}</h3>
     ),
     p: ({ children }) => (
-      <p className="text-[13px] text-[#b0adc8] leading-relaxed mb-4">{children}</p>
+      <p className="text-[#9490b0] leading-7 mb-4">{children}</p>
     ),
-    a: ({ href, children }) => (
-      <a href={href} className="text-[#f97316] hover:underline">
-        {children}
-      </a>
-    ),
-    ul: ({ children }) => (
-      <ul className="list-disc list-outside ml-5 mb-4 flex flex-col gap-1">{children}</ul>
-    ),
-    ol: ({ children }) => (
-      <ol className="list-decimal list-outside ml-5 mb-4 flex flex-col gap-1">{children}</ol>
-    ),
-    li: ({ children }) => (
-      <li className="text-[13px] text-[#b0adc8] leading-relaxed">{children}</li>
-    ),
-    code: ({ children }) => (
-      <code className="bg-[#0d0d12] border border-[#2d2b3e] text-[#f97316] text-[12px] px-1.5 py-0.5 rounded font-mono">
-        {children}
-      </code>
-    ),
-    pre: ({ children }) => {
-      const codeChild = React.Children.toArray(children).find(
-        (child): child is React.ReactElement<{ className?: string; children?: React.ReactNode }> =>
-          React.isValidElement(child)
-      );
-      const className = codeChild?.props?.className ?? "";
-      const lang = className.replace("language-", "") || "plaintext";
-      const codeContent = codeChild?.props?.children ?? children;
-      const codeString = typeof codeContent === "string" ? codeContent.trimEnd() : "";
-
-      let highlightedHtml = codeString;
-      if (codeString) {
-        try {
-          const result = hljs.getLanguage(lang)
-            ? hljs.highlight(codeString, { language: lang })
-            : hljs.highlightAuto(codeString);
-          highlightedHtml = result.value;
-        } catch {
-          highlightedHtml = codeString;
-        }
-      }
-
+    a: (props: AnchorHTMLAttributes<HTMLAnchorElement>) => {
+      const { href, children, ...rest } = props;
+      const isExternal = typeof href === "string" && href.startsWith("http");
+      const extraProps = isExternal
+        ? { target: "_blank", rel: "noopener noreferrer" }
+        : {};
       return (
-        <pre className="hljs bg-[#0d0d12] border border-[#2d2b3e] rounded-xl p-4 mb-4 overflow-x-auto leading-relaxed">
-          <code
-            className="text-[12px] font-mono leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: highlightedHtml }}
-          />
-        </pre>
+        <a href={href} {...extraProps} {...rest} className="text-[#f97316] hover:underline">
+          {children}
+        </a>
       );
     },
+    ul: ({ children }) => (
+      <ul className="list-disc list-inside text-[#9490b0] mb-4 space-y-1 ml-4">
+        {children}
+      </ul>
+    ),
+    ol: ({ children }) => (
+      <ol className="list-decimal list-inside text-[#9490b0] mb-4 space-y-1 ml-4">
+        {children}
+      </ol>
+    ),
+    li: ({ children }) => <li className="leading-7">{children}</li>,
     blockquote: ({ children }) => (
-      <blockquote className="border-l-2 border-[#f97316] pl-4 mb-4 text-[#9490b0] italic">
+      <blockquote className="border-l-4 border-[#f97316] pl-4 my-4 text-[#9490b0] italic">
         {children}
       </blockquote>
     ),
+    code: ({ children }) => (
+      <code className="bg-[#1e1c2e] text-[#f97316] px-1.5 py-0.5 rounded text-sm font-mono">
+        {children}
+      </code>
+    ),
+    pre: ({ children }) => (
+      <pre className="bg-[#1e1c2e] border border-[#2d2b3e] rounded-lg p-4 overflow-x-auto mb-4 text-sm font-mono text-[#e8e6f0]">
+        {children}
+      </pre>
+    ),
     table: ({ children }) => (
       <div className="overflow-x-auto mb-4">
-        <table className="w-full text-[12px] border-collapse">{children}</table>
+        <table className="w-full border-collapse text-sm">{children}</table>
       </div>
     ),
     th: ({ children }) => (
-      <th className="text-left text-[10px] font-medium text-[#6a6780] uppercase tracking-widest px-3 py-2 border-b border-[#2d2b3e]">
+      <th className="border border-[#2d2b3e] bg-[#1e1c2e] text-[#e8e6f0] font-semibold px-3 py-2 text-left">
         {children}
       </th>
     ),
     td: ({ children }) => (
-      <td className="text-[#b0adc8] px-3 py-2 border-b border-[#2d2b3e]">
+      <td className="border border-[#2d2b3e] text-[#9490b0] px-3 py-2">
         {children}
       </td>
     ),
-    hr: () => <hr className="border-[#2d2b3e] my-6" />,
+    hr: () => <hr className="border-[#2d2b3e] my-8" />,
     strong: ({ children }) => (
       <strong className="text-[#e8e6f0] font-semibold">{children}</strong>
     ),
+    Callout,
     ...components,
   };
 }
