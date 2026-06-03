@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/pxcp", "/api/"],
+      disallow: ["/pxcp", "/pxmcp", "/api/"],
     },
     sitemap: "https://plextoria.com/sitemap.xml",
   };
