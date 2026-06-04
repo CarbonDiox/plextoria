@@ -160,9 +160,9 @@ export function ShopGrid({ items, ownedItemIds: initialOwned, plexstarBalance: i
       )}
 
       <div className="flex items-center justify-end mb-4">
-        <div className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-1.5 text-[12px] text-[#f97316]">
+        <a href="/wallet" className="bg-[#16151f] border border-[#2d2b3e] rounded-lg px-3 py-1.5 text-[12px] text-[#f97316] hover:border-[#f97316] transition-colors">
           ✦ {balance.toLocaleString()} Plexstars
-        </div>
+        </a>
       </div>
 
       <div className="flex gap-1.5 flex-wrap mb-5">
