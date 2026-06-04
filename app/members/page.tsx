@@ -3,6 +3,7 @@ export default function MembersPage() {
     {
       name: "Builders Club",
       price: "$2.99",
+      lifetime: "$29",
       color: "#378add",
       bg: "#0c1c34",
       border: "#378add55",
@@ -17,6 +18,7 @@ export default function MembersPage() {
     {
       name: "Turbo Builders Club",
       price: "$5.99",
+      lifetime: "$49",
       color: "#ba7517",
       bg: "#2a1a00",
       border: "#ba751755",
@@ -32,6 +34,7 @@ export default function MembersPage() {
     {
       name: "Outrageous Builders Club",
       price: "$9.99",
+      lifetime: "$79",
       color: "#7f77dd",
       bg: "#0e0c20",
       border: "#534ab755",
@@ -92,13 +95,24 @@ export default function MembersPage() {
                     / month
                   </span>
                 </div>
+                <div className="text-[11px] text-[#6a6780] mt-0.5">
+                  or {tier.lifetime} one-time
+                </div>
               </div>
-              <button
-                className="text-white text-[11px] font-medium px-4 py-1.5 rounded-lg"
-                style={{ background: tier.color }}
-              >
-                Subscribe
-              </button>
+              <div className="flex flex-col gap-1.5 items-end">
+                <button
+                  className="text-white text-[11px] font-medium px-4 py-1.5 rounded-lg"
+                  style={{ background: tier.color }}
+                >
+                  Subscribe
+                </button>
+                <button
+                  className="text-[11px] font-medium px-4 py-1.5 rounded-lg border"
+                  style={{ color: tier.color, borderColor: tier.border }}
+                >
+                  Buy Lifetime
+                </button>
+              </div>
             </div>
             <div className="flex flex-col gap-1.5">
               {tier.perks.map((perk) => (
