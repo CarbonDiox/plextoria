@@ -1,0 +1,42 @@
+---
+title: "Why Plextoria Uses Discord Login"
+description: "Plextoria uses Discord OAuth2 for sign-in during early access. Here's why we made that call - and what it means for your account security."
+pubDate: 2026-06-06
+author: "Darius N."
+category: announcement
+tags: [early-access, discord, security, authentication, accounts]
+---
+
+When you go to sign in to Plextoria, there's no email and password form - just a Discord button. That's not an oversight. It's a deliberate call, and it's worth explaining.
+
+## We never see your password
+
+With Discord OAuth2, Plextoria doesn't handle your credentials at all. When you click "Sign in with Discord," the authentication happens entirely between you and Discord. We receive a token that confirms who you are - that's it. Your password never passes through our servers.
+
+We handle this through [NextAuth](https://next-auth.js.org), an open-source authentication library with a strong security track record. We're not rolling something custom here - we're using tooling that's been audited and battle-tested across thousands of apps.
+
+If you want to know exactly what we do store, the [privacy policy](https://plextoria.com/legal/privacy) covers it plainly.
+
+## You get Discord's security for free
+
+Discord has two-factor authentication, login alerts, and trusted device management built in. When you connect your Discord account to Plextoria, all of that carries over. If someone tries to access your Discord account from an unrecognized device, Discord flags it - which protects your Plextoria account too, without you having to configure anything on our end.
+
+That's a meaningful security baseline that a fresh email/password system on a new platform simply can't match on day one.
+
+## Why Discord, and why during early access
+
+Plextoria is in early access. The community is Discord-native - most of you found us through the server before you ever loaded a world. Using Discord login during this phase cuts out a whole category of account problems: lost passwords, unverified emails, throwaway accounts. It keeps things tight while we're focused on building.
+
+Email login will be added in the future. Discord-only is an early access decision, not a permanent one.
+
+## What if I don't have Discord?
+
+Discord is free and takes about two minutes to set up at [discord.com](https://discord.com). If Discord-only auth is a genuine blocker for you, we want to hear that - come tell us in the community server.
+
+---
+
+Plextoria is free to play in your browser - no download, no install.
+
+[Browse worlds on Plextoria ->](https://plextoria.com/worlds)
+
+Questions or feedback? The Discord is the best place to reach us: https://discord.gg/873DdKfc9p
