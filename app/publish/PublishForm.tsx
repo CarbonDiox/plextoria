@@ -12,6 +12,7 @@ const categories = [
 type ApprovedGame = {
   id: string;
   cdbPackage: string;
+  cdbAuthor: string;
   displayName: string;
   description: string;
   thumbnailUrl: string | null;
@@ -253,6 +254,7 @@ export function PublishForm() {
                         <div className="text-[11px] text-[#9490b0] leading-relaxed line-clamp-2">
                           {game.description}
                         </div>
+                        <div className="text-[10px] text-[#6a6780] mt-0.5">by {game.cdbAuthor}</div>
                       </div>
                       <div
                         className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${

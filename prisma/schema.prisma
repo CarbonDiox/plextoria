@@ -567,6 +567,7 @@ model SiteAnnouncement {
 model ApprovedGame {
   id              String   @id @default(cuid())
   cdbPackage      String   @unique @map("cdb_package")
+  cdbAuthor       String   @default("") @map("cdb_author") @db.VarChar(50)
   displayName     String   @map("display_name") @db.VarChar(100)
   description     String
   thumbnailUrl    String?  @map("thumbnail_url")

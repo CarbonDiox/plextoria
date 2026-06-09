@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   const admin = await isAdmin(session.user.id);
   if (!admin) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { cdbPackage, displayName, sortOrder } = await req.json();
+  const { cdbPackage, displayName, customDescription, sortOrder } = await req.json();
 
   if (!cdbPackage || typeof cdbPackage !== "string") {
     return NextResponse.json({ error: "cdbPackage is required." }, { status: 400 });
@@ -98,7 +98,8 @@ export async function POST(req: Request) {
       where: { cdbPackage: cdbPackage.trim() },
       data: {
         displayName: displayName?.trim() || (cdbData.title as string),
-        description: cdbData.short_description as string,
+        cdbAuthor: parts[0],
+        description: customDescription?.trim() || (cdbData.short_description as string),
         thumbnailUrl,
         contentWarnings,
         isEnabled: true,
@@ -111,8 +112,9 @@ export async function POST(req: Request) {
   const game = await prisma.approvedGame.create({
     data: {
       cdbPackage: cdbPackage.trim(),
+      cdbAuthor: parts[0],
       displayName: displayName?.trim() || (cdbData.title as string),
-      description: cdbData.short_description as string,
+      description: customDescription?.trim() || (cdbData.short_description as string),
       thumbnailUrl,
       contentWarnings,
       sortOrder: sortOrder ?? 0,

@@ -18,6 +18,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
   const [cdbPackage, setCdbPackage] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [sortOrder, setSortOrder] = useState(0);
+  const [customDescription, setCustomDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -35,6 +36,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
       body: JSON.stringify({
         cdbPackage: cdbPackage.trim(),
         displayName: displayName.trim() || undefined,
+        customDescription: customDescription.trim() || undefined,
         sortOrder,
       }),
     });
@@ -59,6 +61,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
 
     setCdbPackage("");
     setDisplayName("");
+    setCustomDescription("");
     setSortOrder(0);
     setSuccess(`"${data.game.displayName}" added successfully.`);
   };
@@ -106,6 +109,15 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
             placeholder="Leave blank to use ContentDB title"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
+          />
+        </div>
+        <div>
+          <label className="text-[10px] text-[#6a6780] block mb-1">Description override <span className="text-[#4a4860]">(optional -- uses ContentDB description if blank)</span></label>
+          <textarea
+            className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none focus:border-[#f9731688] resize-none h-16 font-sans"
+            placeholder="Leave blank to use ContentDB description"
+            value={customDescription}
+            onChange={(e) => setCustomDescription(e.target.value)}
           />
         </div>
         <button

@@ -8,6 +8,7 @@ export async function GET() {
     select: {
       id: true,
       cdbPackage: true,
+      cdbAuthor: true,
       displayName: true,
       description: true,
       thumbnailUrl: true,
