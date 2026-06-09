@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   }
 
-  const { title, description, category, hasPlexstarShop } = await req.json();
+  const { title, description, category, hasPlexstarShop, cdbPackage } = await req.json();
 
   if (!title || !description || !category) {
     return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
@@ -23,12 +23,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid category." }, { status: 400 });
   }
 
+  // Validate cdbPackage against approved list if provided
+  if (cdbPackage) {
+    const approved = await prisma.approvedGame.findUnique({
+      where: { cdbPackage, isEnabled: true },
+    });
+    if (!approved) {
+      return NextResponse.json(
+        { error: "Selected game engine is not on the approved list." },
+        { status: 400 }
+      );
+    }
+  }
+
   const game = await prisma.game.create({
     data: {
       title,
       description,
       category: category as GameCategory,
       hasPlexstarShop: hasPlexstarShop ?? false,
+      cdbPackage: cdbPackage ?? null,
       status: "DRAFT",
       ownerId: session.user.id,
       developers: {
@@ -56,7 +70,6 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("Orchestrator error:", err);
-    // Don't fail the world creation if orchestrator is unreachable
   }
 
   return NextResponse.json({ ok: true, gameId: game.id });

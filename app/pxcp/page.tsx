@@ -11,6 +11,7 @@ import { SupportTicketList } from "@/components/admin/SupportTicketList";
 import { RestartAllGames } from "@/components/admin/RestartAllGames";
 import { ShopItemForm } from "@/components/admin/ShopItemForm";
 import { AnnouncementForm } from "@/components/admin/AnnouncementForm";
+import { ApprovedGameForm } from "@/components/admin/ApprovedGameForm";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -58,6 +59,11 @@ export default async function AdminPage() {
     include: {
       user: { select: { id: true, username: true } },
     },
+  });
+
+  const approvedGames = await prisma.approvedGame.findMany({
+    where: { isEnabled: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
   });
 
   const activeAnnouncement = await prisma.siteAnnouncement.findFirst({
@@ -195,6 +201,14 @@ export default async function AdminPage() {
           Manage worlds
         </div>
         <AdminGameList games={allGames} />
+      </div>
+
+      {/* Approved games */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Approved game engines
+        </div>
+        <ApprovedGameForm initialGames={approvedGames} />
       </div>
 
       {/* Shop items */}

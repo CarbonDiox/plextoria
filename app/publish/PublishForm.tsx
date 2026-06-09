@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 const categories = [
@@ -9,17 +9,38 @@ const categories = [
   "Horror", "Tycoon", "Parkour", "Puzzle",
 ];
 
+type ApprovedGame = {
+  id: string;
+  cdbPackage: string;
+  displayName: string;
+  description: string;
+  thumbnailUrl: string | null;
+};
+
 export function PublishForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [approvedGames, setApprovedGames] = useState<ApprovedGame[]>([]);
   const [form, setForm] = useState({
     title: "",
     description: "",
     category: "",
     hasPlexstarShop: false,
+    cdbPackage: "",
   });
+
+  useEffect(() => {
+    fetch("/api/approved-games")
+      .then((r) => r.json())
+      .then((data) => {
+        setApprovedGames(data);
+        // Default to the first game (should be Minetest Game)
+        if (data.length > 0) setForm((f) => ({ ...f, cdbPackage: data[0].cdbPackage }));
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -33,6 +54,7 @@ export function PublishForm() {
         description: form.description,
         category: form.category,
         hasPlexstarShop: form.hasPlexstarShop,
+        cdbPackage: form.cdbPackage || null,
       }),
     });
 
@@ -48,6 +70,8 @@ export function PublishForm() {
     router.refresh();
   };
 
+  const TOTAL_STEPS = 3;
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 w-full">
       {/* Header */}
@@ -60,13 +84,13 @@ export function PublishForm() {
         </button>
         <div>
           <h1 className="text-[15px] font-medium text-[#e8e6f0]">Create a world</h1>
-          <div className="text-[10px] text-[#9490b0]">Step {step} of 2</div>
+          <div className="text-[10px] text-[#9490b0]">Step {step} of {TOTAL_STEPS}</div>
         </div>
       </div>
 
       {/* Step indicators */}
       <div className="flex items-center mb-8">
-        {[1, 2].map((s, i) => (
+        {Array.from({ length: TOTAL_STEPS }, (_, i) => i + 1).map((s, i) => (
           <div key={s} className="flex items-center flex-1 last:flex-none">
             <div
               className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium flex-shrink-0 ${
@@ -79,7 +103,7 @@ export function PublishForm() {
             >
               {s < step ? "✓" : s}
             </div>
-            {i < 1 && (
+            {i < TOTAL_STEPS - 1 && (
               <div
                 className={`flex-1 h-0.5 mx-1 ${
                   s < step ? "bg-[#f97316]" : "bg-[#2d2b3e]"
@@ -99,9 +123,7 @@ export function PublishForm() {
             </div>
             <div className="flex flex-col gap-4">
               <div>
-                <label className="text-[11px] text-[#9490b0] block mb-1.5">
-                  World name
-                </label>
+                <label className="text-[11px] text-[#9490b0] block mb-1.5">World name</label>
                 <input
                   className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none focus:border-[#f9731688]"
                   placeholder="My Awesome World"
@@ -110,9 +132,7 @@ export function PublishForm() {
                 />
               </div>
               <div>
-                <label className="text-[11px] text-[#9490b0] block mb-1.5">
-                  Description
-                </label>
+                <label className="text-[11px] text-[#9490b0] block mb-1.5">Description</label>
                 <textarea
                   className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none focus:border-[#f9731688] resize-none h-24 font-sans"
                   placeholder="Describe your world..."
@@ -121,9 +141,7 @@ export function PublishForm() {
                 />
               </div>
               <div>
-                <label className="text-[11px] text-[#9490b0] block mb-1.5">
-                  Category
-                </label>
+                <label className="text-[11px] text-[#9490b0] block mb-1.5">Category</label>
                 <select
                   className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none cursor-pointer"
                   value={form.category}
@@ -142,7 +160,7 @@ export function PublishForm() {
                 <div className="border border-dashed border-[#2d2b3e] rounded-lg p-6 text-center cursor-pointer hover:border-[#4a4860] transition-colors">
                   <div className="text-2xl mb-2">📁</div>
                   <div className="text-[11px] text-[#9490b0]">
-                    Upload image (max 2MB · JPG/PNG · min 800×450)
+                    Upload image (max 2MB · JPG/PNG · min 800x450)
                   </div>
                 </div>
               </div>
@@ -188,8 +206,85 @@ export function PublishForm() {
         </div>
       )}
 
-      {/* Step 2 - Developers */}
+      {/* Step 2 - Game engine */}
       {step === 2 && (
+        <div>
+          <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-4">
+            <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-1">
+              Game engine
+            </div>
+            <div className="text-[11px] text-[#9490b0] mb-4 leading-relaxed">
+              Choose the game your world runs on. This cannot be changed after creation.
+            </div>
+
+            {approvedGames.length === 0 ? (
+              <div className="text-[11px] text-[#6a6780] text-center py-6">
+                Loading available games...
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {approvedGames.map((game) => {
+                  const selected = form.cdbPackage === game.cdbPackage;
+                  return (
+                    <button
+                      key={game.id}
+                      onClick={() => setForm({ ...form, cdbPackage: game.cdbPackage })}
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors ${
+                        selected
+                          ? "border-[#f9731655] bg-[#7c3f0f18]"
+                          : "border-[#2d2b3e] bg-[#0d0d12] hover:border-[#4a4860]"
+                      }`}
+                    >
+                      {game.thumbnailUrl ? (
+                        <img
+                          src={game.thumbnailUrl}
+                          alt={game.displayName}
+                          className="w-16 h-10 object-cover rounded flex-shrink-0"
+                        />
+                      ) : (
+                        <div className="w-16 h-10 bg-[#2d2b3e] rounded flex-shrink-0 flex items-center justify-center text-lg">
+                          🎮
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className={`text-[13px] font-medium ${selected ? "text-[#f97316]" : "text-[#e8e6f0]"}`}>
+                          {game.displayName}
+                        </div>
+                        <div className="text-[11px] text-[#9490b0] leading-relaxed line-clamp-2">
+                          {game.description}
+                        </div>
+                      </div>
+                      <div
+                        className={`w-4 h-4 rounded-full border-2 flex-shrink-0 ${
+                          selected ? "border-[#f97316] bg-[#f97316]" : "border-[#4a4860]"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <div className="flex justify-between items-center">
+            <button
+              onClick={() => setStep(1)}
+              className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[12px] px-4 py-2 rounded-lg"
+            >
+              &larr; Back
+            </button>
+            <button
+              onClick={() => setStep(3)}
+              disabled={!form.cdbPackage}
+              className="bg-[#f97316] text-white text-[12px] font-medium px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Step 3 - Developers */}
+      {step === 3 && (
         <div>
           <div className="bg-[#16151f] border border-[#2d2b3e] rounded-xl p-4 mb-4">
             <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
@@ -222,7 +317,7 @@ export function PublishForm() {
 
           <div className="flex justify-between items-center">
             <button
-              onClick={() => setStep(1)}
+              onClick={() => setStep(2)}
               className="bg-[#1e1c2a] border border-[#2d2b3e] text-[#e8e6f0] text-[12px] px-4 py-2 rounded-lg"
             >
               &larr; Back
