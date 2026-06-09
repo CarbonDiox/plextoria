@@ -8,13 +8,13 @@ const GAMES_DIR_NAMES: Record<string, string> = {
 
 export async function GET(
   req: Request,
-  { params }: { params: Promise<{ gameId: string }> }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   if (req.headers.get("x-plextoria-secret") !== INTERNAL_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { gameId } = await params;
+  const { id: gameId } = await params;
 
   const game = await prisma.game.findUnique({
     where: { id: gameId },
