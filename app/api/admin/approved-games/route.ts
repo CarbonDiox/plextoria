@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   }
 
   // Approval check
-  if (cdbData.approved !== true) {
+  if ((cdbData.state as string) !== "APPROVED") {
     return NextResponse.json(
       { error: "This package is not approved on ContentDB and cannot be added." },
       { status: 422 }
