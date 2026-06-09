@@ -213,6 +213,7 @@ model Game {
   publishedAt     DateTime?        @map("published_at")
   submittedAt     DateTime?        @map("submitted_at")
   isPrivate       Boolean          @default(false) @map("is_private")
+  cdbPackage      String?          @map("cdb_package") @db.VarChar(100)
   developers      GameDeveloper[]
   reviews         GameReview[]
   sessions        GameSession[]
@@ -561,4 +562,18 @@ model SiteAnnouncement {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ApprovedGame {
+  id              String   @id @default(cuid())
+  cdbPackage      String   @unique @map("cdb_package")
+  displayName     String   @map("display_name") @db.VarChar(100)
+  description     String
+  thumbnailUrl    String?  @map("thumbnail_url")
+  contentWarnings String[] @map("content_warnings")
+  isEnabled       Boolean  @default(true) @map("is_enabled")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("approved_games")
 }
