@@ -16,7 +16,7 @@ export default async function SignInPage({
     <div className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8 gap-3">
-          <img src="/plextoria-logo.png" alt="Plextoria" className="h-10 w-auto" />
+          <img src="/plextoria-logo.png" alt="Plextoria" className="h-16 w-auto" />
           <p className="text-[#9490b0] text-sm text-center">
             Sign in to build, play, and explore worlds.
           </p>
