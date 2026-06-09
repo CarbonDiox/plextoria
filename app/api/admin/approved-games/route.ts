@@ -121,6 +121,25 @@ export async function POST(req: Request) {
     },
   });
 
+  // Trigger orchestrator to install the game
+  try {
+    const orchRes = await fetch(`${process.env.ORCHESTRATOR_URL}/install-game`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-orchestrator-secret": process.env.ORCHESTRATOR_SECRET!,
+      },
+      body: JSON.stringify({ cdbPackage: cdbPackage.trim() }),
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!orchRes.ok) {
+      const orchData = await orchRes.json();
+      console.error("[approved-games] Orchestrator install failed:", orchData.error);
+    }
+  } catch (err) {
+    console.error("[approved-games] Orchestrator install error:", err);
+  }
+
   return NextResponse.json({ ok: true, game, contentWarnings });
 }
 
