@@ -4,8 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { randomBytes } from "crypto";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  pages: {
+    signIn: "/auth/signin",
+  },
   providers: [Discord],
-  session: {
+    session: {
     strategy: "jwt",
   },
   callbacks: {
