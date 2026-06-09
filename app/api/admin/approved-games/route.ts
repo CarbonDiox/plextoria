@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   }
 
   // Type check
-  if (cdbData.type !== "GAME") {
+  if ((cdbData.type as string).toUpperCase() !== "GAME") {
     return NextResponse.json(
       { error: `Package type is "${cdbData.type}", not GAME. Only games can be approved.` },
       { status: 422 }
