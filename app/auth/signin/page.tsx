@@ -40,7 +40,7 @@ export default async function SignInPage({
             </button>
           </form>
 
-          
+          <a
             href="https://plextoria.com/blog/why-we-use-discord-login"
             className="text-[11px] text-[#6a6780] hover:text-[#9490b0] transition-colors text-center w-full block"
           >
