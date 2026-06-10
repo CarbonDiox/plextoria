@@ -68,6 +68,43 @@ export async function POST(req: Request) {
     );
   }
 
+  // Check engine version compatibility
+  let versionWarning: string | null = null;
+  try {
+    const releasesRes = await fetch(`${CDB_BASE}/${parts[0]}/${parts[1]}/releases/`, {
+      headers: { "User-Agent": "Plextoria/1.0" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (releasesRes.ok) {
+      const releases = await releasesRes.json() as Array<{
+        min_minetest_version: { name: string } | null;
+        max_minetest_version: { name: string } | null;
+      }>;
+      if (releases.length > 0) {
+        const latest = releases[0];
+        const min = latest.min_minetest_version?.name ?? null;
+        const max = latest.max_minetest_version?.name ?? null;
+        // Parse version string like "5.4" or "5.4.1" into [major, minor]
+        const parseVer = (v: string) => v.split(".").map(Number);
+        const TARGET = [5, 4];
+        if (min) {
+          const [minMaj, minMin] = parseVer(min);
+          if (minMaj > TARGET[0] || (minMaj === TARGET[0] && minMin > TARGET[1])) {
+            versionWarning = `Latest release requires Minetest ${min}+. Your server runs 5.4.1 -- this game may not work.`;
+          }
+        }
+        if (max) {
+          const [maxMaj, maxMin] = parseVer(max);
+          if (maxMaj < TARGET[0] || (maxMaj === TARGET[0] && maxMin < TARGET[1])) {
+            versionWarning = `Latest release only supports up to Minetest ${max}. Your server runs 5.4.1 -- this game may not work.`;
+          }
+        }
+      }
+    }
+  } catch {
+    // Non-fatal
+  }
+
   // Fetch cover image
   let thumbnailUrl: string | null = null;
   try {
@@ -106,7 +143,7 @@ export async function POST(req: Request) {
         sortOrder: sortOrder ?? existing.sortOrder,
       },
     });
-    return NextResponse.json({ ok: true, game: updated, contentWarnings });
+    return NextResponse.json({ ok: true, game: updated, contentWarnings, versionWarning });
   }
 
   const game = await prisma.approvedGame.create({
@@ -140,7 +177,7 @@ export async function POST(req: Request) {
     console.error("[approved-games] Orchestrator install error:", err);
   }
 
-  return NextResponse.json({ ok: true, game, contentWarnings });
+  return NextResponse.json({ ok: true, game, contentWarnings, versionWarning });
 }
 
 export async function DELETE(req: Request) {

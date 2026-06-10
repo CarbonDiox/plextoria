@@ -22,6 +22,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [versionWarning, setVersionWarning] = useState<string | null>(null);
   const [success, setSuccess] = useState("");
 
   const handleAdd = async () => {
@@ -52,6 +53,11 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
     if (data.contentWarnings?.length) {
       setWarnings(data.contentWarnings);
     }
+    if (data.versionWarning) {
+      setVersionWarning(data.versionWarning);
+    } else {
+      setVersionWarning(null);
+    }
 
     setGames((prev) => {
       const exists = prev.find((g) => g.id === data.game.id);
@@ -63,6 +69,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
     setDisplayName("");
     setCustomDescription("");
     setSortOrder(0);
+    setVersionWarning(null);
     setSuccess(`"${data.game.displayName}" added successfully.`);
   };
 
@@ -139,6 +146,13 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
         <div className="bg-[#2d1a0a] border border-[#f9731630] rounded-lg px-3 py-2 text-[11px] text-[#f97316] mb-3">
           <div className="font-medium mb-1">Content warnings on this package:</div>
           <div>{warnings.join(", ")}</div>
+        </div>
+      )}
+
+      {versionWarning && (
+        <div className="bg-[#1a0a2a] border border-[#a855f733] rounded-lg px-3 py-2 text-[11px] text-[#c084fc] mb-3">
+          <div className="font-medium mb-0.5">Version compatibility warning</div>
+          <div>{versionWarning}</div>
         </div>
       )}
 
