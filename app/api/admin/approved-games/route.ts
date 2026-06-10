@@ -5,6 +5,31 @@ import { NextResponse } from "next/server";
 
 const CDB_BASE = "https://content.luanti.org/api/packages";
 
+// Host allowlist for custom download URLs. The orchestrator enforces the same
+// check -- this is the friendly admin-facing guard.
+function validateCustomUrl(raw: string): { ok: true; url: string } | { ok: false; error: string } {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw.trim());
+  } catch {
+    return { ok: false, error: "customDownloadUrl is not a valid URL." };
+  }
+  if (parsed.protocol !== "https:") {
+    return { ok: false, error: "customDownloadUrl must use https." };
+  }
+  const allowedHosts = ["github.com", "raw.githubusercontent.com"];
+  if (!allowedHosts.includes(parsed.hostname)) {
+    return { ok: false, error: `customDownloadUrl host must be one of: ${allowedHosts.join(", ")}.` };
+  }
+  if (!parsed.pathname.startsWith("/Gameclusters/")) {
+    return { ok: false, error: "customDownloadUrl path must start with /Gameclusters/." };
+  }
+  if (!parsed.pathname.toLowerCase().endsWith(".zip")) {
+    return { ok: false, error: "customDownloadUrl must point to a .zip file." };
+  }
+  return { ok: true, url: parsed.toString() };
+}
+
 export async function GET() {
   const games = await prisma.approvedGame.findMany({
     where: { isEnabled: true },
@@ -19,7 +44,7 @@ export async function POST(req: Request) {
   const admin = await isAdmin(session.user.id);
   if (!admin) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
 
-  const { cdbPackage, displayName, customDescription, sortOrder } = await req.json();
+  const { cdbPackage, displayName, customDescription, sortOrder, customDownloadUrl } = await req.json();
 
   if (!cdbPackage || typeof cdbPackage !== "string") {
     return NextResponse.json({ error: "cdbPackage is required." }, { status: 400 });
@@ -30,6 +55,88 @@ export async function POST(req: Request) {
   if (parts.length !== 2 || !parts[0] || !parts[1]) {
     return NextResponse.json({ error: "cdbPackage must be in author/name format." }, { status: 400 });
   }
+
+  // ---- Custom download URL path: bypass ContentDB entirely ----
+  const hasCustomUrl = typeof customDownloadUrl === "string" && customDownloadUrl.trim().length > 0;
+
+  if (hasCustomUrl) {
+    const check = validateCustomUrl(customDownloadUrl);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 422 });
+    }
+    const cleanUrl = check.url;
+
+    // ContentDB metadata is unavailable for custom games, so these are required.
+    if (!displayName || typeof displayName !== "string" || !displayName.trim()) {
+      return NextResponse.json(
+        { error: "Display name is required when using a custom download URL." },
+        { status: 400 }
+      );
+    }
+    if (!customDescription || typeof customDescription !== "string" || !customDescription.trim()) {
+      return NextResponse.json(
+        { error: "Description is required when using a custom download URL." },
+        { status: 400 }
+      );
+    }
+
+    const existing = await prisma.approvedGame.findUnique({
+      where: { cdbPackage: cdbPackage.trim() },
+    });
+
+    let game;
+    if (existing) {
+      game = await prisma.approvedGame.update({
+        where: { cdbPackage: cdbPackage.trim() },
+        data: {
+          displayName: displayName.trim(),
+          cdbAuthor: parts[0],
+          description: customDescription.trim(),
+          thumbnailUrl: null,
+          contentWarnings: [],
+          isEnabled: true,
+          sortOrder: sortOrder ?? existing.sortOrder,
+          customDownloadUrl: cleanUrl,
+        },
+      });
+    } else {
+      game = await prisma.approvedGame.create({
+        data: {
+          cdbPackage: cdbPackage.trim(),
+          cdbAuthor: parts[0],
+          displayName: displayName.trim(),
+          description: customDescription.trim(),
+          thumbnailUrl: null,
+          contentWarnings: [],
+          sortOrder: sortOrder ?? 0,
+          customDownloadUrl: cleanUrl,
+        },
+      });
+    }
+
+    // Trigger orchestrator to install from the custom URL
+    try {
+      const orchRes = await fetch(`${process.env.ORCHESTRATOR_URL}/install-game`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-orchestrator-secret": process.env.ORCHESTRATOR_SECRET!,
+        },
+        body: JSON.stringify({ cdbPackage: cdbPackage.trim(), customDownloadUrl: cleanUrl }),
+        signal: AbortSignal.timeout(120000),
+      });
+      if (!orchRes.ok) {
+        const orchData = await orchRes.json();
+        console.error("[approved-games] Orchestrator install failed:", orchData.error);
+      }
+    } catch (err) {
+      console.error("[approved-games] Orchestrator install error:", err);
+    }
+
+    return NextResponse.json({ ok: true, game, contentWarnings: [], versionWarning: null });
+  }
+
+  // ---- Standard ContentDB path ----
 
   // Fetch and validate from ContentDB
   let cdbData: Record<string, unknown>;
@@ -150,6 +257,7 @@ export async function POST(req: Request) {
         contentWarnings,
         isEnabled: true,
         sortOrder: sortOrder ?? existing.sortOrder,
+        customDownloadUrl: null,
       },
     });
     return NextResponse.json({ ok: true, game: updated, contentWarnings, versionWarning });

@@ -574,6 +574,7 @@ model ApprovedGame {
   contentWarnings String[] @map("content_warnings")
   isEnabled       Boolean  @default(true) @map("is_enabled")
   sortOrder       Int      @default(0) @map("sort_order")
+  customDownloadUrl String? @map("custom_download_url")
   createdAt       DateTime @default(now()) @map("created_at")
 
   @@map("approved_games")

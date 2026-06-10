@@ -11,6 +11,7 @@ type ApprovedGame = {
   isEnabled: boolean;
   sortOrder: number;
   contentWarnings: string[];
+  customDownloadUrl: string | null;
 };
 
 export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[] }) {
@@ -19,11 +20,14 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
   const [displayName, setDisplayName] = useState("");
   const [sortOrder, setSortOrder] = useState(0);
   const [customDescription, setCustomDescription] = useState("");
+  const [customDownloadUrl, setCustomDownloadUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [warnings, setWarnings] = useState<string[]>([]);
   const [versionWarning, setVersionWarning] = useState<string | null>(null);
   const [success, setSuccess] = useState("");
+
+  const usingCustomUrl = customDownloadUrl.trim().length > 0;
 
   const handleAdd = async () => {
     setLoading(true);
@@ -39,6 +43,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
         displayName: displayName.trim() || undefined,
         customDescription: customDescription.trim() || undefined,
         sortOrder,
+        customDownloadUrl: customDownloadUrl.trim() || undefined,
       }),
     });
 
@@ -68,6 +73,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
     setCdbPackage("");
     setDisplayName("");
     setCustomDescription("");
+    setCustomDownloadUrl("");
     setSortOrder(0);
     setSuccess(`"${data.game.displayName}" added successfully.`);
   };
@@ -109,7 +115,7 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
           </div>
         </div>
         <div>
-          <label className="text-[10px] text-[#6a6780] block mb-1">Display name override <span className="text-[#4a4860]">(optional -- uses ContentDB title if blank)</span></label>
+          <label className="text-[10px] text-[#6a6780] block mb-1">Display name override <span className="text-[#4a4860]">(optional -- uses ContentDB title if blank, required for custom URL)</span></label>
           <input
             className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none focus:border-[#f9731688]"
             placeholder="Leave blank to use ContentDB title"
@@ -118,13 +124,29 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
           />
         </div>
         <div>
-          <label className="text-[10px] text-[#6a6780] block mb-1">Description override <span className="text-[#4a4860]">(optional -- uses ContentDB description if blank)</span></label>
+          <label className="text-[10px] text-[#6a6780] block mb-1">Description override <span className="text-[#4a4860]">(optional -- uses ContentDB description if blank, required for custom URL)</span></label>
           <textarea
             className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none focus:border-[#f9731688] resize-none h-16 font-sans"
             placeholder="Leave blank to use ContentDB description"
             value={customDescription}
             onChange={(e) => setCustomDescription(e.target.value)}
           />
+        </div>
+        <div>
+          <label className="text-[10px] text-[#6a6780] block mb-1">
+            Custom download URL <span className="text-[#4a4860]">(optional -- bypasses ContentDB, must be a Gameclusters GitHub .zip)</span>
+          </label>
+          <input
+            className="w-full bg-[#0d0d12] border border-[#2d2b3e] rounded-lg px-3 py-2 text-[12px] text-[#e8e6f0] outline-none focus:border-[#f9731688] font-mono"
+            placeholder="https://github.com/Gameclusters/plextoria-games/raw/main/game.zip"
+            value={customDownloadUrl}
+            onChange={(e) => setCustomDownloadUrl(e.target.value)}
+          />
+          {usingCustomUrl && (
+            <div className="text-[10px] text-[#c084fc] mt-1">
+              Custom URL mode: ContentDB validation is skipped. Display name and description are required, and the slug above is used only as the game identifier.
+            </div>
+          )}
         </div>
         <button
           onClick={handleAdd}
@@ -181,7 +203,14 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
                 />
               )}
               <div className="flex-1 min-w-0">
-                <div className="text-[12px] text-[#e8e6f0] font-medium truncate">{game.displayName}</div>
+                <div className="text-[12px] text-[#e8e6f0] font-medium truncate flex items-center gap-1.5">
+                  {game.displayName}
+                  {game.customDownloadUrl && (
+                    <span className="text-[9px] text-[#c084fc] border border-[#a855f733] rounded px-1 py-0.5 flex-shrink-0">
+                      custom zip
+                    </span>
+                  )}
+                </div>
                 <div className="text-[10px] text-[#6a6780] font-mono">{game.cdbPackage}</div>
                 {game.contentWarnings.length > 0 && (
                   <div className="text-[10px] text-[#f97316] mt-0.5">
