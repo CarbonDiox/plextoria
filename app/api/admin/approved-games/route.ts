@@ -90,14 +90,23 @@ export async function POST(req: Request) {
         if (min) {
           const [minMaj, minMin] = parseVer(min);
           if (minMaj > TARGET[0] || (minMaj === TARGET[0] && minMin > TARGET[1])) {
-            versionWarning = `Latest release requires Minetest ${min}+. Your server runs 5.4.1 -- this game may not work.`;
+            return NextResponse.json(
+              { error: `Latest release requires Minetest ${min}+. Your server runs 5.4.1 -- this game is incompatible.` },
+              { status: 422 }
+            );
           }
         }
         if (max) {
           const [maxMaj, maxMin] = parseVer(max);
           if (maxMaj < TARGET[0] || (maxMaj === TARGET[0] && maxMin < TARGET[1])) {
-            versionWarning = `Latest release only supports up to Minetest ${max}. Your server runs 5.4.1 -- this game may not work.`;
+            return NextResponse.json(
+              { error: `Latest release only supports up to Minetest ${max}. Your server runs 5.4.1 -- this game is incompatible.` },
+              { status: 422 }
+            );
           }
+        }
+        if (!min && !max) {
+          versionWarning = "Version compatibility unverified -- the author has not specified engine version requirements. Test this game on 5.4.1 before making it available to users.";
         }
       }
     }
