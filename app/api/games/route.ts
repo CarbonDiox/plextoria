@@ -55,7 +55,7 @@ export async function POST(req: Request) {
   });
 
   try {
-    await fetch(`${ORCHESTRATOR_URL}/start?gameId=${game.id}`, {
+    await fetch(`${ORCHESTRATOR_URL}/start?gameId=${game.id}&cdbPackage=${encodeURIComponent(game.cdbPackage ?? "Luanti/minetest_game")}`, {
       method: "POST",
       headers: { "x-orchestrator-secret": ORCHESTRATOR_SECRET },
     });
