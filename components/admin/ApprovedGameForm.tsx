@@ -69,7 +69,6 @@ export function ApprovedGameForm({ initialGames }: { initialGames: ApprovedGame[
     setDisplayName("");
     setCustomDescription("");
     setSortOrder(0);
-    setVersionWarning(null);
     setSuccess(`"${data.game.displayName}" added successfully.`);
   };
 
