@@ -31,9 +31,10 @@ export default async function Home() {
     redirect("/setup");
   }
 
-  const [userCount, worldCount, activeSessions, featuredWorlds] = await Promise.all([
+  const [userCount, worldCount, privateWorldCount, activeSessions, featuredWorlds] = await Promise.all([
     prisma.user.count(),
     prisma.game.count({ where: { status: "LIVE" } }),
+    prisma.game.count({ where: { status: { not: "LIVE" } } }),
     prisma.gameSession.count({ where: { endedAt: null } }),
     prisma.game.findMany({
       where: { isFeatured: true, status: "LIVE" },
@@ -83,10 +84,11 @@ export default async function Home() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3 w-full max-w-2xl px-4 mb-12">
+      <div className="grid grid-cols-4 gap-3 w-full max-w-2xl px-4 mb-12">
         {[
           { value: userCount.toLocaleString(), label: "Registered users" },
           { value: worldCount.toLocaleString(), label: "Community worlds" },
+          { value: privateWorldCount.toLocaleString(), label: "Private worlds" },
           { value: activeSessions.toLocaleString(), label: "Playing now" },
         ].map((stat) => (
           <div
