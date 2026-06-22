@@ -1,14 +1,53 @@
 import NextAuth from "next-auth";
 import Discord from "next-auth/providers/discord";
+import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import { randomBytes } from "crypto";
+import { verifyImpersonationToken } from "@/lib/impersonation";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   pages: {
     signIn: "/auth/signin",
   },
-  providers: [Discord],
-    session: {
+  providers: [
+    Discord,
+    Credentials({
+      id: "impersonate",
+      name: "Impersonate",
+      credentials: {
+        token: { label: "Token", type: "text" },
+      },
+      async authorize(credentials) {
+        const token = credentials?.token;
+        if (typeof token !== "string") return null;
+
+        const claim = verifyImpersonationToken(token);
+        if (!claim) return null;
+
+        // The admin id baked into the token must still be a current admin.
+        const adminIds = (process.env.ADMIN_USER_IDS ?? "")
+          .split(",")
+          .map((id) => id.trim());
+        let adminOk = adminIds.includes(claim.adminId);
+        if (!adminOk) {
+          const badge = await prisma.userBadge.findFirst({
+            where: { userId: claim.adminId, badge: { slug: "administrator" } },
+          });
+          adminOk = !!badge;
+        }
+        if (!adminOk) return null;
+
+        const target = await prisma.user.findUnique({
+          where: { id: claim.targetUserId },
+        });
+        if (!target) return null;
+
+        // Returned id seeds token.userId; adminId is carried for the banner/audit.
+        return { id: target.id, impersonatedBy: claim.adminId };
+      },
+    }),
+  ],
+  session: {
     strategy: "jwt",
   },
   callbacks: {
@@ -45,7 +84,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       return true;
     },
-    async jwt({ token, account }) {
+    async jwt({ token, account, user }) {
+      // Seed impersonation marker when the impersonate provider signs in.
+      if (account?.provider === "impersonate" && user) {
+        token.userId = (user as { id: string }).id;
+        token.impersonatedBy = (user as { impersonatedBy?: string }).impersonatedBy ?? null;
+      }
+
       if (account?.provider === "discord") {
         const dbUser = await prisma.user.findUnique({
           where: { discordId: account.providerAccountId },
@@ -121,6 +166,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       session.user.banReason = (token.banReason as string) ?? null;
       session.user.bannedUntil = (token.bannedUntil as string) ?? null;
       session.user.bannedAt = (token.bannedAt as string) ?? null;
+      session.user.impersonatedBy = (token.impersonatedBy as string) ?? null;
       return session;
     },
   },

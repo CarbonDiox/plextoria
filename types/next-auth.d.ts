@@ -12,6 +12,7 @@ declare module "next-auth" {
       banReason?: string | null;
       bannedUntil?: string | null;
       bannedAt?: string | null;
+      impersonatedBy?: string | null;
     } & DefaultSession["user"];
   }
 }

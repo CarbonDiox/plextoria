@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { BanOverlay } from "@/components/BanOverlay";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
+import { ImpersonationBanner } from "@/components/ImpersonationBanner";
 import { CookieNotice } from "@/components/CookieNotice";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -40,6 +41,9 @@ export default async function RootLayout({
             message={announcement.message}
             type={announcement.type as "info" | "warning" | "maintenance"}
           />
+        )}
+        {session?.user?.impersonatedBy && (
+          <ImpersonationBanner username={session.user.username ?? "user"} />
         )}
         <Navbar />
         <main className="flex flex-col flex-1">{children}</main>

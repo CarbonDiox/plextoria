@@ -12,6 +12,7 @@ import { RestartAllGames } from "@/components/admin/RestartAllGames";
 import { ShopItemForm } from "@/components/admin/ShopItemForm";
 import { AnnouncementForm } from "@/components/admin/AnnouncementForm";
 import { ApprovedGameForm } from "@/components/admin/ApprovedGameForm";
+import { CreateUserForm } from "@/components/admin/CreateUserForm";
 
 export default async function AdminPage() {
   const session = await auth();
@@ -75,6 +76,13 @@ export default async function AdminPage() {
     orderBy: { createdAt: "desc" },
   });
 
+  // Test accounts have no linked Discord id.
+  const testUsers = await prisma.user.findMany({
+    where: { discordId: null },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, username: true },
+  });
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 w-full">
       <div className="flex items-center gap-3 mb-8">
@@ -131,6 +139,14 @@ export default async function AdminPage() {
             isActive={!!activeAnnouncement}
           />
         </div>
+      </div>
+
+      {/* Test users */}
+      <div className="mb-8">
+        <div className="text-[10px] font-medium text-[#6a6780] uppercase tracking-widest mb-3">
+          Test accounts
+        </div>
+        <CreateUserForm testUsers={testUsers} />
       </div>
 
       {/* Server management */}
